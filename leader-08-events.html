@@ -1,0 +1,1905 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NCPConnect — §8 Event Management · Feature Walkthrough</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+  :root{
+    --navy:#0D2461; --navy-2:#1C3FA3; --navy-3:#3358C9;
+    --gold:#D4A017; --gold-2:#B58610; --gold-bg:#FBE7B0; --gold-soft:#FFF5DC;
+    --green:#16A34A; --green-bg:#DCFCE7; --green-soft:#F0FDF4;
+    --amber:#D97706; --amber-bg:#FEF3C7; --amber-soft:#FFFBEB;
+    --red:#DC2626; --red-bg:#FEE2E2; --red-soft:#FEF2F2;
+    --teal:#0E7490; --teal-bg:#CFFAFE; --teal-soft:#ECFEFF;
+    --purple:#7C3AED; --purple-bg:#EDE9FE; --purple-soft:#F5F3FF;
+    --ink:#0B1220; --ink-2:#1F2937; --ink-3:#475569; --ink-4:#94A3B8;
+    --n0:#FFFFFF; --n50:#F8FAFC; --n100:#F1F5F9; --n200:#E2E8F0; --n300:#CBD5E1;
+  }
+  @page { size: A4; margin: 14mm 12mm; }
+  * { box-sizing: border-box; }
+  html,body{ margin:0; padding:0; color:var(--ink); font-family:'Inter',-apple-system,system-ui,sans-serif; font-size:10pt; line-height:1.5; }
+  h1,h2,h3,h4{ font-family:'Manrope',Inter,sans-serif; color:var(--navy); margin:0; letter-spacing:-0.01em; }
+  h1{ font-size:28pt; font-weight:800; line-height:1.1; }
+  h2{ font-size:18pt; font-weight:700; line-height:1.15; margin-bottom:5pt; }
+  h3{ font-size:12pt; font-weight:700; margin-bottom:4pt; }
+  h4{ font-size:11.5pt; font-weight:700; margin-bottom:3pt; color:var(--ink); }
+  p{ margin:0 0 7pt; }
+  strong{ font-weight:600; color:var(--ink); }
+  em{ color:var(--ink-2); font-style:normal; font-weight:500; }
+  code{ font-family:'JetBrains Mono',monospace; font-size:0.88em; background:var(--n100); padding:1px 5px; border-radius:4px; color:var(--navy); }
+  kbd{ font-family:'JetBrains Mono',monospace; font-size:0.85em; background:#fff; border:1px solid var(--n300); border-bottom-width:2px; padding:0px 5px; border-radius:4px; color:var(--ink-2); }
+  ul{ margin:4pt 0 6pt; padding-left:14pt; }
+  ul li{ margin:1pt 0; font-size:9pt; line-height:1.45; }
+  .page{ page-break-after:always; padding:0; min-height:265mm; }
+  .page:last-child{ page-break-after:auto; }
+  .pad{ padding:16mm 8mm 0; }
+  .eyebrow{ font-family:'Manrope',sans-serif; font-size:8.5pt; font-weight:700; text-transform:uppercase; letter-spacing:0.16em; color:var(--gold-2); }
+  .lede{ font-size:11.5pt; line-height:1.5; color:var(--ink-2); font-weight:500; margin:5pt 0 12pt; }
+  .micro{ font-size:8.5pt; color:var(--ink-3); line-height:1.5; }
+  .tiny{ font-size:7.5pt; color:var(--ink-3); }
+  .rule{ height:3px; width:48px; background:var(--gold); border-radius:2px; margin:5pt 0 12pt; }
+  .cover{ height:268mm; background:linear-gradient(160deg,#0D2461 0%,#1C3FA3 60%,#3358C9 100%); color:#fff; padding:30mm 22mm 22mm; position:relative; overflow:hidden; }
+  .cover h1{ color:#fff; font-size:46pt; line-height:1.0; max-width:175mm; }
+  .cover h2{ color:var(--gold-bg); font-size:20pt; font-weight:600; margin-top:6mm; max-width:170mm; line-height:1.2; }
+  .cover .sub{ font-size:12pt; color:#E6ECFB; margin-top:8mm; max-width:170mm; font-weight:500; line-height:1.55; }
+  .cover .badge{ display:inline-block; padding:5px 12px; background:rgba(212,160,23,0.18); border:1px solid var(--gold); color:var(--gold-bg); border-radius:999px; font-family:'Manrope',sans-serif; font-weight:700; font-size:9pt; text-transform:uppercase; letter-spacing:0.12em; }
+  .cover .meta{ position:absolute; left:22mm; right:22mm; bottom:18mm; display:flex; justify-content:space-between; align-items:flex-end; color:#cdd6f4; font-size:9.5pt; }
+  .cover .grid-bg{ position:absolute; inset:0; opacity:0.05; background-image: linear-gradient(white 1px, transparent 1px), linear-gradient(90deg, white 1px, transparent 1px); background-size:24px 24px; }
+  .cover .star{ position:absolute; right:-60mm; top:-40mm; width:200mm; height:200mm; border-radius:50%; background:radial-gradient(circle at 30% 30%, rgba(212,160,23,0.4), transparent 60%); }
+  .cover-stat{ display:flex; gap:22pt; margin-top:14mm; flex-wrap:wrap; }
+  .cover-stat .num{ font-family:'Manrope',sans-serif; font-weight:800; font-size:32pt; color:var(--gold); line-height:1; }
+  .cover-stat .lab{ font-size:8.5pt; color:#cdd6f4; margin-top:5pt; text-transform:uppercase; letter-spacing:0.12em; }
+  .cover-chips{ display:flex; gap:8pt; margin-top:18mm; flex-wrap:wrap; }
+  .cover-chips .chip{ background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18); color:#E6ECFB; padding:4pt 11pt; border-radius:999px; font-size:8.5pt; font-weight:600; font-family:'Manrope',sans-serif; letter-spacing:0.04em; }
+  .card{ background:#fff; border:1px solid var(--n200); border-radius:8pt; padding:9pt 11pt; }
+  .card.tinted{ background:var(--n50); }
+  .card.gold{ background:var(--gold-soft); border-color:var(--gold-bg); }
+  .card.green{ background:var(--green-soft); border-color:#BBF7D0; }
+  .card.amber{ background:var(--amber-soft); border-color:#FDE68A; }
+  .card.red{ background:var(--red-soft); border-color:#FECACA; }
+  .grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:10pt; }
+  .grid-3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:8pt; }
+  table{ width:100%; border-collapse:collapse; font-size:8.5pt; }
+  th,td{ text-align:left; padding:4pt 6pt; border-bottom:1px solid var(--n200); vertical-align:top; }
+  th{ font-family:'Manrope',sans-serif; font-weight:700; color:var(--navy); font-size:7.5pt; text-transform:uppercase; letter-spacing:0.08em; background:var(--n50); }
+  tr:last-child td{ border-bottom:none; }
+  td.center, th.center{ text-align:center; }
+  td.mono{ font-family:'JetBrains Mono',monospace; font-size:8pt; color:var(--navy); }
+  .pill{ display:inline-block; padding:1px 7px; border-radius:999px; font-size:7.5pt; font-weight:600; font-family:'Manrope',sans-serif; letter-spacing:0.02em; }
+  .pill.gold{ background:var(--gold-bg); color:var(--gold-2); }
+  .pill.navy{ background:#E6ECFB; color:var(--navy); }
+  .pill.ok{ background:var(--green-bg); color:var(--green); }
+  .pill.warn{ background:var(--amber-bg); color:var(--amber); }
+  .pill.bad{ background:var(--red-bg); color:var(--red); }
+  .pill.teal{ background:var(--teal-bg); color:var(--teal); }
+  .pill.purple{ background:var(--purple-bg); color:var(--purple); }
+  .pill.ghost{ background:var(--n100); color:var(--ink-3); }
+  .pill.dark{ background:var(--navy); color:#fff; }
+  .section-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:5pt; }
+  .section-head .label{ text-align:right; font-size:8.5pt; color:var(--ink-3); text-transform:uppercase; letter-spacing:0.12em; font-weight:700; }
+  .pagefoot{ display:flex; justify-content:space-between; color:var(--ink-4); font-size:8pt; padding-top:7pt; border-top:1px solid var(--n200); margin-top:14pt; font-family:'Manrope',sans-serif; letter-spacing:0.08em; text-transform:uppercase; }
+  .note{ background:var(--gold-soft); border-left:3px solid var(--gold); padding:8pt 11pt; border-radius:4pt; font-size:9.5pt; color:var(--ink-2); }
+  .note strong{ color:var(--navy); }
+  .screen-card{ display:grid; grid-template-columns:280pt 1fr; gap:16pt; border:1px solid var(--n200); border-radius:10pt; padding:14pt 14pt; background:#fff; margin-bottom:14pt; }
+  .screen-card:last-child{ margin-bottom:0; }
+  .screen-card .phone{ display:flex; align-items:flex-start; justify-content:center; }
+  .screen-card .desc{ min-width:0; }
+  .screen-card .desc .cap{ font-family:'JetBrains Mono',monospace; font-size:8pt; color:var(--gold-2); font-weight:600; background:var(--gold-soft); border:1px solid var(--gold-bg); border-radius:4pt; padding:2pt 7pt; display:inline-block; margin-bottom:6pt; }
+  .screen-card .desc h4{ font-size:11.5pt; margin-bottom:4pt; line-height:1.25; }
+  .screen-card .desc p.body{ font-size:9.5pt; color:var(--ink-2); line-height:1.55; margin:0 0 8pt; }
+  .screen-card .desc .label{ font-family:'Manrope',sans-serif; font-size:7.5pt; font-weight:700; color:var(--navy); text-transform:uppercase; letter-spacing:0.08em; margin-top:7pt; margin-bottom:2pt; }
+  .screen-card .desc ul{ margin:2pt 0 6pt; padding-left:14pt; }
+  .screen-card .desc ul li{ font-size:9pt; color:var(--ink-2); line-height:1.5; }
+  .screen-card .desc ul li::marker{ color:var(--gold); }
+  .screen-card.lead{ border-color:#C7D3F0; background:linear-gradient(180deg, var(--n50), #fff); }
+  .screen-card.lead .desc .cap{ background:#E6ECFB; color:var(--navy); border-color:#C7D3F0; }
+  .screen-card.top{ border-color:#FBE7B0; background:linear-gradient(180deg, var(--gold-soft), #fff); }
+  .screen-card.top .desc .cap{ background:#FBE7B0; color:var(--gold-2); border-color:var(--gold); }
+  .group-title{ font-family:'Manrope',sans-serif; font-size:10pt; font-weight:700; color:var(--navy); text-transform:uppercase; letter-spacing:0.1em; margin:10pt 0 8pt; padding-left:8pt; border-left:3px solid var(--gold); }
+  .desk-card{ border:1px solid var(--n200); border-radius:10pt; padding:12pt 14pt; background:#fff; margin-bottom:14pt; }
+  .desk-card .top-row{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:5pt; }
+  .desk-card .cap{ font-family:'JetBrains Mono',monospace; font-size:8pt; color:var(--navy); font-weight:600; background:#E6ECFB; border:1px solid #C7D3F0; border-radius:4pt; padding:2pt 7pt; display:inline-block; }
+  .desk-card h4{ font-size:12pt; margin:2pt 0 4pt; }
+  .desk-card p.body{ font-size:9.5pt; color:var(--ink-2); line-height:1.55; margin:0 0 6pt; }
+  .desk-card .label{ font-family:'Manrope',sans-serif; font-size:7.5pt; font-weight:700; color:var(--navy); text-transform:uppercase; letter-spacing:0.08em; margin-top:5pt; margin-bottom:1pt; }
+  .desk-card ul{ margin:1pt 0 4pt; padding-left:14pt; }
+  .desk-card ul li{ font-size:9pt; color:var(--ink-2); line-height:1.5; }
+  .desk-card ul li::marker{ color:var(--gold); }
+  .desk-card.tier-top{ border-color:#FBE7B0; }
+  .desk-card.tier-top .cap{ background:var(--gold-bg); color:var(--gold-2); border-color:var(--gold); }
+  svg .lbl{ font-family:'Inter',sans-serif; font-size:8.5pt; fill:var(--ink-2); font-weight:500; }
+  svg .lbl-sm{ font-family:'Inter',sans-serif; font-size:7.5pt; fill:var(--ink-3); }
+  svg .lbl-strong{ font-family:'Manrope',sans-serif; font-size:9pt; fill:var(--navy); font-weight:700; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute;">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#94A3B8"/></marker>
+    <marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#D4A017"/></marker>
+    <linearGradient id="navyG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1C3FA3"/><stop offset="1" stop-color="#0D2461"/></linearGradient>
+    <linearGradient id="goldG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#FBE7B0"/><stop offset="1" stop-color="#F5D88A"/></linearGradient>
+    <linearGradient id="chromeG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#F1F5F9"/><stop offset="1" stop-color="#E2E8F0"/></linearGradient>
+    <filter id="phoneShadow" x="-20%" y="-10%" width="140%" height="120%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-opacity="0.18"/>
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-opacity="0.10"/>
+    </filter>
+    <filter id="browserShadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-opacity="0.12"/>
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-opacity="0.08"/>
+    </filter>
+    <g id="statusbar">
+      <text x="22" y="36" font-family="Inter" font-size="8.5" font-weight="700" fill="#0B1220">9:41</text>
+      <g transform="translate(220,28)">
+        <rect x="0" y="4" width="2" height="4" rx="0.5" fill="#0B1220"/>
+        <rect x="3" y="2" width="2" height="6" rx="0.5" fill="#0B1220"/>
+        <rect x="6" y="0" width="2" height="8" rx="0.5" fill="#0B1220"/>
+        <path d="M14,6 Q18,2 22,6" stroke="#0B1220" stroke-width="1" fill="none"/>
+        <rect x="28" y="2" width="18" height="7" rx="1.5" stroke="#0B1220" stroke-width="0.8" fill="none"/>
+        <rect x="30" y="3.5" width="13" height="4" rx="0.5" fill="#0B1220"/>
+      </g>
+    </g>
+    <g id="browserchrome">
+      <rect x="0" y="0" width="720" height="32" fill="url(#chromeG)"/>
+      <circle cx="14" cy="16" r="5" fill="#FF5F57"/>
+      <circle cx="30" cy="16" r="5" fill="#FEBC2E"/>
+      <circle cx="46" cy="16" r="5" fill="#28C840"/>
+      <rect x="220" y="8" width="280" height="16" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+    </g>
+  </defs>
+</svg>
+
+<!-- ================== COVER ================== -->
+<section class="cover page">
+  <div class="grid-bg"></div>
+  <div class="star"></div>
+  <span class="badge">Feature Walkthrough &middot; Leader App &middot; §8</span>
+  <h1>Event Management</h1>
+  <h2>One Event entity wires together permits, volunteers, broadcasts, day-of comms, ROI. Three phases. One control room.</h2>
+  <p class="sub">A rally, a padyatra, a public meeting, a training camp, a fundraiser, an election rally — to the party they're all called "events", but to the worker on the ground they are very different operational realities, and to the leader 48 hours out they are usually six different screens spread across WhatsApp groups, Excel sheets, vendor calls, and printed checklists. §8 collapses the six screens into one Event entity that owns the full lifecycle: <strong>pre-event</strong> (template-based creation → permits from §7 → budget allocation → volunteer mobilisation from the §2 spine → 20-item logistics checklist → outreach plan via §6 → risk register), <strong>during event</strong> (geo-fenced volunteer check-in → live attendance counter updating every 30s → real-time issue reporter that auto-pages the right vendor → media stream from volunteers → day-of control room dashboard), <strong>post-event</strong> (auto-generated ROI report 6h after close → vendor settlement → media coverage tracker → lessons-learned feeding the playbook for the next event). The event itself is an ad-hoc unit (§2.7) — chat groups spin up, tasks flow, letters issue, and the whole thing archives cleanly when the event ends. 42 screens spanning Ground (9), Lead (23), Top (10), with a single roll-up Event score (0-100) that turns the chaos into one number a leader can act on.</p>
+
+  <div class="cover-stat">
+    <div class="stat"><div class="num">42</div><div class="lab">screens</div></div>
+    <div class="stat"><div class="num">30</div><div class="lab">capabilities</div></div>
+    <div class="stat"><div class="num">M + D + TV</div><div class="lab">form factor</div></div>
+    <div class="stat"><div class="num">3</div><div class="lab">phases · pre · live · post</div></div>
+    <div class="stat"><div class="num">§2.7</div><div class="lab">event = ad-hoc unit</div></div>
+  </div>
+
+  <div class="cover-chips">
+    <span class="chip">Ground &middot; volunteer view · check-in · proof · issue report</span>
+    <span class="chip">Lead &middot; create · roster · checklist · control room · ROI</span>
+    <span class="chip">Top &middot; multi-event dashboard · historical analytics · MCC gating</span>
+    <span class="chip">Wings &middot; wing-specific events with wing rosters</span>
+    <span class="chip">TV / war-room &middot; live attendance · issue queue</span>
+  </div>
+
+  <div class="meta">
+    <div>NCPConnect &middot; §8 Event Management</div>
+    <div>v2 layout &middot; 2026-05-22 &middot; internal</div>
+  </div>
+</section>
+
+<!-- ================== SECTION 1 · SUMMARY ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 1</span><h2>One Event entity, three phases, all features ride on it</h2></div><div class="label">Cover &amp; summary</div></div>
+  <div class="rule"></div>
+
+  <p class="lede">§3 routed grievances by spine; §4 produced work; §5 conversed; §6 broadcast; §7 carried authority into the world. §8 is the feature where all the others come together for the one form of party activity that touches everything at once: an event. Every event is itself an ad-hoc unit (§2.7) with its own role-slots (Stage Lead, Crowd Lead, Medical Lead, Security Lead, Logistics, Media), its own scope (one ward to multi-district for big rallies), its own lifecycle (pre / during / post). Volunteer rosters auto-pull from the §2 spine — not from a stale spreadsheet. Team leads are <em>suggested</em> by their substantive role (Crowd Lead → the Ward Lead of the event area; Medical Lead → Health Cell coordinator if exists; Security Lead → senior member with security-experience tag). Permits ride on §7. Outreach rides on §6. Day-of coordination chat (§5) spins up via §5.22 ad-hoc unit lifecycle. Vendor authorisations (§7) attach to the event vendor list. Post-event, the unit becomes a permanent read-only archive — chat transcripts, attendance log, media gallery, ROI report, lessons-learned all preserved for the next event's playbook. MCC mode restricts certain event types at compose. The whole thing is built on the spine; the spine makes it operationally cheap.</p>
+
+  <div class="grid-2" style="margin-top:6pt;">
+    <div class="card tinted">
+      <h4>How §8 reads the spine</h4>
+      <p class="micro" style="margin-top:4pt;">Event creation reads the §2 spine at every step: <strong>scope</strong> (§2.1 + §2.5 — single-ward to multi-district determines roster expansion); <strong>roles</strong> (§2.3 — drives team-lead suggestions per §8.22); <strong>wings</strong> (§2.4 — wing-specific events pull from wing rosters per §8.24, cross-wing joint events per §8.30); <strong>external designations</strong> (§2.13 — designation-bound auto-invites per §8.25, e.g., "all our Nagar Sevaks in PMC for the civic-event briefing"); <strong>acting/vacancy state</strong> (§2.6 + §6.21 — surfaces vacancy warnings before the event launches per §8.29); <strong>ad-hoc unit lifecycle</strong> (§2.7 — the event itself is the ad-hoc unit, with auto-archive on close per §8.28); <strong>geographic clustering</strong> (§9.10 geography master + member density → venue heatmap per §8.27); <strong>MCC calendar</strong> (§9.14 — blocks certain event types during election windows per §8.26).</p>
+    </div>
+    <div class="card gold">
+      <h4>What this enables for the party</h4>
+      <p class="micro" style="margin-top:4pt;"><strong>Events stop being a logistics nightmare.</strong> A District Lead announces a rally; the system pulls 200 volunteers from the relevant booths, suggests team leads from existing ward structure, surfaces vacancy risks, and recommends venues via the heatmap. The 90-minute pre-event Excel-Whatsapp shuffle collapses to a 15-minute checklist scan.</p>
+      <p class="micro"><strong>Day-of becomes legible.</strong> One control room dashboard replaces six runners-with-walkie-talkies. Live attendance counter answers "are people showing up?" without anyone counting. The live issue reporter auto-pages the right vendor (broken AV → AV vendor on the event's vendor list; medical → Medical Lead) within seconds.</p>
+      <p class="micro"><strong>Post-event becomes institutional memory.</strong> Auto-generated ROI report 6h after close. Vendor settlement, media coverage, lessons learned — all preserved as the event ad-hoc unit archives. The next rally in the same constituency starts from a richer playbook, not a blank page.</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:14pt;">Capability index — 30 capabilities in five bands</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:20%;">Band</th><th style="width:14%;">Capabilities</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Pre-event · planning</strong></td><td class="mono">8.1 – 8.10</td><td>Create event from template &middot; templates (rally, padyatra, meeting, camp, fundraiser) &middot; 4-team volunteer roster &middot; 20-item logistics checklist &middot; budget tracker with overrun alerts &middot; permits (internal §7 + external police/PMC/PWD) &middot; vendor management &middot; outreach plan + dashboard &middot; risk register.</td></tr>
+      <tr><td><strong>During event · live</strong></td><td class="mono">8.11 – 8.15</td><td>Geo-fenced day-of check-in &middot; live attendance counter every 30s &middot; live issue reporter auto-paging vendors &middot; media gallery streamed from volunteers &middot; day-of control room dashboard.</td></tr>
+      <tr><td><strong>Post-event · review</strong></td><td class="mono">8.16 – 8.18</td><td>Auto-generated ROI report 6h after close &middot; media coverage tracker (news + social) &middot; lessons-learned capture feeding the playbook.</td></tr>
+      <tr><td><strong>Multi-event &amp; analytics</strong></td><td class="mono">8.19 – 8.20</td><td>Multi-event dashboard for parallel events &middot; event analytics (historical) — seasonal patterns, role-mix effectiveness.</td></tr>
+      <tr><td><strong>Spine-aware</strong></td><td class="mono">8.21 – 8.30</td><td>Hierarchy-based volunteer roster pull &middot; auto-suggested team leads by role &middot; multi-scope coverage for inter-district events &middot; wing-specific event rosters &middot; designation-bound auto-invites &middot; MCC-aware event type restrictions &middot; geographic clustering for venue planning &middot; event as ad-hoc unit auto-archived &middot; vacancy-aware event leadership warning &middot; cross-wing joint events with shared roster.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note" style="margin-top:14pt;"><strong>The §8 design bet.</strong> Other "event management" tools optimise for an organiser sitting at a desk filling out forms and produce printed checklists for the day. §8 inverts: the organiser fills out a guided template-based form, the system pulls the roster from the live spine and surfaces vacancies, the day-of dashboard is a real-time control room not a printed sheet, the post-event report is generated automatically from telemetry the system already has. The Event score (0-100) — rolling up logistics readiness, volunteer mobilisation, outreach, budget, permits, communications, live status — is the one number a leader needs at any moment to know if the event is on track. That score updates in real time as the spine changes; that's what makes it actually useful as a decision aid, not a vanity metric.</div>
+
+  <div class="pagefoot"><span>§8 Event Management</span><span>01 &middot; Summary</span></div>
+</section>
+
+<!-- ================== SECTION 2 · FLOW ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 2</span><h2>The flow — three phases, one Event entity, every other feature ridden</h2></div><div class="label">Pre · During · Post · 9-step swim-lane</div></div>
+  <div class="rule"></div>
+  <p class="lede">Sunita (Block Lead Haveli) creates the 1 June Aundh ground rally for MLA Kiran Rao. Pre-event: template → roster from spine → permits via §7 → outreach via §6 → checklist → risks. Day-of: geo-fenced check-ins, live counter, issue queue auto-paging vendors, control room dashboard. Post: ROI report 6h after close, lessons learned, vendor settlement, archive. The Event entity is itself a §2.7 ad-hoc unit — chat group (§5.22) spins up on create, archives on close; tasks (§4.20) route through the event; letters (§7.24) carry event-unit letterheads.</p>
+
+  <svg viewBox="0 0 760 400" width="100%" style="margin-top:4pt;">
+    <!-- Lane 1 · Pre-event planning -->
+    <rect x="0" y="20" width="760" height="60" fill="#E6ECFB" rx="6"/>
+    <rect x="0" y="20" width="180" height="60" fill="#C7D3F0" opacity="0.55" rx="6"/>
+    <text x="14" y="42" font-family="Manrope" font-size="9" font-weight="700" fill="#0D2461" letter-spacing="0.06em">PRE · PLANNING</text>
+    <text x="14" y="58" font-family="Inter" font-size="7.5" font-weight="600" fill="#1C3FA3">Sunita Joshi · Block Lead</text>
+    <text x="14" y="70" font-family="Inter" font-size="7" fill="#1C3FA3">8 days lead-time</text>
+
+    <!-- Lane 2 · Spine pull (roster + permits + outreach) -->
+    <rect x="0" y="90" width="760" height="60" fill="#FFF5DC" rx="6"/>
+    <rect x="0" y="90" width="180" height="60" fill="#F5D88A" opacity="0.55" rx="6"/>
+    <text x="14" y="112" font-family="Manrope" font-size="9" font-weight="700" fill="#B58610" letter-spacing="0.06em">SPINE PULL · §2.7</text>
+    <text x="14" y="128" font-family="Inter" font-size="7.5" font-weight="600" fill="#8B5A09">roster · permits · outreach</text>
+    <text x="14" y="140" font-family="Inter" font-size="7" fill="#8B5A09">§7 + §6 + §4 wired in</text>
+
+    <!-- Lane 3 · Day-of live -->
+    <rect x="0" y="160" width="760" height="60" fill="#F0FDF4" rx="6"/>
+    <rect x="0" y="160" width="180" height="60" fill="#BBF7D0" opacity="0.45" rx="6"/>
+    <text x="14" y="182" font-family="Manrope" font-size="9" font-weight="700" fill="#15803D" letter-spacing="0.06em">DURING · LIVE</text>
+    <text x="14" y="198" font-family="Inter" font-size="7.5" font-weight="600" fill="#15803D">200+ volunteers on ground</text>
+    <text x="14" y="210" font-family="Inter" font-size="7" fill="#15803D">control room TV display</text>
+
+    <!-- Lane 4 · Post-event -->
+    <rect x="0" y="230" width="760" height="60" fill="#CFFAFE" rx="6"/>
+    <rect x="0" y="230" width="180" height="60" fill="#A5F3FC" opacity="0.5" rx="6"/>
+    <text x="14" y="252" font-family="Manrope" font-size="9" font-weight="700" fill="#0E7490" letter-spacing="0.06em">POST · REVIEW</text>
+    <text x="14" y="268" font-family="Inter" font-size="7.5" font-weight="600" fill="#0E7490">ROI in 6h · auto-report</text>
+    <text x="14" y="280" font-family="Inter" font-size="7" fill="#0E7490">archive · lessons learned</text>
+
+    <!-- Lane 5 · Audit + archive -->
+    <rect x="0" y="300" width="760" height="60" fill="#EDE9FE" rx="6"/>
+    <rect x="0" y="300" width="180" height="60" fill="#DDD6FE" opacity="0.55" rx="6"/>
+    <text x="14" y="322" font-family="Manrope" font-size="9" font-weight="700" fill="#7C3AED" letter-spacing="0.06em">ARCHIVE · §8.28</text>
+    <text x="14" y="338" font-family="Inter" font-size="7.5" font-weight="600" fill="#7C3AED">event ad-hoc unit closes</text>
+    <text x="14" y="350" font-family="Inter" font-size="7" fill="#7C3AED">chat · media · log preserved</text>
+
+    <line x1="180" y1="20" x2="180" y2="360" stroke="rgba(15,23,42,0.10)" stroke-width="1"/>
+
+    <!-- Step 1 -->
+    <circle cx="240" cy="50" r="14" fill="#1C3FA3"/>
+    <text x="240" y="54" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">1</text>
+    <text x="262" y="46" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">Create event · §8.1 from rally template</text>
+    <text x="262" y="58" font-family="Inter" font-size="7" fill="#475569">"Aundh ground rally · 1 June · MLA Kiran Rao keynote" · scope Pune Cant VS</text>
+
+    <line x1="240" y1="64" x2="240" y2="104" stroke="#D4A017" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+
+    <!-- Step 2 -->
+    <circle cx="240" cy="120" r="14" fill="#D4A017"/>
+    <text x="240" y="125" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#0D2461">2</text>
+    <text x="262" y="114" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">§8.21 + §8.22 spine roster &amp; team-lead pull</text>
+    <text x="262" y="126" font-family="Inter" font-size="7" fill="#475569">412 eligible · 200 invited · suggested team leads pre-filled · §8.29 vacancy clean</text>
+    <text x="262" y="137" font-family="Inter" font-size="7" fill="#475569">§8.27 venue heatmap picks Aundh ground (member density &amp; access)</text>
+
+    <line x1="254" y1="120" x2="406" y2="120" stroke="#94A3B8" stroke-width="1.1" fill="none" marker-end="url(#ah)"/>
+
+    <!-- Step 3 -->
+    <circle cx="420" cy="120" r="14" fill="#D4A017"/>
+    <text x="420" y="125" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#0D2461">3</text>
+    <text x="442" y="114" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">§8.6 + §8.7 + §8.8 permits/vendors/outreach</text>
+    <text x="442" y="126" font-family="Inter" font-size="7" fill="#475569">§7 rally permit issued · 4 vendor auths · §6 outreach to 412 RSVPs</text>
+    <text x="442" y="137" font-family="Inter" font-size="7" fill="#475569">§8.26 MCC clear · §8.4 checklist 78% · §8.5 budget 92% allocated</text>
+
+    <line x1="420" y1="134" x2="420" y2="174" stroke="#D4A017" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+
+    <!-- Step 4 -->
+    <circle cx="420" cy="190" r="14" fill="#16A34A"/>
+    <text x="420" y="194" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">4</text>
+    <text x="442" y="184" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">Day-of: §8.11 geo-fence check-in opens 4 AM</text>
+    <text x="442" y="196" font-family="Inter" font-size="7" fill="#475569">187 of 200 volunteers checked in by 9 AM · §8.12 live counter</text>
+    <text x="442" y="207" font-family="Inter" font-size="7" fill="#475569">attendance ramp begins; updates every 30s on §8.15 control room</text>
+
+    <line x1="434" y1="190" x2="586" y2="190" stroke="#94A3B8" stroke-width="1.1" fill="none" marker-end="url(#ah)"/>
+
+    <!-- Step 5 -->
+    <circle cx="600" cy="190" r="14" fill="#16A34A"/>
+    <text x="600" y="194" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">5</text>
+    <text x="442" y="222" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">5 PM: 4,820 attendees · §8.13 issue queue active</text>
+    <text x="442" y="234" font-family="Inter" font-size="7" fill="#475569">3 issues auto-paged (AV vendor · medical · crowd-flow)</text>
+    <text x="442" y="244" font-family="Inter" font-size="7" fill="#475569">§8.14 media gallery has 18 photos · stage starts on time</text>
+
+    <line x1="600" y1="204" x2="600" y2="246" stroke="#D4A017" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+
+    <!-- Step 6 -->
+    <circle cx="600" cy="260" r="14" fill="#0E7490"/>
+    <text x="600" y="264" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">6</text>
+    <text x="442" y="290" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">8 PM event close · 5,840 peak attendance</text>
+    <text x="442" y="302" font-family="Inter" font-size="7" fill="#475569">final tally: vol 197/200 · attendance peak 5,840 · 0 medical · 0 security</text>
+
+    <!-- Step 7 -->
+    <line x1="586" y1="260" x2="434" y2="260" stroke="#94A3B8" stroke-width="1.1" fill="none" marker-end="url(#ah)"/>
+    <circle cx="420" cy="260" r="14" fill="#0E7490"/>
+    <text x="420" y="264" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">7</text>
+    <text x="262" y="254" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">2 AM next day: §8.16 ROI report auto-generated</text>
+    <text x="262" y="266" font-family="Inter" font-size="7" fill="#475569">29% over target attendance · ₹ 4.8 L spent of ₹ 6.0 L allocated</text>
+    <text x="262" y="277" font-family="Inter" font-size="7" fill="#475569">§8.17 media: 4 news mentions + 38 social posts tagged</text>
+
+    <line x1="420" y1="274" x2="420" y2="314" stroke="#D4A017" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+
+    <!-- Step 8 -->
+    <circle cx="420" cy="330" r="14" fill="#7C3AED"/>
+    <text x="420" y="334" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">8</text>
+    <text x="442" y="324" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">§8.18 lessons-learned + §8.28 archive on D+7</text>
+    <text x="442" y="336" font-family="Inter" font-size="7" fill="#475569">team-leads enter notes; archive feeds next rally's playbook</text>
+    <text x="442" y="347" font-family="Inter" font-size="7" fill="#475569">event ad-hoc unit closes · chat read-only · media preserved</text>
+
+    <!-- Step 9 historical -->
+    <line x1="406" y1="330" x2="254" y2="330" stroke="#94A3B8" stroke-width="1.1" stroke-dasharray="2 2" fill="none"/>
+    <circle cx="240" cy="330" r="14" fill="#7C3AED"/>
+    <text x="240" y="334" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">9</text>
+    <text x="262" y="378" font-family="Inter" font-size="7.5" font-weight="700" fill="#475569" font-style="italic">→ Multi-event dashboard (§8.19) + Historical analytics (§8.20) feed next-event planning forever</text>
+  </svg>
+
+  <div class="pagefoot"><span>§8 Event Management</span><span>02 &middot; The flow</span></div>
+</section>
+
+<!-- ================== SECTION 3 · MOBILE · PART 1 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 1 of 4</span><h2>Volunteer event view &middot; my role · my team · my tasks</h2></div><div class="label">§8.3 + §8.4 worker-side + §8.14</div></div>
+  <div class="rule"></div>
+  <p class="lede">Sakhi Priya is one of 200 invited volunteers for the 1 June Aundh ground rally. She opens the event card and sees what matters to her: which team she's on (Crowd), who her team lead is, where to be when, and a 3-item personal checklist due before showtime. The §6 RSVP that brought her here is already recorded; she just needs to know what to do on the day.</p>
+
+  <div class="group-title">A · Ground volunteer — event view, check-in, issue report</div>
+
+  <!-- =============== SCREEN CARD 1 · §8.3 Volunteer view =============== -->
+  <div class="screen-card">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#F8FAFC"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#1C3FA3">‹  Events</text>
+        <text x="248" y="76" text-anchor="end" font-family="Inter" font-size="11" fill="#1C3FA3">⋯</text>
+
+        <!-- Hero event card -->
+        <rect x="14" y="92" width="252" height="98" rx="10" fill="url(#navyG)"/>
+        <text x="22" y="110" font-family="Manrope" font-size="7" font-weight="800" fill="#FBE7B0" letter-spacing="0.5">RALLY · 1 JUNE · 5 PM</text>
+        <text x="22" y="128" font-family="Manrope" font-size="14" font-weight="800" fill="#fff">Aundh Ground Rally</text>
+        <text x="22" y="142" font-family="Inter" font-size="8.5" fill="#E6ECFB">MLA Kiran Rao · Pune Cantonment VS</text>
+        <text x="22" y="156" font-family="Inter" font-size="7.5" fill="#cdd6f4">Aundh Stadium · 1.2 km from your booth</text>
+
+        <!-- countdown chip -->
+        <rect x="180" y="100" width="76" height="20" rx="10" fill="rgba(212,160,23,0.25)" stroke="#D4A017"/>
+        <text x="218" y="113" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="800" fill="#FBE7B0">in 10 days</text>
+
+        <!-- score strip inside hero -->
+        <rect x="22" y="166" width="60" height="16" rx="8" fill="rgba(255,255,255,0.18)"/>
+        <text x="52" y="177" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#fff">RSVP ✓ YES</text>
+        <text x="92" y="178" font-family="Inter" font-size="6.5" fill="#cdd6f4">confirmed 19 May · §6.14 link</text>
+
+        <!-- my role card -->
+        <rect x="14" y="202" width="252" height="64" rx="8" fill="#fff" stroke="#FBE7B0" stroke-width="1.5"/>
+        <rect x="14" y="202" width="6" height="64" fill="#D4A017"/>
+        <text x="26" y="218" font-family="Manrope" font-size="6.5" font-weight="800" fill="#B58610" letter-spacing="0.5">YOUR ROLE · §8.21 SPINE PULL</text>
+        <text x="26" y="234" font-family="Manrope" font-size="11" font-weight="800" fill="#0D2461">Crowd Team · Lane 7 marshal</text>
+        <text x="26" y="246" font-family="Inter" font-size="7.5" fill="#475569">report to Ravi Kumar (Booth Pres Wakad · §8.22 suggested)</text>
+        <text x="26" y="258" font-family="Inter" font-size="7" fill="#1C3FA3">14 of 38 Crowd Team confirmed · 5 awaiting</text>
+
+        <!-- my schedule strip -->
+        <text x="22" y="282" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">YOUR DAY · 1 JUNE</text>
+
+        <g transform="translate(14,290)">
+          <rect x="0" y="0" width="252" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+          <text x="10" y="14" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#1C3FA3">3:30 PM</text>
+          <text x="62" y="14" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Geo-check-in opens · §8.11</text>
+
+          <rect x="0" y="26" width="252" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+          <text x="10" y="40" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#1C3FA3">4:00 PM</text>
+          <text x="62" y="40" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Crowd team brief · Lane 7</text>
+
+          <rect x="0" y="52" width="252" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+          <text x="10" y="66" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#1C3FA3">5:00 PM</text>
+          <text x="62" y="66" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Doors open · attendees enter</text>
+
+          <rect x="0" y="78" width="252" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+          <text x="10" y="92" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#1C3FA3">6:00 PM</text>
+          <text x="62" y="92" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">MLA Kiran Rao speech begins</text>
+
+          <rect x="0" y="104" width="252" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+          <text x="10" y="118" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#1C3FA3">8:00 PM</text>
+          <text x="62" y="118" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Event close · clear lane 7</text>
+        </g>
+
+        <!-- my checklist -->
+        <text x="22" y="438" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">YOUR PRE-EVENT TODOS · 2 OF 3</text>
+
+        <g transform="translate(14,446)">
+          <rect x="0" y="0" width="252" height="22" rx="4" fill="#DCFCE7"/>
+          <text x="10" y="14" font-family="Inter" font-size="7" font-weight="800" fill="#15803D">✓</text>
+          <text x="22" y="14" font-family="Inter" font-size="7.5" fill="#0D2461">Watch crowd-marshal training video (8m)</text>
+
+          <rect x="0" y="26" width="252" height="22" rx="4" fill="#DCFCE7"/>
+          <text x="10" y="40" font-family="Inter" font-size="7" font-weight="800" fill="#15803D">✓</text>
+          <text x="22" y="40" font-family="Inter" font-size="7.5" fill="#0D2461">Confirm uniform pickup (Block office)</text>
+
+          <rect x="0" y="52" width="252" height="22" rx="4" fill="#FEF3C7"/>
+          <text x="10" y="66" font-family="Inter" font-size="7" font-weight="800" fill="#B45309">○</text>
+          <text x="22" y="66" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Submit your emergency contact</text>
+          <text x="232" y="66" text-anchor="end" font-family="Inter" font-size="6.5" fill="#B45309">due 28 May</text>
+        </g>
+
+        <!-- action bar -->
+        <rect x="14" y="524" width="120" height="32" rx="16" fill="#fff" stroke="#CBD5E1"/>
+        <text x="74" y="544" text-anchor="middle" font-family="Manrope" font-size="8.5" font-weight="700" fill="#475569">📍 Directions</text>
+        <rect x="142" y="524" width="124" height="32" rx="16" fill="#D4A017"/>
+        <text x="204" y="544" text-anchor="middle" font-family="Manrope" font-size="8.5" font-weight="800" fill="#0D2461">Check-in opens 3:30 PM</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§8.3 · Volunteer view &nbsp;+&nbsp; §8.21 · Spine-pulled role &nbsp;+&nbsp; §8.22 · Suggested team lead</span>
+      <h4>Volunteer's event home — assigned team + team lead + schedule + personal checklist</h4>
+      <p class="body">Sakhi opens the event and the answers she actually needs are already on the screen: which team (Crowd), what role within the team (Lane 7 marshal), who her team lead is (Ravi Kumar — auto-suggested per §8.22 because he's the Booth President of the nearby ward), what time each thing happens, what she still has to do (1 of 3 todos open — submit emergency contact). The hero card includes the countdown chip and her RSVP confirmation. The spine-pulled role assignment means she didn't have to be manually picked from a spreadsheet — §8.21 evaluated her active assignment (Booth Vol Wakad B-47) against the rally's roster predicate and her wing/scope to place her on Crowd Team Lane 7. If she were a Sakhi tagged with medical training, §8.22 would have suggested her for Medical Team instead.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Tap <em>Directions</em> → opens Maps with venue pin + her booth as origin; offline-cached for poor connectivity at the venue</li>
+        <li>Tap any schedule row → details (e.g., 4 PM Crowd team brief reveals brief location + team lead contact)</li>
+        <li>Tap an open todo → opens the relevant form (training video / pickup confirmation / emergency contact form)</li>
+        <li>Long-press the role card → "request team change" route to event organiser (rarely used)</li>
+        <li><em>Check-in opens 3:30 PM</em> button greys out until 1 hour before event; then becomes the geo-check-in entry</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>If volunteer declines RSVP after invitation → role card shows "RSVP not confirmed · tap to confirm or decline"</li>
+        <li>If she has wing affiliation (e.g., Mahila Aghadi member) → §8.24 wing-specific roster may show her as wing volunteer with a wing-coloured badge</li>
+        <li>Schedule item conflicts (her own §4 task scheduled at same time) → amber warning + suggested resolution</li>
+        <li>If event is cancelled / rescheduled → entire event card swaps to recall banner with reason + new schedule if rescheduled</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§8 Event Management</span><span>03 &middot; Mobile · part 1a</span></div>
+</section>
+
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 1 (cont.)</span><h2>Geo-fenced check-in &middot; the day-of moment</h2></div><div class="label">§8.11 + §8.12</div></div>
+  <div class="rule"></div>
+
+  <!-- =============== SCREEN CARD 2 · §8.11 Geo-fence check-in =============== -->
+  <div class="screen-card">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#FFFFFF"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#1C3FA3">‹  Rally</text>
+        <rect x="200" y="64" width="54" height="18" rx="9" fill="#16A34A"/>
+        <text x="227" y="76" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#fff">LIVE NOW</text>
+
+        <!-- title -->
+        <text x="22" y="100" font-family="Manrope" font-size="13" font-weight="800" fill="#0D2461">Day-of check-in</text>
+        <text x="22" y="114" font-family="Inter" font-size="8.5" fill="#475569">Aundh ground rally · 1 June · 3:54 PM</text>
+
+        <!-- Map -->
+        <rect x="14" y="124" width="252" height="180" rx="10" fill="#E6F4EA"/>
+        <!-- streets -->
+        <path d="M20,200 L260,200" stroke="#fff" stroke-width="4"/>
+        <path d="M20,250 L260,250" stroke="#fff" stroke-width="3"/>
+        <path d="M100,130 L100,290" stroke="#fff" stroke-width="3"/>
+        <path d="M180,130 L180,290" stroke="#fff" stroke-width="3"/>
+
+        <!-- geo-fence circle -->
+        <circle cx="140" cy="215" r="60" fill="rgba(34,197,94,0.18)" stroke="#16A34A" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <text x="140" y="170" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#15803D" letter-spacing="0.5">GEO-FENCE · 200m</text>
+
+        <!-- venue pin -->
+        <circle cx="140" cy="215" r="10" fill="#DC2626"/>
+        <text x="140" y="219" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="800" fill="#fff">📍</text>
+        <text x="140" y="240" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#0D2461">Aundh Stadium</text>
+
+        <!-- your location (just inside fence) -->
+        <circle cx="156" cy="200" r="8" fill="#1C3FA3" opacity="0.85"/>
+        <circle cx="156" cy="200" r="16" fill="rgba(28,63,163,0.2)"/>
+        <text x="156" y="184" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#0D2461">YOU</text>
+
+        <!-- distance line -->
+        <line x1="156" y1="200" x2="140" y2="215" stroke="#1C3FA3" stroke-width="1" stroke-dasharray="2 2"/>
+
+        <text x="20" y="294" font-family="Inter" font-size="6.5" fill="#475569">distance to venue · 22m · inside geo-fence ✓</text>
+
+        <!-- status banner -->
+        <rect x="14" y="314" width="252" height="44" rx="10" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+        <text x="32" y="332" font-family="Manrope" font-size="6.5" font-weight="800" fill="#15803D" letter-spacing="0.5">READY TO CHECK IN · §8.11</text>
+        <text x="32" y="346" font-family="Inter" font-size="9" font-weight="700" fill="#0D2461">You are inside the 200m geo-fence</text>
+        <text x="32" y="354" font-family="Inter" font-size="6.5" fill="#15803D">GPS accuracy ±5m · cellular ✓</text>
+
+        <!-- live counter dial -->
+        <text x="22" y="378" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">LIVE COUNTER · §8.12 · UPDATED 12s AGO</text>
+        <g transform="translate(14,386)">
+          <rect x="0" y="0" width="118" height="50" rx="6" fill="#fff" stroke="#E2E8F0"/>
+          <text x="59" y="22" text-anchor="middle" font-family="Manrope" font-size="16" font-weight="800" fill="#0D2461">142</text>
+          <text x="59" y="38" text-anchor="middle" font-family="Inter" font-size="7" fill="#475569">volunteers in venue</text>
+
+          <rect x="124" y="0" width="128" height="50" rx="6" fill="#FFF5DC" stroke="#FBE7B0"/>
+          <text x="188" y="22" text-anchor="middle" font-family="Manrope" font-size="16" font-weight="800" fill="#B58610">38 / 200</text>
+          <text x="188" y="38" text-anchor="middle" font-family="Inter" font-size="7" fill="#B58610">crowd team checked in</text>
+        </g>
+
+        <!-- selfie/proof preview -->
+        <text x="22" y="458" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">TAKE SELFIE FOR PROOF · §8.11</text>
+        <rect x="14" y="466" width="86" height="50" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-dasharray="3 3"/>
+        <text x="57" y="494" text-anchor="middle" font-family="Manrope" font-size="14" fill="#94A3B8">📷</text>
+        <text x="110" y="486" font-family="Inter" font-size="7.5" fill="#475569">photo + GPS + timestamp</text>
+        <text x="110" y="498" font-family="Inter" font-size="6.5" fill="#94A3B8">attaches to your attendance record</text>
+        <text x="110" y="510" font-family="Inter" font-size="6.5" fill="#94A3B8">Crowd Lead can verify · §8.15</text>
+
+        <!-- check-in action -->
+        <rect x="14" y="524" width="252" height="32" rx="16" fill="#16A34A"/>
+        <text x="140" y="544" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">✓ Check me in to Lane 7</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§8.11 · Geo-fence check-in &nbsp;+&nbsp; §8.12 · Live counter</span>
+      <h4>Day-of: volunteer arrives, opens app, geo-fence detects, selfie + tap → checked in</h4>
+      <p class="body">The screen Sakhi opens at 3:54 PM when she reaches the venue. The map shows the 200m geo-fence around the venue (configurable per event); her location is inside; the green banner confirms readiness. Below: the live counter (§8.12) updating every 12 seconds — 142 volunteers in venue, 38 of 200 from her Crowd Team checked in. Selfie + GPS + timestamp create a proof artefact that attaches to her attendance record — Crowd Lead Ravi can verify on the §8.15 control room dashboard. The check-in action is intentionally large and high-contrast because it gets tapped under stress conditions (crowd, sun glare, hurried volunteers). Auto-check-in (geo-fence + dwell-time of 5 minutes) is available as an org-config alternative for orgs where the selfie step is friction.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Tap selfie placeholder → camera opens; photo + EXIF GPS + timestamp embedded; uploaded async (queues if offline)</li>
+        <li>Tap <em>✓ Check me in</em> → confirmation toast; live counter increments; Crowd Lead's roster pings green for Sakhi</li>
+        <li>Long-press map → "report wrong location" if geo-fence is misaligned (rare; logged for org-config review)</li>
+        <li>Pull-down on live counter → refreshes immediately (otherwise 30s auto-refresh on §8.12 push update)</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>If outside geo-fence → red banner "you are 350m outside the venue boundary · move closer to check in"; check-in disabled</li>
+        <li>If GPS accuracy &gt; 50m (urban canyon, indoors) → amber banner "GPS accuracy low — tap to use cell-tower fallback or ask Crowd Lead for manual check-in"</li>
+        <li>If selfie required but camera permission denied → §0.6 permission re-grant route + skip-selfie option (Crowd Lead approves manually)</li>
+        <li>If check-in attempted before geo-check-in opens (3:30 PM in this case) → counter shows "opens in 0h 23m" + reminder set</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§8 Event Management</span><span>04 &middot; Mobile · part 1b</span></div>
+</section>
+
+<!-- ================== SECTION 3 · MOBILE · PART 2 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 2 of 4</span><h2>Live issue reporter &middot; broken mic → auto-pages AV vendor in 8 seconds</h2></div><div class="label">§8.13 + §8.7</div></div>
+  <div class="rule"></div>
+  <p class="lede">5:42 PM. Sakhi notices the mic on stage is cutting out intermittently. Old workflow: find the team lead, find their walkie-talkie, hope it reaches the right person. §8.13 workflow: open issue reporter, pick category, attach photo or voice note, submit — system auto-pages the AV vendor on the event's §8.7 vendor list and notifies the Stage Lead. Time-to-page: 8 seconds. Issue appears on §8.15 control room queue with auto-assigned owner.</p>
+
+  <div class="group-title">B · Live issue reporter &amp; Lead mobile control</div>
+
+  <!-- =============== SCREEN CARD 3 · §8.13 Issue reporter =============== -->
+  <div class="screen-card">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#FFFFFF"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#1C3FA3">✕  Cancel</text>
+        <rect x="200" y="64" width="54" height="18" rx="9" fill="#16A34A"/>
+        <text x="227" y="76" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#fff">LIVE NOW</text>
+
+        <text x="22" y="100" font-family="Manrope" font-size="13" font-weight="800" fill="#0D2461">Report an issue</text>
+        <text x="22" y="116" font-family="Inter" font-size="8.5" fill="#475569">Aundh rally · 5:42 PM · auto-paged to right team</text>
+
+        <!-- category picker -->
+        <text x="22" y="138" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">CATEGORY · ROUTES VIA §8.7</text>
+
+        <g transform="translate(14,146)">
+          <!-- AV selected -->
+          <rect x="0" y="0" width="80" height="56" rx="8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5"/>
+          <text x="40" y="22" text-anchor="middle" font-family="Manrope" font-size="18" fill="#DC2626">🎤</text>
+          <text x="40" y="40" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="800" fill="#0D2461">AV · sound</text>
+          <text x="40" y="50" text-anchor="middle" font-family="Inter" font-size="6" fill="#DC2626">→ AV vendor</text>
+
+          <rect x="86" y="0" width="80" height="56" rx="8" fill="#fff" stroke="#E2E8F0"/>
+          <text x="126" y="22" text-anchor="middle" font-family="Manrope" font-size="18">🩹</text>
+          <text x="126" y="40" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="700" fill="#0D2461">Medical</text>
+          <text x="126" y="50" text-anchor="middle" font-family="Inter" font-size="6" fill="#475569">→ Med Lead</text>
+
+          <rect x="172" y="0" width="80" height="56" rx="8" fill="#fff" stroke="#E2E8F0"/>
+          <text x="212" y="22" text-anchor="middle" font-family="Manrope" font-size="18">👥</text>
+          <text x="212" y="40" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="700" fill="#0D2461">Crowd</text>
+          <text x="212" y="50" text-anchor="middle" font-family="Inter" font-size="6" fill="#475569">→ Crowd Lead</text>
+
+          <rect x="0" y="62" width="80" height="56" rx="8" fill="#fff" stroke="#E2E8F0"/>
+          <text x="40" y="84" text-anchor="middle" font-family="Manrope" font-size="18">🚨</text>
+          <text x="40" y="102" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="700" fill="#0D2461">Security</text>
+          <text x="40" y="112" text-anchor="middle" font-family="Inter" font-size="6" fill="#475569">→ Sec Lead</text>
+
+          <rect x="86" y="62" width="80" height="56" rx="8" fill="#fff" stroke="#E2E8F0"/>
+          <text x="126" y="84" text-anchor="middle" font-family="Manrope" font-size="18">🪑</text>
+          <text x="126" y="102" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="700" fill="#0D2461">Logistics</text>
+          <text x="126" y="112" text-anchor="middle" font-family="Inter" font-size="6" fill="#475569">→ Log Lead</text>
+
+          <rect x="172" y="62" width="80" height="56" rx="8" fill="#fff" stroke="#E2E8F0"/>
+          <text x="212" y="84" text-anchor="middle" font-family="Manrope" font-size="18">⚠️</text>
+          <text x="212" y="102" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="700" fill="#0D2461">Other</text>
+          <text x="212" y="112" text-anchor="middle" font-family="Inter" font-size="6" fill="#475569">→ Org</text>
+        </g>
+
+        <!-- auto-page card -->
+        <rect x="14" y="278" width="252" height="50" rx="8" fill="#FEE2E2" stroke="#FECACA"/>
+        <text x="22" y="292" font-family="Manrope" font-size="6.5" font-weight="800" fill="#DC2626" letter-spacing="0.5">AUTO-PAGE · §8.7 VENDOR LIST</text>
+        <text x="22" y="306" font-family="Inter" font-size="9" font-weight="800" fill="#0D2461">→ Suresh M · Sound &amp; Light Pune</text>
+        <text x="22" y="318" font-family="Inter" font-size="7" fill="#DC2626">on-site contact · 9876543210 · WhatsApp + call ready</text>
+
+        <!-- describe -->
+        <text x="22" y="342" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">DESCRIBE BRIEFLY</text>
+        <rect x="14" y="350" width="252" height="48" rx="6" fill="#F8FAFC" stroke="#CBD5E1"/>
+        <text x="22" y="366" font-family="Inter" font-size="9" fill="#1F2937">Stage mic cutting out every 3-4 mins.</text>
+        <text x="22" y="378" font-family="Inter" font-size="9" fill="#1F2937">MLA on stage in 20 min. Speaker R2</text>
+        <text x="22" y="390" font-family="Inter" font-size="9" fill="#1F2937">on the right side seems dead.</text>
+
+        <!-- attach -->
+        <text x="22" y="414" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">ATTACH PROOF</text>
+
+        <g transform="translate(14,422)">
+          <rect x="0" y="0" width="60" height="50" rx="6" fill="#0D2461"/>
+          <text x="30" y="22" text-anchor="middle" font-family="Manrope" font-size="16" fill="#FBE7B0">📷</text>
+          <text x="30" y="40" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#FBE7B0">PHOTO</text>
+
+          <rect x="64" y="0" width="60" height="50" rx="6" fill="#fff" stroke="#CBD5E1"/>
+          <text x="94" y="22" text-anchor="middle" font-family="Manrope" font-size="16" fill="#475569">🎙️</text>
+          <text x="94" y="40" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="700" fill="#475569">VOICE</text>
+
+          <rect x="128" y="0" width="60" height="50" rx="6" fill="#fff" stroke="#CBD5E1"/>
+          <text x="158" y="22" text-anchor="middle" font-family="Manrope" font-size="16" fill="#475569">📍</text>
+          <text x="158" y="40" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="700" fill="#475569">LOC</text>
+
+          <rect x="192" y="0" width="60" height="50" rx="6" fill="#fff" stroke="#CBD5E1"/>
+          <text x="222" y="22" text-anchor="middle" font-family="Manrope" font-size="16" fill="#475569">📹</text>
+          <text x="222" y="40" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="700" fill="#475569">VIDEO</text>
+        </g>
+
+        <!-- priority -->
+        <g transform="translate(14,484)">
+          <text x="6" y="0" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">URGENCY</text>
+          <rect x="0" y="6" width="60" height="22" rx="11" fill="#fff" stroke="#CBD5E1"/>
+          <text x="30" y="20" text-anchor="middle" font-family="Manrope" font-size="7.5" fill="#475569">Low</text>
+          <rect x="64" y="6" width="76" height="22" rx="11" fill="#FEF3C7"/>
+          <text x="102" y="20" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="800" fill="#B45309">Medium</text>
+          <rect x="144" y="6" width="60" height="22" rx="11" fill="#DC2626"/>
+          <text x="174" y="20" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="800" fill="#fff">URGENT</text>
+        </g>
+
+        <rect x="14" y="524" width="252" height="32" rx="16" fill="#DC2626"/>
+        <text x="140" y="544" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">↑ Send · pages Suresh now</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§8.13 · Live issue reporter &nbsp;+&nbsp; §8.7 · Vendor auto-page</span>
+      <h4>Six-category picker · auto-page to the right vendor on the event's vendor list · proof attach</h4>
+      <p class="body">The most-used Ground surface during the event. The six-category grid is large because it gets tapped in motion, in crowds, under poor light. Each category maps to a routing destination on the event's §8.7 vendor list — AV → Suresh M from Sound &amp; Light Pune (on-site contact ready to receive WhatsApp + call), Medical → on-call Medical Lead with the Health Cell coordinator on backup, Crowd → Crowd Lead Ravi Kumar, and so on. The red <em>auto-page</em> card surfaces who will be paged so the reporter understands the routing decision — and can override if needed. The proof-attach row (photo, voice, location, video) is one tap each; the issue appears in the §8.15 control room within 2 seconds of send, with auto-page started by the system in parallel.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Tap a category → auto-page card updates with the specific vendor/lead; tap again to expand alternative contacts</li>
+        <li>Tap PHOTO → camera opens with auto-EXIF + GPS embed; voice records up to 30s; location embeds current GPS pin</li>
+        <li>Urgency picker affects routing: Urgent triggers parallel SMS + push + WhatsApp; Medium uses push + WhatsApp only</li>
+        <li><em>↑ Send</em> → optimistic UI shows "paged Suresh" instantly; backend confirms within 2s; if page fails, fallback to Stage Lead</li>
+        <li>If category is mis-tagged, control room can re-route within 1 click and the original auto-paged person sees a "false alarm" note</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>If a vendor's phone is unreachable → auto-fallback to vendor's secondary contact within 30s, then to event organiser</li>
+        <li>Duplicate detection: same category + within 30s of an existing open issue → "merge with existing T-3211?" prompt to avoid spamming the vendor</li>
+        <li>Spam protection: more than 5 issues from one volunteer in 10 min → soft cool-off + Crowd Lead notification (rarely abusive, usually legitimate panic)</li>
+        <li>If the event's vendor list has a gap (no AV vendor configured) → category disables with "no on-site vendor — paging organiser instead" explanation</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§8 Event Management</span><span>05 &middot; Mobile · part 2a</span></div>
+</section>
+
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 2 (cont.)</span><h2>Lead's mobile event progress score &middot; the one-number dashboard</h2></div><div class="label">§8.15 + §8.12 + event score</div></div>
+  <div class="rule"></div>
+
+  <!-- =============== SCREEN CARD 4 · §8.15 Mobile control room =============== -->
+  <div class="screen-card lead">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#F8FAFC"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#1C3FA3">‹  Events</text>
+        <rect x="190" y="64" width="64" height="18" rx="9" fill="#16A34A"/>
+        <text x="222" y="76" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#fff">EVENT LIVE</text>
+
+        <text x="22" y="100" font-family="Manrope" font-size="13" font-weight="800" fill="#0D2461">Aundh rally · live</text>
+        <text x="22" y="114" font-family="Inter" font-size="8.5" fill="#475569">Sunita Joshi · event organiser · 5:42 PM</text>
+
+        <!-- BIG EVENT SCORE -->
+        <rect x="14" y="124" width="252" height="92" rx="14" fill="url(#navyG)"/>
+        <text x="22" y="140" font-family="Manrope" font-size="6.5" font-weight="800" fill="#FBE7B0" letter-spacing="0.5">EVENT SCORE · LIVE PHASE</text>
+        <text x="22" y="180" font-family="Manrope" font-size="44" font-weight="800" fill="#fff">87</text>
+        <text x="96" y="180" font-family="Manrope" font-size="18" font-weight="600" fill="#FBE7B0">/ 100</text>
+        <rect x="22" y="190" width="120" height="14" rx="7" fill="#16A34A"/>
+        <text x="82" y="200" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="800" fill="#fff">GREEN · ON TRACK</text>
+        <text x="156" y="200" font-family="Inter" font-size="7" fill="#cdd6f4">+3 vs 30 min ago</text>
+
+        <!-- score breakdown -->
+        <text x="22" y="232" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">DIMENSIONS</text>
+
+        <g transform="translate(14,240)">
+          <rect x="0" y="0" width="124" height="32" rx="6" fill="#DCFCE7" stroke="#BBF7D0"/>
+          <text x="8" y="14" font-family="Inter" font-size="7" font-weight="700" fill="#15803D">Logistics</text>
+          <text x="118" y="14" text-anchor="end" font-family="JetBrains Mono" font-size="9" font-weight="800" fill="#15803D">92</text>
+          <text x="8" y="26" font-family="Inter" font-size="6" fill="#15803D">checklist 19 of 20</text>
+
+          <rect x="128" y="0" width="124" height="32" rx="6" fill="#DCFCE7" stroke="#BBF7D0"/>
+          <text x="136" y="14" font-family="Inter" font-size="7" font-weight="700" fill="#15803D">Volunteers</text>
+          <text x="246" y="14" text-anchor="end" font-family="JetBrains Mono" font-size="9" font-weight="800" fill="#15803D">94</text>
+          <text x="136" y="26" font-family="Inter" font-size="6" fill="#15803D">187 of 200 checked in</text>
+
+          <rect x="0" y="36" width="124" height="32" rx="6" fill="#FEF3C7" stroke="#FDE68A"/>
+          <text x="8" y="50" font-family="Inter" font-size="7" font-weight="700" fill="#B45309">Outreach RSVPs</text>
+          <text x="118" y="50" text-anchor="end" font-family="JetBrains Mono" font-size="9" font-weight="800" fill="#B45309">76</text>
+          <text x="8" y="62" font-family="Inter" font-size="6" fill="#B45309">412 / 500 target</text>
+
+          <rect x="128" y="36" width="124" height="32" rx="6" fill="#DCFCE7" stroke="#BBF7D0"/>
+          <text x="136" y="50" font-family="Inter" font-size="7" font-weight="700" fill="#15803D">Budget</text>
+          <text x="246" y="50" text-anchor="end" font-family="JetBrains Mono" font-size="9" font-weight="800" fill="#15803D">88</text>
+          <text x="136" y="62" font-family="Inter" font-size="6" fill="#15803D">₹3.2L of ₹6L spent</text>
+
+          <rect x="0" y="72" width="124" height="32" rx="6" fill="#DCFCE7" stroke="#BBF7D0"/>
+          <text x="8" y="86" font-family="Inter" font-size="7" font-weight="700" fill="#15803D">Permits</text>
+          <text x="118" y="86" text-anchor="end" font-family="JetBrains Mono" font-size="9" font-weight="800" fill="#15803D">100</text>
+          <text x="8" y="98" font-family="Inter" font-size="6" fill="#15803D">all 4 acquired · §7</text>
+
+          <rect x="128" y="72" width="124" height="32" rx="6" fill="#FEE2E2" stroke="#FECACA"/>
+          <text x="136" y="86" font-family="Inter" font-size="7" font-weight="700" fill="#DC2626">Live issues</text>
+          <text x="246" y="86" text-anchor="end" font-family="JetBrains Mono" font-size="9" font-weight="800" fill="#DC2626">3 OPEN</text>
+          <text x="136" y="98" font-family="Inter" font-size="6" fill="#DC2626">AV · medical · crowd-flow</text>
+        </g>
+
+        <!-- Live attendance counter -->
+        <rect x="14" y="356" width="252" height="56" rx="10" fill="#0D2461"/>
+        <text x="22" y="372" font-family="Manrope" font-size="6.5" font-weight="800" fill="#FBE7B0" letter-spacing="0.5">LIVE ATTENDANCE · §8.12</text>
+        <text x="22" y="402" font-family="Manrope" font-size="22" font-weight="800" fill="#fff">4,820</text>
+        <text x="106" y="402" font-family="Manrope" font-size="9" fill="#FBE7B0">attendees · 30s ago</text>
+        <text x="160" y="386" text-anchor="end" font-family="Inter" font-size="7" fill="#cdd6f4">+ 240 in last 10 min</text>
+        <!-- spark -->
+        <path d="M170,395 L184,390 L198,388 L212,382 L226,376 L240,370 L254,368" stroke="#FBE7B0" stroke-width="1.5" fill="none"/>
+
+        <!-- issue queue -->
+        <text x="22" y="430" font-family="Manrope" font-size="6.5" font-weight="800" fill="#DC2626" letter-spacing="0.5">OPEN ISSUES · §8.13 · TAP TO TRIAGE</text>
+
+        <g transform="translate(14,438)">
+          <rect x="0" y="0" width="252" height="22" rx="6" fill="#fff" stroke="#FECACA"/>
+          <rect x="0" y="0" width="3" height="22" fill="#DC2626"/>
+          <text x="10" y="14" font-family="Inter" font-size="7" font-weight="800" fill="#DC2626">URGENT</text>
+          <text x="54" y="14" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Mic R2 cutting out · paged Suresh</text>
+          <text x="244" y="14" text-anchor="end" font-family="Inter" font-size="6" fill="#94A3B8">2m</text>
+
+          <rect x="0" y="26" width="252" height="22" rx="6" fill="#fff" stroke="#FDE68A"/>
+          <rect x="0" y="26" width="3" height="22" fill="#D97706"/>
+          <text x="10" y="40" font-family="Inter" font-size="7" font-weight="800" fill="#B45309">MED</text>
+          <text x="44" y="40" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Elderly · giddiness · gate 2 first-aid</text>
+          <text x="244" y="40" text-anchor="end" font-family="Inter" font-size="6" fill="#94A3B8">6m</text>
+
+          <rect x="0" y="52" width="252" height="22" rx="6" fill="#fff" stroke="#FDE68A"/>
+          <rect x="0" y="52" width="3" height="22" fill="#D97706"/>
+          <text x="10" y="66" font-family="Inter" font-size="7" font-weight="800" fill="#B45309">CROWD</text>
+          <text x="54" y="66" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Bottleneck lane 5 · 200+ waiting</text>
+          <text x="244" y="66" text-anchor="end" font-family="Inter" font-size="6" fill="#94A3B8">9m</text>
+        </g>
+
+        <!-- action bar -->
+        <rect x="14" y="524" width="124" height="32" rx="16" fill="#fff" stroke="#CBD5E1"/>
+        <text x="76" y="544" text-anchor="middle" font-family="Manrope" font-size="8.5" font-weight="700" fill="#0D2461">Control room ↗</text>
+        <rect x="146" y="524" width="120" height="32" rx="16" fill="#D4A017"/>
+        <text x="206" y="544" text-anchor="middle" font-family="Manrope" font-size="8.5" font-weight="800" fill="#0D2461">+ Update brief</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§8.15 · Mobile control room &nbsp;+&nbsp; §8.12 · Live counter &nbsp;+&nbsp; event score</span>
+      <h4>Lead-on-the-move dashboard — one number (87/100) plus 6-dimension breakdown, live counter, open issues</h4>
+      <p class="body">Sunita is on her way to the venue and needs to know in 5 seconds whether things are on track. The hero card answers exactly that: <strong>87/100, green, +3 in 30 min</strong>. The 6-dimension breakdown lets her find the weak point fast — outreach RSVPs at 76 (412 of 500 target, the lowest dimension) and 3 open live issues are the things that need attention. The navy live-attendance card with the spark line shows the ramp: 4,820 attendees and growing by 240 every 10 minutes — Sunita can extrapolate that 5,500+ is realistic by 6 PM speech time. The open-issues block surfaces the same data §8.13 reporters fed in — she taps any row to triage; the AV one shows Suresh has already been paged, so she just confirms ETA. Desktop control room is the larger version; mobile is the read-and-react surface.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Tap event score → expanded breakdown with score-trajectory chart over event lifecycle</li>
+        <li>Tap a dimension tile → drill into source data (e.g., Volunteers → list of 13 unchecked-in with last-known location)</li>
+        <li>Tap an open issue row → §3-style ticket detail with handler context, vendor contact, and resolution options</li>
+        <li><em>Control room ↗</em> opens desktop dashboard URL in browser (or large-screen TV display)</li>
+        <li><em>+ Update brief</em> → composes a §6 announcement to all volunteers ("speech delayed 10 min" / "Lane 5 closed temporarily")</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>If event score drops below 70 (amber) or 50 (red) → push notification to organiser + Top Leader explaining what dimension dropped</li>
+        <li>If any dimension is red while overall is green → still surfaces the red dimension in the hero card with caveat</li>
+        <li>If event organiser is offline (poor venue connectivity) → live counter shows last-known with timestamp; control-room TV gracefully degrades</li>
+        <li>Auto-refresh pauses if app is backgrounded &gt; 60s; resumes with single-pull-to-refresh on return</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§8 Event Management</span><span>06 &middot; Mobile · part 2b</span></div>
+</section>
+
+<!-- ================== SECTION 4 · DESKTOP · PART 1 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 4 · Desktop · part 1 of 4</span><h2>Event creation · pre-event workspace · template-driven planning</h2></div><div class="label">§8.1 + §8.2 + §8.3 + §8.21 + §8.22 + §8.27 + §8.29</div></div>
+  <div class="rule"></div>
+  <p class="lede">Event creation is desktop-primary. The workspace is a four-pane layout: left holds the phase stepper (Setup · Logistics · Outreach · Risks), centre holds the active step's form, the right rail holds the spine-derived suggestions (volunteer pool, team lead picks, venue heatmap), and the bottom strip holds the live Event score reflecting what's filled in vs missing. This screen is what turns 90 minutes of WhatsApp-and-Excel into 15 minutes of guided checklist scan.</p>
+
+  <div class="desk-card lead">
+    <div class="top-row"><span class="cap">§8.1 + §8.2 + §8.3 + §8.21 + §8.22 + §8.27 + §8.29 · Pre-event workspace</span><span class="label" style="color:var(--ink-3);">desktop · Sunita Joshi · planning 1 June Aundh rally</span></div>
+    <h4>Four-pane planning workspace · phase stepper · template form · spine-suggested roster &amp; venue · live score</h4>
+
+    <svg viewBox="0 0 720 440" width="100%" style="max-width:540pt; filter:url(#browserShadow); display:block; margin:0 auto;">
+      <use href="#browserchrome"/>
+      <text x="360" y="20" text-anchor="middle" font-family="Inter" font-size="8" fill="#475569">app.ncpconnect.in/events/new</text>
+
+      <rect x="0" y="32" width="720" height="408" fill="#F8FAFC"/>
+
+      <!-- top header -->
+      <rect x="0" y="32" width="720" height="42" fill="#fff" stroke="#E2E8F0"/>
+      <text x="14" y="50" font-family="Manrope" font-size="12" font-weight="800" fill="#0D2461">New event · Aundh ground rally · 1 June 2026</text>
+      <text x="14" y="62" font-family="Inter" font-size="7.5" fill="#475569">template: Rally &middot; MCC clear &middot; scope: Pune Cantonment VS · 9 days lead-time</text>
+
+      <rect x="540" y="44" width="76" height="22" rx="11" fill="#fff" stroke="#CBD5E1"/>
+      <text x="578" y="58" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="700" fill="#475569">Save draft</text>
+      <rect x="620" y="44" width="92" height="22" rx="11" fill="#D4A017"/>
+      <text x="666" y="58" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="800" fill="#0D2461">Launch event →</text>
+
+      <!-- LEFT: phase stepper -->
+      <rect x="0" y="74" width="170" height="312" fill="#fff" stroke="#E2E8F0"/>
+      <text x="14" y="90" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">PHASES · 3</text>
+
+      <text x="14" y="108" font-family="Manrope" font-size="6.5" font-weight="800" fill="#0D2461" letter-spacing="0.5">PRE · §8.1 SETUP</text>
+
+      <!-- Setup (current) -->
+      <rect x="0" y="116" width="170" height="22" fill="#FFF5DC"/>
+      <rect x="0" y="116" width="3" height="22" fill="#D4A017"/>
+      <text x="10" y="130" font-family="Inter" font-size="7.5" font-weight="800" fill="#0D2461">Basics &amp; team</text>
+      <text x="160" y="130" text-anchor="end" font-family="JetBrains Mono" font-size="7" fill="#15803D">✓</text>
+
+      <!-- Logistics -->
+      <rect x="0" y="140" width="170" height="22" fill="#fff"/>
+      <text x="10" y="154" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Logistics &amp; budget</text>
+      <text x="160" y="154" text-anchor="end" font-family="JetBrains Mono" font-size="7" fill="#B45309">17/20</text>
+
+      <!-- Permits -->
+      <rect x="0" y="164" width="170" height="22" fill="#fff"/>
+      <text x="10" y="178" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Permits &amp; vendors</text>
+      <text x="160" y="178" text-anchor="end" font-family="JetBrains Mono" font-size="7" fill="#15803D">3/3</text>
+
+      <!-- Outreach -->
+      <rect x="0" y="188" width="170" height="22" fill="#fff"/>
+      <text x="10" y="202" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Outreach plan</text>
+      <text x="160" y="202" text-anchor="end" font-family="JetBrains Mono" font-size="7" fill="#475569">in progress</text>
+
+      <!-- Risks -->
+      <rect x="0" y="212" width="170" height="22" fill="#fff"/>
+      <text x="10" y="226" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Risk register</text>
+      <text x="160" y="226" text-anchor="end" font-family="JetBrains Mono" font-size="7" fill="#475569">3 risks</text>
+
+      <text x="14" y="252" font-family="Manrope" font-size="6.5" font-weight="800" fill="#15803D" letter-spacing="0.5">DURING · LIVE (1 JUN)</text>
+      <text x="14" y="270" font-family="Inter" font-size="7" fill="#94A3B8">control room · live counter · issues</text>
+
+      <text x="14" y="294" font-family="Manrope" font-size="6.5" font-weight="800" fill="#0E7490" letter-spacing="0.5">POST · REVIEW</text>
+      <text x="14" y="312" font-family="Inter" font-size="7" fill="#94A3B8">ROI auto-report 6h after close</text>
+
+      <!-- bottom score badge -->
+      <rect x="6" y="332" width="158" height="46" rx="10" fill="url(#navyG)"/>
+      <text x="14" y="346" font-family="Manrope" font-size="6.5" font-weight="800" fill="#FBE7B0" letter-spacing="0.5">PRE SCORE</text>
+      <text x="14" y="368" font-family="Manrope" font-size="22" font-weight="800" fill="#fff">78</text>
+      <text x="60" y="365" font-family="Inter" font-size="8" fill="#FBE7B0">/ 100 · amber</text>
+      <text x="60" y="376" font-family="Inter" font-size="6.5" fill="#cdd6f4">need more RSVPs</text>
+
+      <!-- CENTER: form -->
+      <rect x="170" y="74" width="380" height="312" fill="#FFFFFF" stroke="#E2E8F0"/>
+
+      <text x="184" y="90" font-family="Manrope" font-size="6.5" font-weight="800" fill="#B58610" letter-spacing="0.5">BASICS</text>
+
+      <!-- name + time -->
+      <text x="184" y="106" font-family="Inter" font-size="7" font-weight="700" fill="#475569">EVENT NAME</text>
+      <rect x="180" y="110" width="360" height="22" rx="6" fill="#fff" stroke="#CBD5E1"/>
+      <text x="190" y="125" font-family="Inter" font-size="9" font-weight="700" fill="#0D2461">Aundh ground rally · MLA Kiran Rao</text>
+
+      <g transform="translate(180,140)">
+        <text x="4" y="0" font-family="Inter" font-size="7" font-weight="700" fill="#475569">DATE &amp; TIME</text>
+        <rect x="0" y="6" width="174" height="22" rx="6" fill="#fff" stroke="#CBD5E1"/>
+        <text x="10" y="20" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">1 Jun 2026 · 5:00 PM IST</text>
+
+        <text x="190" y="0" font-family="Inter" font-size="7" font-weight="700" fill="#475569">DURATION</text>
+        <rect x="186" y="6" width="174" height="22" rx="6" fill="#fff" stroke="#CBD5E1"/>
+        <text x="196" y="20" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">3h · ends 8:00 PM</text>
+      </g>
+
+      <!-- TEAMS · spine-pulled -->
+      <text x="184" y="194" font-family="Manrope" font-size="6.5" font-weight="800" fill="#B58610" letter-spacing="0.5">TEAMS &amp; LEADS · §8.3 + §8.22 SUGGESTED</text>
+
+      <g transform="translate(180,202)">
+        <rect x="0" y="0" width="86" height="62" rx="8" fill="#E6ECFB" stroke="#C7D3F0"/>
+        <text x="43" y="14" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#1C3FA3" letter-spacing="0.5">STAGE</text>
+        <text x="43" y="32" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="800" fill="#0D2461">Anil P</text>
+        <text x="43" y="44" text-anchor="middle" font-family="Inter" font-size="6" fill="#475569">Dist Lead suggested</text>
+        <text x="43" y="56" text-anchor="middle" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#15803D">12 vols ✓</text>
+
+        <rect x="90" y="0" width="86" height="62" rx="8" fill="#DCFCE7" stroke="#BBF7D0"/>
+        <text x="133" y="14" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#15803D" letter-spacing="0.5">CROWD</text>
+        <text x="133" y="32" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="800" fill="#0D2461">Ravi K</text>
+        <text x="133" y="44" text-anchor="middle" font-family="Inter" font-size="6" fill="#475569">Booth Pres · §8.22</text>
+        <text x="133" y="56" text-anchor="middle" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#15803D">38 vols ✓</text>
+
+        <rect x="180" y="0" width="86" height="62" rx="8" fill="#FEE2E2" stroke="#FECACA"/>
+        <text x="223" y="14" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#DC2626" letter-spacing="0.5">MEDICAL</text>
+        <text x="223" y="32" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="800" fill="#DC2626">VACANT</text>
+        <text x="223" y="44" text-anchor="middle" font-family="Inter" font-size="6" fill="#DC2626">no Health Cell coord</text>
+        <text x="223" y="56" text-anchor="middle" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#DC2626">§8.29</text>
+
+        <rect x="270" y="0" width="86" height="62" rx="8" fill="#EDE9FE" stroke="#DDD6FE"/>
+        <text x="313" y="14" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#7C3AED" letter-spacing="0.5">SECURITY</text>
+        <text x="313" y="32" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="800" fill="#0D2461">Vikas J</text>
+        <text x="313" y="44" text-anchor="middle" font-family="Inter" font-size="6" fill="#475569">sec-tag + ex-cop</text>
+        <text x="313" y="56" text-anchor="middle" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#15803D">24 vols ✓</text>
+      </g>
+
+      <!-- MCC + scope -->
+      <rect x="180" y="280" width="360" height="40" rx="8" fill="#DCFCE7" stroke="#BBF7D0"/>
+      <text x="190" y="294" font-family="Manrope" font-size="6.5" font-weight="800" fill="#15803D" letter-spacing="0.5">MCC GATE · §8.26</text>
+      <text x="190" y="306" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">✓ No MCC in effect for Pune Cantonment VS</text>
+      <text x="190" y="314" font-family="Inter" font-size="6.5" fill="#15803D">rally template allowed · scheme-launch elements absent · §9.14 checked</text>
+
+      <!-- vacancy warning -->
+      <rect x="180" y="328" width="360" height="40" rx="8" fill="#FEE2E2" stroke="#FECACA"/>
+      <text x="190" y="342" font-family="Manrope" font-size="6.5" font-weight="800" fill="#DC2626" letter-spacing="0.5">VACANCY WARNING · §8.29</text>
+      <text x="190" y="354" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">Medical Team Lead slot is vacant — fill before launch</text>
+      <text x="190" y="362" font-family="Inter" font-size="6.5" fill="#DC2626">Health Cell coordinator role unfilled in Pune Rural · suggest Acting fill</text>
+
+      <!-- RIGHT: spine suggestions -->
+      <rect x="550" y="74" width="170" height="312" fill="#fff" stroke="#E2E8F0"/>
+
+      <text x="564" y="90" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">SPINE POOL · §8.21</text>
+      <text x="564" y="106" font-family="Manrope" font-size="18" font-weight="800" fill="#0D2461">412</text>
+      <text x="564" y="120" font-family="Inter" font-size="7" fill="#475569">eligible volunteers in scope</text>
+      <text x="564" y="130" font-family="Inter" font-size="6.5" fill="#94A3B8">200 invited · 78 RSVP YES so far</text>
+
+      <text x="564" y="154" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">VENUE HEATMAP · §8.27</text>
+
+      <!-- mini heatmap -->
+      <g transform="translate(560,160)">
+        <rect x="0" y="0" width="150" height="80" rx="6" fill="#F1F5F9"/>
+        <!-- density blobs -->
+        <circle cx="40" cy="30" r="22" fill="rgba(212,160,23,0.4)"/>
+        <circle cx="100" cy="50" r="28" fill="rgba(212,160,23,0.55)"/>
+        <circle cx="70" cy="55" r="14" fill="rgba(212,160,23,0.6)"/>
+        <!-- venue pin -->
+        <circle cx="95" cy="48" r="6" fill="#DC2626"/>
+        <text x="95" y="51" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#fff">A</text>
+        <text x="95" y="70" text-anchor="middle" font-family="Inter" font-size="6" fill="#0D2461">Aundh Stadium</text>
+      </g>
+
+      <text x="564" y="256" font-family="Inter" font-size="7" fill="#475569">✓ inside member-density peak</text>
+      <text x="564" y="266" font-family="Inter" font-size="7" fill="#475569">✓ 1.2 km avg vol travel</text>
+      <text x="564" y="276" font-family="Inter" font-size="7" fill="#475569">✓ parking ≥ 200 cars</text>
+
+      <text x="564" y="296" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">DESIG INVITES · §8.25</text>
+      <text x="564" y="310" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">All Nagar Sevaks · PMC</text>
+      <text x="564" y="322" font-family="Inter" font-size="6.5" fill="#475569">12 auto-invited · 4 RSVP YES</text>
+
+      <text x="564" y="346" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">All ZP Members · Pune Rural</text>
+      <text x="564" y="358" font-family="Inter" font-size="6.5" fill="#475569">4 auto-invited · 3 RSVP YES</text>
+
+      <text x="564" y="378" font-family="Inter" font-size="6.5" fill="#94A3B8">+ scope-set (§8.23) coverage active</text>
+    </svg>
+
+    <p class="body" style="margin-top:8pt;">The pre-event workspace makes the spine work for the organiser instead of forcing the organiser to query the spine. The phase stepper on the left lets Sunita see at a glance which sections are complete (Basics ✓, Permits ✓) and which need attention (Logistics 17/20, Risks 3 entries). The centre form is template-driven — picking Rally pre-fills team structure, checklist length, default duration, expected score weighting. The right rail is the surface that demonstrates §8's value over a generic event-planning tool: 412 eligible volunteers spine-pulled (§8.21) ready to invite; team leads auto-suggested by role and tags (§8.22, with one vacant flag at §8.29); venue heatmap (§8.27) confirms Aundh is inside the member-density peak with good travel time; designation-bound invites (§8.25) auto-send to all 12 Nagar Sevaks in PMC and 4 ZP members. MCC gate (§8.26) is checked at the bottom; vacancy warning highlights the missing Medical Lead which Sunita must fill before launch.</p>
+    <div class="label">Interactions</div>
+    <ul>
+      <li>Click a phase row → jumps to that step's form pane; ✓ marks indicate completion; numbers indicate progress</li>
+      <li>Click any team-lead tile → re-pick from sub-tree with tag filters (sec experience, medical training, AV history); pinned suggestions surface first</li>
+      <li>Vacancy warning <em>fill before launch</em> → either pick a substitute (Acting) or temporarily route to a senior cover for the event</li>
+      <li>Venue heatmap → click to switch venue; alternatives ranked by density + access + parking + travel</li>
+      <li>Designation invites → click to expand the invitee list; per-recipient RSVP status; nudge non-responders via §6.4</li>
+    </ul>
+    <div class="label">Edge cases</div>
+    <ul>
+      <li>If MCC window opens between create and event date → §8.26 gate re-evaluates; event auto-pauses with reschedule path</li>
+      <li>If scope spans multiple districts → §8.23 expands roster pool across districts; team-lead suggestions show multi-district candidates badged</li>
+      <li>If wing-specific event (Mahila-only rally) → §8.24 restricts pool to wing members; pool count visibly smaller; cross-wing toggle available</li>
+      <li>Launch with vacancies → soft warning + checkbox "launching with known vacancy"; logged in event audit + visible on control room</li>
+    </ul>
+  </div>
+
+  <div class="pagefoot"><span>§8 Event Management</span><span>07 &middot; Desktop · part 1</span></div>
+</section>
+
+<!-- ================== SECTION 4 · DESKTOP · PART 2 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 4 · Desktop · part 2 of 4</span><h2>Day-of control room &middot; the live screen on the war-room TV</h2></div><div class="label">§8.15 + §8.12 + §8.13 + §8.14</div></div>
+  <div class="rule"></div>
+
+  <div class="desk-card tier-top">
+    <div class="top-row"><span class="cap">§8.15 · Day-of control room &nbsp;+&nbsp; §8.12 · Live counter &nbsp;+&nbsp; §8.13 · Issue queue &nbsp;+&nbsp; §8.14 · Media gallery</span><span class="label" style="color:var(--ink-3);">desktop + TV display · event organiser · 5:48 PM live</span></div>
+    <h4>Six-tile dashboard · attendance · roster · issue queue · media · team status · geo-fence map · all real-time</h4>
+
+    <svg viewBox="0 0 720 440" width="100%" style="max-width:540pt; filter:url(#browserShadow); display:block; margin:0 auto;">
+      <use href="#browserchrome"/>
+      <text x="360" y="20" text-anchor="middle" font-family="Inter" font-size="8" fill="#475569">app.ncpconnect.in/events/E-2891/control-room</text>
+
+      <rect x="0" y="32" width="720" height="408" fill="#0B1220"/>
+
+      <!-- header -->
+      <rect x="0" y="32" width="720" height="40" fill="#0D2461"/>
+      <text x="14" y="50" font-family="Manrope" font-size="11" font-weight="800" fill="#fff">Aundh Rally · LIVE · 5:48 PM</text>
+      <text x="14" y="62" font-family="Inter" font-size="7" fill="#FBE7B0">event E-2891 · 4,820 attendees · 187 vols · 3 open issues · score 87/100 ⚠ outreach</text>
+
+      <rect x="540" y="44" width="60" height="22" rx="11" fill="#16A34A"/>
+      <text x="570" y="58" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#fff">● LIVE</text>
+      <rect x="604" y="44" width="56" height="22" rx="11" fill="rgba(212,160,23,0.25)" stroke="#D4A017"/>
+      <text x="632" y="58" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#FBE7B0">+ Brief all</text>
+      <rect x="664" y="44" width="48" height="22" rx="11" fill="#fff"/>
+      <text x="688" y="58" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#0D2461">⛶ TV</text>
+
+      <!-- TILE 1: BIG live attendance counter -->
+      <rect x="10" y="82" width="260" height="148" rx="10" fill="#0D2461" stroke="#1C3FA3"/>
+      <text x="22" y="98" font-family="Manrope" font-size="7" font-weight="800" fill="#FBE7B0" letter-spacing="0.5">LIVE ATTENDANCE · §8.12</text>
+      <text x="22" y="160" font-family="Manrope" font-size="56" font-weight="800" fill="#fff">4,820</text>
+      <text x="22" y="180" font-family="Inter" font-size="9" fill="#FBE7B0">attendees · updated 8s ago</text>
+
+      <!-- spark line -->
+      <path d="M22,210 L52,205 L82,200 L112,190 L142,178 L172,160 L202,142 L232,128 L260,118" stroke="#FBE7B0" stroke-width="1.5" fill="none"/>
+      <text x="22" y="222" font-family="Inter" font-size="7" fill="#cdd6f4">+ 240 in last 10 min · target 5,000 by 6 PM</text>
+
+      <!-- TILE 2: Volunteer roster -->
+      <rect x="276" y="82" width="208" height="148" rx="10" fill="#fff"/>
+      <text x="288" y="98" font-family="Manrope" font-size="7" font-weight="800" fill="#475569" letter-spacing="0.5">VOLUNTEERS · §8.3 + §8.11</text>
+      <text x="288" y="116" font-family="Manrope" font-size="22" font-weight="800" fill="#0D2461">187 / 200</text>
+      <text x="288" y="128" font-family="Inter" font-size="7" fill="#15803D">94% checked in · 13 unchecked</text>
+
+      <!-- per-team rows -->
+      <g transform="translate(288,140)">
+        <text x="0" y="0" font-family="Inter" font-size="6.5" font-weight="700" fill="#475569">Stage</text>
+        <rect x="34" y="-6" width="116" height="8" rx="2" fill="#E2E8F0"/>
+        <rect x="34" y="-6" width="116" height="8" rx="2" fill="#16A34A"/>
+        <text x="184" y="0" text-anchor="end" font-family="JetBrains Mono" font-size="6.5" font-weight="700" fill="#15803D">12/12</text>
+
+        <text x="0" y="14" font-family="Inter" font-size="6.5" font-weight="700" fill="#475569">Crowd</text>
+        <rect x="34" y="8" width="116" height="8" rx="2" fill="#E2E8F0"/>
+        <rect x="34" y="8" width="108" height="8" rx="2" fill="#16A34A"/>
+        <text x="184" y="14" text-anchor="end" font-family="JetBrains Mono" font-size="6.5" font-weight="700" fill="#15803D">36/38</text>
+
+        <text x="0" y="28" font-family="Inter" font-size="6.5" font-weight="700" fill="#B45309">Medical</text>
+        <rect x="34" y="22" width="116" height="8" rx="2" fill="#E2E8F0"/>
+        <rect x="34" y="22" width="68" height="8" rx="2" fill="#D97706"/>
+        <text x="184" y="28" text-anchor="end" font-family="JetBrains Mono" font-size="6.5" font-weight="700" fill="#B45309">8/14</text>
+
+        <text x="0" y="42" font-family="Inter" font-size="6.5" font-weight="700" fill="#475569">Security</text>
+        <rect x="34" y="36" width="116" height="8" rx="2" fill="#E2E8F0"/>
+        <rect x="34" y="36" width="106" height="8" rx="2" fill="#16A34A"/>
+        <text x="184" y="42" text-anchor="end" font-family="JetBrains Mono" font-size="6.5" font-weight="700" fill="#15803D">24/26</text>
+
+        <text x="0" y="56" font-family="Inter" font-size="6.5" font-weight="700" fill="#475569">Other</text>
+        <rect x="34" y="50" width="116" height="8" rx="2" fill="#E2E8F0"/>
+        <rect x="34" y="50" width="100" height="8" rx="2" fill="#16A34A"/>
+        <text x="184" y="56" text-anchor="end" font-family="JetBrains Mono" font-size="6.5" font-weight="700" fill="#15803D">107/110</text>
+      </g>
+
+      <text x="288" y="218" font-family="Inter" font-size="6.5" fill="#94A3B8">tap roster to view 13 unchecked-in volunteer names + last-known</text>
+
+      <!-- TILE 3: Issue queue (RED) -->
+      <rect x="490" y="82" width="222" height="148" rx="10" fill="#fff" stroke="#FECACA" stroke-width="1.5"/>
+      <text x="502" y="98" font-family="Manrope" font-size="7" font-weight="800" fill="#DC2626" letter-spacing="0.5">ISSUE QUEUE · §8.13 · 3 OPEN</text>
+
+      <!-- issue 1 urgent -->
+      <rect x="496" y="106" width="210" height="36" rx="6" fill="#FEE2E2" stroke="#FECACA"/>
+      <rect x="496" y="106" width="3" height="36" fill="#DC2626"/>
+      <text x="504" y="118" font-family="Manrope" font-size="6" font-weight="800" fill="#DC2626">URGENT · 2m</text>
+      <text x="504" y="130" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Mic R2 cutting out · stage</text>
+      <text x="504" y="140" font-family="Inter" font-size="6.5" fill="#475569">paged Suresh M (AV) · ETA 8 min</text>
+
+      <!-- issue 2 medium -->
+      <rect x="496" y="146" width="210" height="36" rx="6" fill="#FEF3C7" stroke="#FDE68A"/>
+      <rect x="496" y="146" width="3" height="36" fill="#D97706"/>
+      <text x="504" y="158" font-family="Manrope" font-size="6" font-weight="800" fill="#B45309">MED · 6m</text>
+      <text x="504" y="170" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Elderly giddiness · gate 2</text>
+      <text x="504" y="180" font-family="Inter" font-size="6.5" fill="#475569">Medical Lead on-site · in progress</text>
+
+      <!-- issue 3 medium -->
+      <rect x="496" y="186" width="210" height="36" rx="6" fill="#FEF3C7" stroke="#FDE68A"/>
+      <rect x="496" y="186" width="3" height="36" fill="#D97706"/>
+      <text x="504" y="198" font-family="Manrope" font-size="6" font-weight="800" fill="#B45309">CROWD · 9m</text>
+      <text x="504" y="210" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Bottleneck lane 5 · 200+ wait</text>
+      <text x="504" y="220" font-family="Inter" font-size="6.5" fill="#475569">2 vols deployed · easing</text>
+
+      <!-- TILE 4: Geo-fence map -->
+      <rect x="10" y="236" width="282" height="148" rx="10" fill="#fff"/>
+      <text x="22" y="252" font-family="Manrope" font-size="7" font-weight="800" fill="#475569" letter-spacing="0.5">VENUE MAP · GEO-FENCE + DOTS</text>
+
+      <rect x="14" y="258" width="274" height="120" rx="6" fill="#E6F4EA"/>
+      <!-- streets -->
+      <path d="M20,300 L290,300" stroke="#fff" stroke-width="3"/>
+      <path d="M20,340 L290,340" stroke="#fff" stroke-width="2"/>
+      <path d="M80,266 L80,378" stroke="#fff" stroke-width="2"/>
+      <path d="M200,266 L200,378" stroke="#fff" stroke-width="2"/>
+
+      <!-- geo-fence -->
+      <circle cx="150" cy="318" r="48" fill="rgba(34,197,94,0.18)" stroke="#16A34A" stroke-width="1.2" stroke-dasharray="3 2"/>
+      <!-- venue -->
+      <rect x="138" y="306" width="24" height="24" rx="3" fill="#DC2626"/>
+      <text x="150" y="322" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="800" fill="#fff">📍</text>
+
+      <!-- volunteer dots inside fence -->
+      <circle cx="125" cy="304" r="3" fill="#1C3FA3"/>
+      <circle cx="118" cy="312" r="3" fill="#1C3FA3"/>
+      <circle cx="132" cy="296" r="3" fill="#1C3FA3"/>
+      <circle cx="170" cy="328" r="3" fill="#1C3FA3"/>
+      <circle cx="182" cy="320" r="3" fill="#1C3FA3"/>
+      <circle cx="175" cy="312" r="3" fill="#1C3FA3"/>
+      <circle cx="160" cy="288" r="3" fill="#16A34A"/>
+      <circle cx="145" cy="290" r="3" fill="#16A34A"/>
+      <circle cx="155" cy="350" r="3" fill="#7C3AED"/>
+      <circle cx="165" cy="358" r="3" fill="#7C3AED"/>
+      <circle cx="142" cy="345" r="3" fill="#D97706"/>
+
+      <!-- issue pins -->
+      <circle cx="150" cy="310" r="6" fill="#DC2626" opacity="0.8"/>
+      <text x="150" y="313" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#fff">!</text>
+      <text x="160" y="306" font-family="Manrope" font-size="6" font-weight="800" fill="#DC2626">AV</text>
+
+      <circle cx="118" cy="340" r="6" fill="#D97706" opacity="0.8"/>
+      <text x="118" y="343" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#fff">M</text>
+
+      <circle cx="220" cy="332" r="6" fill="#D97706" opacity="0.8"/>
+      <text x="220" y="335" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#fff">C</text>
+
+      <!-- TILE 5: Media gallery -->
+      <rect x="298" y="236" width="208" height="148" rx="10" fill="#fff"/>
+      <text x="310" y="252" font-family="Manrope" font-size="7" font-weight="800" fill="#475569" letter-spacing="0.5">MEDIA GALLERY · §8.14 · 18 NEW</text>
+
+      <g transform="translate(304,258)">
+        <rect x="0" y="0" width="48" height="48" rx="4" fill="#94A3B8"/>
+        <text x="24" y="30" text-anchor="middle" font-family="Manrope" font-size="14" fill="#fff">📷</text>
+
+        <rect x="52" y="0" width="48" height="48" rx="4" fill="#94A3B8"/>
+        <text x="76" y="30" text-anchor="middle" font-family="Manrope" font-size="14" fill="#fff">📷</text>
+
+        <rect x="104" y="0" width="48" height="48" rx="4" fill="#0E7490"/>
+        <text x="128" y="30" text-anchor="middle" font-family="Manrope" font-size="14" fill="#fff">📹</text>
+
+        <rect x="156" y="0" width="48" height="48" rx="4" fill="#94A3B8"/>
+        <text x="180" y="30" text-anchor="middle" font-family="Manrope" font-size="14" fill="#fff">📷</text>
+
+        <rect x="0" y="52" width="48" height="48" rx="4" fill="#94A3B8"/>
+        <text x="24" y="82" text-anchor="middle" font-family="Manrope" font-size="14" fill="#fff">📷</text>
+
+        <rect x="52" y="52" width="48" height="48" rx="4" fill="#94A3B8"/>
+        <text x="76" y="82" text-anchor="middle" font-family="Manrope" font-size="14" fill="#fff">📷</text>
+
+        <rect x="104" y="52" width="100" height="48" rx="4" fill="#0D2461"/>
+        <text x="154" y="82" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="800" fill="#FBE7B0">+ 12 more</text>
+      </g>
+
+      <text x="310" y="378" font-family="Inter" font-size="6.5" fill="#94A3B8">12 photos · 6 videos · auto-tagged with vol &amp; gate</text>
+
+      <!-- TILE 6: Team lead status -->
+      <rect x="512" y="236" width="200" height="148" rx="10" fill="#fff"/>
+      <text x="524" y="252" font-family="Manrope" font-size="7" font-weight="800" fill="#475569" letter-spacing="0.5">TEAM LEAD STATUS</text>
+
+      <g transform="translate(520,258)">
+        <circle cx="10" cy="10" r="7" fill="#16A34A"/>
+        <text x="10" y="14" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#fff">A</text>
+        <text x="24" y="9" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Anil P · Stage</text>
+        <text x="24" y="18" font-family="Inter" font-size="6" fill="#15803D">on-site · 12/12 ✓</text>
+
+        <circle cx="10" cy="34" r="7" fill="#16A34A"/>
+        <text x="10" y="38" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#fff">R</text>
+        <text x="24" y="33" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Ravi K · Crowd</text>
+        <text x="24" y="42" font-family="Inter" font-size="6" fill="#15803D">on-site · 36/38</text>
+
+        <circle cx="10" cy="58" r="7" fill="#D97706"/>
+        <text x="10" y="62" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#fff">M</text>
+        <text x="24" y="57" font-family="Inter" font-size="7.5" font-weight="700" fill="#B45309">Acting Asha · Med</text>
+        <text x="24" y="66" font-family="Inter" font-size="6" fill="#B45309">on-site · 8/14 · §8.22</text>
+
+        <circle cx="10" cy="82" r="7" fill="#16A34A"/>
+        <text x="10" y="86" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#fff">V</text>
+        <text x="24" y="81" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Vikas J · Security</text>
+        <text x="24" y="90" font-family="Inter" font-size="6" fill="#15803D">on-site · 24/26</text>
+
+        <text x="0" y="114" font-family="Inter" font-size="6.5" fill="#94A3B8">all leads green · DM ↗ via §5 chat</text>
+      </g>
+    </svg>
+
+    <p class="body" style="margin-top:8pt;">The control room is designed to render legibly on a TV mounted in the war-room behind the event organiser while it simultaneously serves as a browser tab on the organiser's laptop. The six-tile layout prioritises by attention-demand: the giant live attendance counter (left, navy) is the question every leader asks first; the volunteer roster (top centre) answers "did the team show up?"; the red issue queue (top right) answers "is anything broken?" with auto-page progress visible per issue; the geo-fence map (bottom left) plots volunteer dots colour-coded by team plus issue pins where reported; the media gallery (bottom centre) auto-fills with §8.14 photos and videos streamed from volunteer phones; the team-lead status (bottom right) shows which leads are on-site and their team check-in ratios. The whole dashboard auto-refreshes every 30 seconds via push — no manual reload needed.</p>
+    <div class="label">Interactions</div>
+    <ul>
+      <li>Click attendance counter → drill into attendance-by-gate (which gate is filling fastest, where the bottleneck is forming)</li>
+      <li>Click roster team row → list 13 unchecked-in volunteers + last-known location + auto-nudge option</li>
+      <li>Click an issue → full §8.13 detail with vendor contact + chat thread + status updates</li>
+      <li>Click a dot on the map → volunteer profile + their assignment + radio-them via §5.1 DM</li>
+      <li>Click media thumbnail → full-size view with EXIF location + uploader + auto-categorisation; one-tap promote to media gallery for §8.17 coverage tracker</li>
+      <li><kbd>⛶ TV</kbd> → fullscreen mode optimised for war-room display; cursor disappears; tiles enlarge</li>
+      <li><em>+ Brief all</em> → composes an urgent §6 announcement to all 200 volunteers (e.g., "speech delayed 10 min, hold positions")</li>
+    </ul>
+    <div class="label">Edge cases</div>
+    <ul>
+      <li>If attendance counter accuracy is suspect (people leaving but not exiting through monitored gates) → ⚠ pill explains "manual count adjustment available"</li>
+      <li>If a team lead drops off-site mid-event (phone dies, network gone) → status pulses amber; auto-prompt to nominate an interim</li>
+      <li>If issue queue exceeds 10 open simultaneously → reformats to compact list view with severity sort + bulk-assign options</li>
+      <li>Network degradation → tiles show "last known 2m ago" stamps; counter freezes rather than showing stale data</li>
+    </ul>
+  </div>
+
+  <div class="pagefoot"><span>§8 Event Management</span><span>08 &middot; Desktop · part 2</span></div>
+</section>
+
+<!-- ================== SECTION 4 · DESKTOP · PART 3 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 4 · Desktop · part 3 of 4</span><h2>Outreach &amp; logistics &middot; pre-event burndown across all channels</h2></div><div class="label">§8.8 + §8.9 + §8.4 + §8.5 + §8.10</div></div>
+  <div class="rule"></div>
+
+  <div class="desk-card">
+    <div class="top-row"><span class="cap">§8.8 · Outreach plan &nbsp;+&nbsp; §8.9 · Outreach progress &nbsp;+&nbsp; §8.4 · Checklist &nbsp;+&nbsp; §8.5 · Budget &nbsp;+&nbsp; §8.10 · Risks</span><span class="label" style="color:var(--ink-3);">desktop · 9 days pre-event · planning surface</span></div>
+    <h4>Outreach burndown · channel RSVPs · checklist progress · budget tracker · risk register — one screen</h4>
+
+    <svg viewBox="0 0 720 440" width="100%" style="max-width:540pt; filter:url(#browserShadow); display:block; margin:0 auto;">
+      <use href="#browserchrome"/>
+      <text x="360" y="20" text-anchor="middle" font-family="Inter" font-size="8" fill="#475569">app.ncpconnect.in/events/E-2891/outreach</text>
+
+      <rect x="0" y="32" width="720" height="408" fill="#F8FAFC"/>
+
+      <!-- header -->
+      <rect x="0" y="32" width="720" height="40" fill="#fff" stroke="#E2E8F0"/>
+      <text x="14" y="50" font-family="Manrope" font-size="11" font-weight="800" fill="#0D2461">Aundh rally · outreach &amp; logistics · T-9 days</text>
+      <text x="14" y="62" font-family="Inter" font-size="7.5" fill="#475569">412 RSVP of 500 target · checklist 17/20 · budget 92% allocated · 3 risks logged</text>
+
+      <rect x="600" y="44" width="116" height="22" rx="11" fill="#fff" stroke="#CBD5E1"/>
+      <text x="658" y="58" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="700" fill="#475569">+ Nudge non-RSVPs</text>
+
+      <!-- LEFT BIG: outreach burndown chart -->
+      <rect x="10" y="82" width="380" height="200" rx="10" fill="#fff" stroke="#E2E8F0"/>
+      <text x="22" y="98" font-family="Manrope" font-size="7" font-weight="800" fill="#475569" letter-spacing="0.5">RSVP BURNDOWN · §8.9 · 412 OF 500 (82%)</text>
+
+      <!-- chart -->
+      <g transform="translate(40,108)">
+        <!-- axis -->
+        <line x1="0" y1="120" x2="340" y2="120" stroke="#CBD5E1"/>
+        <line x1="0" y1="0" x2="0" y2="120" stroke="#CBD5E1"/>
+        <text x="-4" y="6" text-anchor="end" font-family="Inter" font-size="6" fill="#94A3B8">500</text>
+        <text x="-4" y="62" text-anchor="end" font-family="Inter" font-size="6" fill="#94A3B8">250</text>
+        <text x="-4" y="124" text-anchor="end" font-family="Inter" font-size="6" fill="#94A3B8">0</text>
+
+        <!-- target line -->
+        <line x1="0" y1="0" x2="340" y2="0" stroke="#D4A017" stroke-width="1" stroke-dasharray="3 2"/>
+        <text x="346" y="4" font-family="Manrope" font-size="6" font-weight="800" fill="#B58610">target 500</text>
+
+        <!-- actual line (smooth) -->
+        <path d="M0,120 L40,110 L80,96 L120,82 L160,68 L200,54 L240,42 L280,32 L320,26" stroke="#16A34A" stroke-width="2" fill="none"/>
+        <!-- area shading under -->
+        <path d="M0,120 L40,110 L80,96 L120,82 L160,68 L200,54 L240,42 L280,32 L320,26 L320,120 L0,120 Z" fill="rgba(34,197,94,0.12)"/>
+
+        <!-- projection dashed -->
+        <path d="M320,26 L340,18" stroke="#16A34A" stroke-width="1.5" fill="none" stroke-dasharray="3 2"/>
+
+        <!-- markers -->
+        <circle cx="320" cy="26" r="3" fill="#16A34A"/>
+        <text x="320" y="20" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#15803D">412</text>
+
+        <!-- x-axis dates -->
+        <text x="0" y="134" font-family="Inter" font-size="6" fill="#94A3B8">D-9</text>
+        <text x="80" y="134" font-family="Inter" font-size="6" fill="#94A3B8">D-7</text>
+        <text x="160" y="134" font-family="Inter" font-size="6" fill="#94A3B8">D-5</text>
+        <text x="240" y="134" font-family="Inter" font-size="6" fill="#94A3B8">D-3</text>
+        <text x="320" y="134" font-family="Inter" font-size="6" fill="#94A3B8">today</text>
+        <text x="340" y="134" font-family="Inter" font-size="6" fill="#94A3B8">D-0</text>
+      </g>
+
+      <!-- channel breakdown below chart -->
+      <text x="22" y="262" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">CHANNELS · §8.8</text>
+      <g transform="translate(22,268)">
+        <rect x="0" y="0" width="84" height="14" rx="3" fill="#E6ECFB"/>
+        <text x="42" y="11" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#1C3FA3">D2D · 142 · §4.14</text>
+        <rect x="88" y="0" width="84" height="14" rx="3" fill="#DCFCE7"/>
+        <text x="130" y="11" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#15803D">§6 push · 168</text>
+        <rect x="176" y="0" width="84" height="14" rx="3" fill="#CFFAFE"/>
+        <text x="218" y="11" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#0E7490">WhatsApp · 74</text>
+        <rect x="264" y="0" width="84" height="14" rx="3" fill="#FFF5DC"/>
+        <text x="306" y="11" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#B58610">QR poster · 28</text>
+      </g>
+
+      <!-- RIGHT TOP: Checklist -->
+      <rect x="400" y="82" width="312" height="124" rx="10" fill="#fff" stroke="#E2E8F0"/>
+      <text x="412" y="98" font-family="Manrope" font-size="7" font-weight="800" fill="#475569" letter-spacing="0.5">CHECKLIST · §8.4 · 17 OF 20</text>
+
+      <g transform="translate(412,108)">
+        <rect x="0" y="0" width="288" height="14" rx="3" fill="#fff" stroke="#E2E8F0"/>
+        <text x="4" y="10" font-family="Inter" font-size="6.5" font-weight="800" fill="#15803D">✓</text>
+        <text x="14" y="10" font-family="Inter" font-size="7" fill="#0D2461">Aundh ground permit secured (PMC)</text>
+        <text x="282" y="10" text-anchor="end" font-family="Inter" font-size="6" fill="#15803D">L-7392</text>
+
+        <rect x="0" y="16" width="288" height="14" rx="3" fill="#fff" stroke="#E2E8F0"/>
+        <text x="4" y="26" font-family="Inter" font-size="6.5" font-weight="800" fill="#15803D">✓</text>
+        <text x="14" y="26" font-family="Inter" font-size="7" fill="#0D2461">Bharat Banners signed (₹6.2L)</text>
+        <text x="282" y="26" text-anchor="end" font-family="Inter" font-size="6" fill="#15803D">L-7411</text>
+
+        <rect x="0" y="32" width="288" height="14" rx="3" fill="#fff" stroke="#E2E8F0"/>
+        <text x="4" y="42" font-family="Inter" font-size="6.5" font-weight="800" fill="#15803D">✓</text>
+        <text x="14" y="42" font-family="Inter" font-size="7" fill="#0D2461">Stage Sound &amp; Light · Suresh M</text>
+
+        <rect x="0" y="48" width="288" height="14" rx="3" fill="#fff" stroke="#E2E8F0"/>
+        <text x="4" y="58" font-family="Inter" font-size="6.5" font-weight="800" fill="#15803D">✓</text>
+        <text x="14" y="58" font-family="Inter" font-size="7" fill="#0D2461">Volunteer t-shirts ordered · 220 units</text>
+
+        <rect x="0" y="64" width="288" height="14" rx="3" fill="#FEF3C7"/>
+        <text x="4" y="74" font-family="Inter" font-size="6.5" font-weight="800" fill="#B45309">○</text>
+        <text x="14" y="74" font-family="Inter" font-size="7" font-weight="700" fill="#B45309">Medical Lead — VACANT slot</text>
+        <text x="282" y="74" text-anchor="end" font-family="Inter" font-size="6" fill="#B45309">§8.29</text>
+
+        <rect x="0" y="80" width="288" height="14" rx="3" fill="#FEF3C7"/>
+        <text x="4" y="90" font-family="Inter" font-size="6.5" font-weight="800" fill="#B45309">○</text>
+        <text x="14" y="90" font-family="Inter" font-size="7" font-weight="700" fill="#B45309">Drinking water vendor finalisation</text>
+
+        <rect x="0" y="96" width="288" height="14" rx="3" fill="#FEF3C7"/>
+        <text x="4" y="106" font-family="Inter" font-size="6.5" font-weight="800" fill="#B45309">○</text>
+        <text x="14" y="106" font-family="Inter" font-size="7" font-weight="700" fill="#B45309">Police permission letter (D-3 hard)</text>
+      </g>
+
+      <!-- RIGHT MIDDLE: Budget -->
+      <rect x="400" y="214" width="312" height="98" rx="10" fill="#fff" stroke="#E2E8F0"/>
+      <text x="412" y="230" font-family="Manrope" font-size="7" font-weight="800" fill="#475569" letter-spacing="0.5">BUDGET · §8.5 · ₹5.52L OF ₹6.00L</text>
+
+      <g transform="translate(412,240)">
+        <text x="0" y="10" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">Venue rent</text>
+        <rect x="116" y="2" width="160" height="10" rx="2" fill="#E2E8F0"/>
+        <rect x="116" y="2" width="160" height="10" rx="2" fill="#16A34A"/>
+        <text x="288" y="10" text-anchor="end" font-family="JetBrains Mono" font-size="6.5" font-weight="700" fill="#15803D">100%</text>
+
+        <text x="0" y="26" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">Banners + AV</text>
+        <rect x="116" y="18" width="160" height="10" rx="2" fill="#E2E8F0"/>
+        <rect x="116" y="18" width="148" height="10" rx="2" fill="#16A34A"/>
+        <text x="288" y="26" text-anchor="end" font-family="JetBrains Mono" font-size="6.5" font-weight="700" fill="#15803D">93%</text>
+
+        <text x="0" y="42" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">Volunteer kit</text>
+        <rect x="116" y="34" width="160" height="10" rx="2" fill="#E2E8F0"/>
+        <rect x="116" y="34" width="142" height="10" rx="2" fill="#16A34A"/>
+        <text x="288" y="42" text-anchor="end" font-family="JetBrains Mono" font-size="6.5" font-weight="700" fill="#15803D">89%</text>
+
+        <text x="0" y="58" font-family="Inter" font-size="7" font-weight="700" fill="#B45309">Water + refresh</text>
+        <rect x="116" y="50" width="160" height="10" rx="2" fill="#E2E8F0"/>
+        <rect x="116" y="50" width="40" height="10" rx="2" fill="#D97706"/>
+        <text x="288" y="58" text-anchor="end" font-family="JetBrains Mono" font-size="6.5" font-weight="700" fill="#B45309">25%</text>
+      </g>
+
+      <!-- RIGHT BOTTOM: Risks -->
+      <rect x="400" y="320" width="312" height="92" rx="10" fill="#fff" stroke="#FECACA"/>
+      <text x="412" y="336" font-family="Manrope" font-size="7" font-weight="800" fill="#DC2626" letter-spacing="0.5">RISK REGISTER · §8.10 · 3 LIVE</text>
+
+      <g transform="translate(412,344)">
+        <rect x="0" y="0" width="288" height="18" rx="4" fill="#FEE2E2"/>
+        <rect x="0" y="0" width="3" height="18" fill="#DC2626"/>
+        <text x="10" y="11" font-family="Inter" font-size="6.5" font-weight="800" fill="#DC2626">HIGH</text>
+        <text x="46" y="11" font-family="Inter" font-size="7" fill="#0D2461">Police permission delayed past D-3</text>
+
+        <rect x="0" y="22" width="288" height="18" rx="4" fill="#FEF3C7"/>
+        <rect x="0" y="22" width="3" height="18" fill="#D97706"/>
+        <text x="10" y="33" font-family="Inter" font-size="6.5" font-weight="800" fill="#B45309">MED</text>
+        <text x="40" y="33" font-family="Inter" font-size="7" fill="#0D2461">Weather: rain forecast D-1 evening</text>
+
+        <rect x="0" y="44" width="288" height="18" rx="4" fill="#FEF3C7"/>
+        <rect x="0" y="44" width="3" height="18" fill="#D97706"/>
+        <text x="10" y="55" font-family="Inter" font-size="6.5" font-weight="800" fill="#B45309">MED</text>
+        <text x="40" y="55" font-family="Inter" font-size="7" fill="#0D2461">Opposition counter-event same day</text>
+      </g>
+    </svg>
+
+    <p class="body" style="margin-top:8pt;">The pre-event planning surface that the organiser checks daily as the event approaches. The big chart on the left is the §8.9 RSVP burndown — 412 confirmed of 500 target, with the projection trending toward 500 by event date. Channel breakdown shows the four §8.8 outreach paths: D2D (door-to-door via §4.14), §6 push announcements, WhatsApp, QR posters. The checklist (top right) is template-pre-loaded with rally items; ✓ marks indicate completion; amber rows highlight things still open including the §8.29 vacancy flag for Medical Lead. Budget tracker (middle right) shows per-category spend with the water+refreshments line still at 25% (risk if not closed). Risk register (bottom right) holds 3 risks of which one is HIGH (police permission delay) — those red rows are what Sunita opens first every morning.</p>
+    <div class="label">Interactions</div>
+    <ul>
+      <li><em>+ Nudge non-RSVPs</em> → batch §6 push to the 88 invited-but-not-RSVPd; soft message + RSVP link</li>
+      <li>Click chart point → drill into that day's RSVP additions (who came in, via which channel)</li>
+      <li>Click checklist item → opens the related task (§4) or letter (§7) reference; updates status</li>
+      <li>Click budget category → line items + invoice attachments; over-budget items trigger §8.5 overrun alert</li>
+      <li>Click a risk row → mitigation plan + assigned owner + status; risks can be escalated to Top Leader notification</li>
+    </ul>
+    <div class="label">Edge cases</div>
+    <ul>
+      <li>If RSVP trend projects to miss target by &gt;15% → amber on the chart with suggestion to extend outreach window or add channels</li>
+      <li>Budget overrun &gt; 5% → automatic Compliance notification + cost-overrun form for sub-tree approval</li>
+      <li>Checklist items with hard deadlines (police permission D-3) → escalating reminders + Top Leader notification at D-4</li>
+      <li>If weather risk fires (rain warning by IMD) → auto-suggested mitigation: tarpaulin vendor, indoor venue alternative, time shift</li>
+    </ul>
+  </div>
+
+  <div class="pagefoot"><span>§8 Event Management</span><span>09 &middot; Desktop · part 3</span></div>
+</section>
+
+<!-- ================== SECTION 4 · DESKTOP · PART 4 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 4 · Desktop · part 4 of 4</span><h2>Post-event ROI &middot; auto-report 6h after close + multi-event dashboard</h2></div><div class="label">§8.16 + §8.17 + §8.18 + §8.19 + §8.20</div></div>
+  <div class="rule"></div>
+
+  <div class="desk-card">
+    <div class="top-row"><span class="cap">§8.16 · Post-event ROI &nbsp;+&nbsp; §8.17 · Media coverage &nbsp;+&nbsp; §8.18 · Lessons learned &nbsp;+&nbsp; §8.19 · Multi-event</span><span class="label" style="color:var(--ink-3);">desktop · 2 June 2 AM · auto-generated 6h after close</span></div>
+    <h4>Auto-report header · 6 ROI dimensions · media coverage tracker · lessons learned · multi-event roll-up</h4>
+
+    <svg viewBox="0 0 720 440" width="100%" style="max-width:540pt; filter:url(#browserShadow); display:block; margin:0 auto;">
+      <use href="#browserchrome"/>
+      <text x="360" y="20" text-anchor="middle" font-family="Inter" font-size="8" fill="#475569">app.ncpconnect.in/events/E-2891/report</text>
+
+      <rect x="0" y="32" width="720" height="408" fill="#F8FAFC"/>
+
+      <!-- header banner -->
+      <rect x="0" y="32" width="720" height="62" fill="url(#navyG)"/>
+      <text x="14" y="50" font-family="Manrope" font-size="6.5" font-weight="800" fill="#FBE7B0" letter-spacing="0.5">POST-EVENT ROI · §8.16 · AUTO-GENERATED 2:00 AM 2 JUN</text>
+      <text x="14" y="68" font-family="Manrope" font-size="13" font-weight="800" fill="#fff">Aundh Rally · 1 June · MLA Kiran Rao</text>
+      <text x="14" y="84" font-family="Inter" font-size="8.5" fill="#cdd6f4">5,840 peak attendance · 197 of 200 volunteers · 0 medical · 0 security · score 94/100</text>
+
+      <rect x="552" y="44" width="76" height="22" rx="11" fill="rgba(255,255,255,0.18)" stroke="#FBE7B0"/>
+      <text x="590" y="58" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="800" fill="#FBE7B0">Share PDF</text>
+      <rect x="632" y="44" width="80" height="22" rx="11" fill="#D4A017"/>
+      <text x="672" y="58" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="800" fill="#0D2461">Lessons →</text>
+
+      <!-- KPI ROW: 6 ROI dimensions -->
+      <text x="14" y="110" font-family="Manrope" font-size="7" font-weight="800" fill="#475569" letter-spacing="0.5">ROI DIMENSIONS · §8.16</text>
+
+      <g transform="translate(10,118)">
+        <rect x="0" y="0" width="116" height="56" rx="8" fill="#DCFCE7" stroke="#BBF7D0"/>
+        <text x="58" y="22" text-anchor="middle" font-family="Manrope" font-size="18" font-weight="800" fill="#15803D">5,840</text>
+        <text x="58" y="38" text-anchor="middle" font-family="Inter" font-size="7" fill="#15803D">peak attendance</text>
+        <text x="58" y="48" text-anchor="middle" font-family="Inter" font-size="6" fill="#15803D">+ 29% vs 4,500 target</text>
+
+        <rect x="120" y="0" width="116" height="56" rx="8" fill="#fff" stroke="#E2E8F0"/>
+        <text x="178" y="22" text-anchor="middle" font-family="Manrope" font-size="18" font-weight="800" fill="#0D2461">197 / 200</text>
+        <text x="178" y="38" text-anchor="middle" font-family="Inter" font-size="7" fill="#475569">vols checked in</text>
+        <text x="178" y="48" text-anchor="middle" font-family="Inter" font-size="6" fill="#94A3B8">98.5% ratio</text>
+
+        <rect x="240" y="0" width="116" height="56" rx="8" fill="#fff" stroke="#E2E8F0"/>
+        <text x="298" y="22" text-anchor="middle" font-family="Manrope" font-size="18" font-weight="800" fill="#0D2461">₹4.82L</text>
+        <text x="298" y="38" text-anchor="middle" font-family="Inter" font-size="7" fill="#475569">spent of ₹6.00L</text>
+        <text x="298" y="48" text-anchor="middle" font-family="Inter" font-size="6" fill="#15803D">19.7% under budget</text>
+
+        <rect x="360" y="0" width="116" height="56" rx="8" fill="#DCFCE7" stroke="#BBF7D0"/>
+        <text x="418" y="22" text-anchor="middle" font-family="Manrope" font-size="18" font-weight="800" fill="#15803D">7</text>
+        <text x="418" y="38" text-anchor="middle" font-family="Inter" font-size="7" fill="#15803D">issues · all resolved</text>
+        <text x="418" y="48" text-anchor="middle" font-family="Inter" font-size="6" fill="#15803D">avg resolve · 9 min</text>
+
+        <rect x="480" y="0" width="116" height="56" rx="8" fill="#fff" stroke="#E2E8F0"/>
+        <text x="538" y="22" text-anchor="middle" font-family="Manrope" font-size="18" font-weight="800" fill="#0D2461">4 news</text>
+        <text x="538" y="38" text-anchor="middle" font-family="Inter" font-size="7" fill="#475569">+ 38 social posts</text>
+        <text x="538" y="48" text-anchor="middle" font-family="Inter" font-size="6" fill="#94A3B8">§8.17 tracker</text>
+
+        <rect x="600" y="0" width="100" height="56" rx="8" fill="#FFF5DC" stroke="#FBE7B0"/>
+        <text x="650" y="22" text-anchor="middle" font-family="Manrope" font-size="18" font-weight="800" fill="#B58610">94</text>
+        <text x="650" y="38" text-anchor="middle" font-family="Inter" font-size="7" fill="#B58610">/ 100 final</text>
+        <text x="650" y="48" text-anchor="middle" font-family="Inter" font-size="6" fill="#B58610">+7 vs pre-event 87</text>
+      </g>
+
+      <!-- LEFT: attendance arc chart -->
+      <rect x="10" y="184" width="350" height="142" rx="10" fill="#fff" stroke="#E2E8F0"/>
+      <text x="22" y="200" font-family="Manrope" font-size="7" font-weight="800" fill="#475569" letter-spacing="0.5">ATTENDANCE ARC · 5 PM → 8 PM</text>
+
+      <g transform="translate(40,210)">
+        <!-- axis -->
+        <line x1="0" y1="100" x2="290" y2="100" stroke="#CBD5E1"/>
+        <line x1="0" y1="0" x2="0" y2="100" stroke="#CBD5E1"/>
+
+        <!-- target line -->
+        <line x1="0" y1="22" x2="290" y2="22" stroke="#D4A017" stroke-width="1" stroke-dasharray="3 2"/>
+        <text x="294" y="26" font-family="Manrope" font-size="6" font-weight="800" fill="#B58610">4500</text>
+
+        <!-- actual curve filled -->
+        <path d="M0,100 L36,84 L72,58 L108,28 L144,12 L180,8 L216,18 L252,42 L288,80" stroke="#1C3FA3" stroke-width="2" fill="none"/>
+        <path d="M0,100 L36,84 L72,58 L108,28 L144,12 L180,8 L216,18 L252,42 L288,80 L288,100 L0,100 Z" fill="rgba(28,63,163,0.14)"/>
+
+        <!-- peak marker -->
+        <circle cx="180" cy="8" r="4" fill="#16A34A"/>
+        <text x="180" y="0" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#15803D">peak 5,840</text>
+
+        <!-- speech start marker -->
+        <line x1="108" y1="0" x2="108" y2="100" stroke="#7C3AED" stroke-width="1" stroke-dasharray="2 2"/>
+        <text x="108" y="118" text-anchor="middle" font-family="Inter" font-size="6" font-weight="700" fill="#7C3AED">6 PM speech</text>
+
+        <!-- x labels -->
+        <text x="0" y="112" font-family="Inter" font-size="6" fill="#94A3B8">5 PM</text>
+        <text x="72" y="112" font-family="Inter" font-size="6" fill="#94A3B8">5:45</text>
+        <text x="144" y="112" font-family="Inter" font-size="6" fill="#94A3B8">6:30</text>
+        <text x="216" y="112" font-family="Inter" font-size="6" fill="#94A3B8">7:15</text>
+        <text x="288" y="112" font-family="Inter" font-size="6" fill="#94A3B8">8 PM</text>
+      </g>
+
+      <!-- RIGHT TOP: Media coverage -->
+      <rect x="370" y="184" width="340" height="76" rx="10" fill="#fff" stroke="#E2E8F0"/>
+      <text x="382" y="200" font-family="Manrope" font-size="7" font-weight="800" fill="#475569" letter-spacing="0.5">MEDIA COVERAGE · §8.17 · LAST 6h</text>
+
+      <g transform="translate(382,206)">
+        <rect x="0" y="0" width="156" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+        <text x="6" y="14" font-family="Inter" font-size="7" font-weight="800" fill="#0D2461">Sakal Times</text>
+        <text x="148" y="14" text-anchor="end" font-family="Inter" font-size="6.5" fill="#15803D">positive</text>
+
+        <rect x="160" y="0" width="156" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+        <text x="166" y="14" font-family="Inter" font-size="7" font-weight="800" fill="#0D2461">Lokmat Marathi</text>
+        <text x="308" y="14" text-anchor="end" font-family="Inter" font-size="6.5" fill="#15803D">positive</text>
+
+        <rect x="0" y="26" width="156" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+        <text x="6" y="40" font-family="Inter" font-size="7" font-weight="800" fill="#0D2461">Pune Mirror</text>
+        <text x="148" y="40" text-anchor="end" font-family="Inter" font-size="6.5" fill="#475569">neutral</text>
+
+        <rect x="160" y="26" width="156" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+        <text x="166" y="40" font-family="Inter" font-size="7" font-weight="800" fill="#0D2461">ABP Majha · 4-min seg</text>
+        <text x="308" y="40" text-anchor="end" font-family="Inter" font-size="6.5" fill="#15803D">positive</text>
+      </g>
+
+      <!-- RIGHT BOTTOM: Lessons + multi-event roll-up -->
+      <rect x="370" y="266" width="340" height="156" rx="10" fill="#fff" stroke="#E2E8F0"/>
+      <text x="382" y="282" font-family="Manrope" font-size="7" font-weight="800" fill="#475569" letter-spacing="0.5">LESSONS LEARNED · §8.18 · TEAM-LEAD ENTRIES</text>
+
+      <g transform="translate(382,290)">
+        <rect x="0" y="0" width="316" height="22" rx="4" fill="#DCFCE7"/>
+        <text x="6" y="14" font-family="Inter" font-size="6.5" font-weight="800" fill="#15803D">+ KEEP</text>
+        <text x="44" y="14" font-family="Inter" font-size="7" fill="#0D2461">Auto-paged AV vendor saved &gt;15 min outage</text>
+
+        <rect x="0" y="26" width="316" height="22" rx="4" fill="#DCFCE7"/>
+        <text x="6" y="40" font-family="Inter" font-size="6.5" font-weight="800" fill="#15803D">+ KEEP</text>
+        <text x="44" y="40" font-family="Inter" font-size="7" fill="#0D2461">Geo-fence check-in eliminated manual roster</text>
+
+        <rect x="0" y="52" width="316" height="22" rx="4" fill="#FEF3C7"/>
+        <text x="6" y="66" font-family="Inter" font-size="6.5" font-weight="800" fill="#B45309">~ CHANGE</text>
+        <text x="56" y="66" font-family="Inter" font-size="7" fill="#0D2461">Lane 5 bottleneck — open earlier next time</text>
+
+        <rect x="0" y="78" width="316" height="22" rx="4" fill="#FEF3C7"/>
+        <text x="6" y="92" font-family="Inter" font-size="6.5" font-weight="800" fill="#B45309">~ CHANGE</text>
+        <text x="56" y="92" font-family="Inter" font-size="7" fill="#0D2461">Medical Lead vacancy hurt — fill earlier</text>
+      </g>
+
+      <!-- Multi-event roll-up footer strip -->
+      <rect x="382" y="394" width="316" height="22" rx="6" fill="#E6ECFB" stroke="#C7D3F0"/>
+      <text x="392" y="408" font-family="Manrope" font-size="6.5" font-weight="800" fill="#1C3FA3" letter-spacing="0.5">§8.19 MULTI-EVENT · 3 RALLIES IN PUNE RURAL Q2</text>
+      <text x="688" y="408" text-anchor="end" font-family="Inter" font-size="6.5" font-weight="700" fill="#0D2461">view ↗</text>
+    </svg>
+
+    <p class="body" style="margin-top:8pt;">The auto-generated ROI report lands in Sunita's inbox at 2 AM the night after the rally — 6 hours after the 8 PM close. The header summarises: 5,840 peak attendance vs 4,500 target (29% over), final score 94/100 (up from pre-event 87), zero medical and security incidents. The six ROI dimensions provide the high-confidence narrative for the next-day press briefing and the upcoming election-cycle storytelling. The attendance arc shows the build-up, peak at 6 PM coinciding with MLA Kiran Rao's speech, and the orderly tail. Media coverage tracker (§8.17) lists outlets with sentiment auto-classified; lessons learned (§8.18) are auto-prompted from team-leads with KEEP/CHANGE tags; the footer strip links to the §8.19 multi-event dashboard so Sunita can compare this rally to the other two Q2 rallies. Click <em>Lessons →</em> and the entries get pinned into the rally template's next-event playbook so the next organiser starts a step ahead.</p>
+    <div class="label">Interactions</div>
+    <ul>
+      <li>Click any KPI tile → drill into source telemetry (e.g., attendance → per-minute counts with gate breakdown)</li>
+      <li><em>Share PDF</em> → exports the report as a polished PDF for MLA office, press briefing, party bulletin</li>
+      <li>Click a media outlet row → opens the article/segment; tag for archive; positive/neutral/negative classification editable</li>
+      <li>Lessons row click → expand for team-lead note + assigned action item for next event</li>
+      <li><em>view ↗</em> on multi-event strip → §8.19 dashboard comparing all rallies in Pune Rural Q2 on the same dimensions</li>
+    </ul>
+    <div class="label">Edge cases</div>
+    <ul>
+      <li>If event was cancelled/aborted mid-stream → report shows phase-of-cancellation + spend-to-date + reason; lessons-learned still captured</li>
+      <li>If post-event team-leads don't enter lessons within 7d → auto-prompt + soft escalation to event organiser</li>
+      <li>Negative media coverage → flagged for Compliance/comms review; auto-suggest §6 response broadcast template</li>
+      <li>Multi-event roll-up requires &gt; 2 events in scope; otherwise the footer link is greyed with explainer</li>
+    </ul>
+  </div>
+
+  <div class="pagefoot"><span>§8 Event Management</span><span>10 &middot; Desktop · part 4</span></div>
+</section>
+
+<!-- ================== SECTION 5 · CAPABILITY CATALOG · part 1 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 5</span><h2>Capability catalog · part 1 · planning, live, post</h2></div><div class="label">8.1 – 8.20</div></div>
+  <div class="rule"></div>
+  <p class="lede">Every §8 capability mapped to the screen in this file. First 20 cover the base pre/during/post lifecycle. Next 10 (next page) cover the spine-aware extensions that make events scale across wings, scope-sets, ad-hoc units, and elections.</p>
+
+  <h3 style="margin-top:8pt;">Pre-event · planning · 8.1 – 8.10</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:5%;">#</th><th style="width:22%;">Capability</th><th>Detail</th><th style="width:22%;">Screen in this file</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">8.1</td><td><strong>Create event</strong></td><td>Template-based; auto-loads checklist, budget, permits required. Phase stepper guides through Setup → Logistics → Outreach → Risks.</td><td>S4 · Part 1 · pre-event workspace</td></tr>
+      <tr><td class="mono">8.2</td><td><strong>Event templates</strong></td><td>Rally · padyatra · meeting · camp · fundraiser. Per-template defaults: team structure, checklist length, default duration, score weighting.</td><td>S4 · Part 1 · header template chip</td></tr>
+      <tr><td class="mono">8.3</td><td><strong>Volunteer roster · 4 teams</strong></td><td>Stage · Crowd · Medical · Security with named team leads. Lead per team is suggested by role per §8.22 and can be overridden.</td><td>S4 · Part 1 · teams &amp; leads grid · S4 · Part 2 · roster tile</td></tr>
+      <tr><td class="mono">8.4</td><td><strong>Logistics checklist</strong></td><td>20-item list with assignees + due dates. Hard-deadline items (e.g., permits) escalate as deadline approaches.</td><td>S4 · Part 3 · checklist right pane</td></tr>
+      <tr><td class="mono">8.5</td><td><strong>Budget tracker</strong></td><td>Allocated vs spent per category, alerts on overrun. Invoice attachments per line item. Overrun &gt;5% triggers Compliance notification.</td><td>S4 · Part 3 · budget bars</td></tr>
+      <tr><td class="mono">8.6</td><td><strong>Permits &amp; permissions</strong></td><td>Internal (approval letters from §7) + external (police, PMC, PWD). Hard-deadline tracking for external permits.</td><td>S4 · Part 1 · phase stepper · S4 · Part 3 · checklist L-7392 references</td></tr>
+      <tr><td class="mono">8.7</td><td><strong>Vendor management</strong></td><td>Vendor contacts + linked approval letters (§7). Day-of contacts drive §8.13 auto-page routing.</td><td>S3 · Part 2a · auto-page card · S4 · Part 3 · checklist L-7411 reference</td></tr>
+      <tr><td class="mono">8.8</td><td><strong>Outreach plan</strong></td><td>D2D + broadcast + WhatsApp + QR posters. Per-channel attribution at RSVP time.</td><td>S4 · Part 3 · channels strip</td></tr>
+      <tr><td class="mono">8.9</td><td><strong>Outreach progress dashboard</strong></td><td>RSVPs / target across all channels, live. Burndown chart with projection. Per-recipient drill.</td><td>S4 · Part 3 · burndown chart</td></tr>
+      <tr><td class="mono">8.10</td><td><strong>Risk register</strong></td><td>Weather, opposition counter-event, low confirmations, permit delays. Per-risk owner + mitigation plan + escalation rule.</td><td>S4 · Part 3 · risks right-bottom pane</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">During event · live · 8.11 – 8.15</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:5%;">#</th><th style="width:22%;">Capability</th><th>Detail</th><th style="width:22%;">Screen in this file</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">8.11</td><td><strong>Day-of check-in (geo-fenced)</strong></td><td>Volunteers prove they showed up — selfie + GPS + timestamp. Configurable fence radius. Cell-tower fallback when GPS poor.</td><td>S3 · Part 1b · check-in screen</td></tr>
+      <tr><td class="mono">8.12</td><td><strong>Live attendance counter</strong></td><td>Updates every 30s during event. Multi-gate aggregation. Manual adjustment available for known counting gaps.</td><td>S3 · Part 1b · live counter card · S3 · Part 2b · big counter · S4 · Part 2 · tile 1</td></tr>
+      <tr><td class="mono">8.13</td><td><strong>Live issue reporter</strong></td><td>Worker-side; auto-pages the right vendor (AV → AV vendor, medical → Med Lead) within 8s. Photo / voice / location attach. Severity routing.</td><td>S3 · Part 2a · 6-category picker · S4 · Part 2 · issue queue tile</td></tr>
+      <tr><td class="mono">8.14</td><td><strong>Media gallery</strong></td><td>Photos and clips streamed from volunteers. EXIF auto-tagged. One-tap promote to §8.17 media coverage tracker.</td><td>S4 · Part 2 · media gallery tile</td></tr>
+      <tr><td class="mono">8.15</td><td><strong>Day-of control room</strong></td><td>Leader's live dashboard. Mobile compact + desktop full + TV war-room display. 6-tile layout with real-time push.</td><td>S3 · Part 2b · mobile control room · S4 · Part 2 · full desktop control room</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">Post-event · review · 8.16 – 8.18</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:5%;">#</th><th style="width:22%;">Capability</th><th>Detail</th><th>Screen in this file</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">8.16</td><td><strong>Post-event report (auto)</strong></td><td>Generated 6h after close. 6 ROI dimensions: attendance, volunteer mobilisation, budget, issues resolved, media, score delta.</td><td>S4 · Part 4 · ROI report</td></tr>
+      <tr><td class="mono">8.17</td><td><strong>Media coverage tracker</strong></td><td>News mentions + social reach. Sentiment auto-classified. Negative coverage flagged for comms review.</td><td>S4 · Part 4 · media coverage table</td></tr>
+      <tr><td class="mono">8.18</td><td><strong>Lessons learned</strong></td><td>What worked, what flopped — feed into the playbook. Team-leads prompted within 7d; auto-pinned to template for next event.</td><td>S4 · Part 4 · lessons KEEP/CHANGE rows</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">Multi-event &amp; analytics · 8.19 – 8.20</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:5%;">#</th><th style="width:22%;">Capability</th><th>Detail</th><th>Screen in this file</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">8.19</td><td><strong>Multi-event dashboard</strong></td><td>When parallel events run. Roll-up scores, attendance trends, issue patterns across events.</td><td>S4 · Part 4 · footer strip · referenced</td></tr>
+      <tr><td class="mono">8.20</td><td><strong>Event analytics (historical)</strong></td><td>Seasonal patterns, role-mix effectiveness, vendor reliability over time, ROI deltas by template.</td><td>Referenced in S1 cap index · S7 worked examples</td></tr>
+    </tbody>
+  </table>
+
+  <div class="pagefoot"><span>§8 Event Management</span><span>11 &middot; Capability catalog 1</span></div>
+</section>
+
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 5 (cont.)</span><h2>Capability catalog · part 2 · spine-aware</h2></div><div class="label">8.21 – 8.30</div></div>
+  <div class="rule"></div>
+  <p class="lede">Ten capabilities differentiate §8 from a generic event-planning tool. Each reads a specific spine dimension to make event existence + roster + venue + leadership structural rather than maintained-by-hand.</p>
+
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:5%;">#</th><th style="width:24%;">Capability</th><th>Detail</th><th style="width:22%;">Screen in this file</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">8.21</td><td><strong>Hierarchy-based volunteer roster pull</strong></td><td>Event organiser picks scope → system pulls eligible volunteers from hierarchy. One-tap invite to all; auto-tracks RSVP rate per sub-unit.</td><td>S4 · Part 1 · "412 eligible" pool</td></tr>
+      <tr><td class="mono">8.22</td><td><strong>Auto-suggested team leads by role</strong></td><td>Crowd Lead → Ward Lead of event area. Medical Lead → Health Cell coordinator. Security Lead → senior member with security tag. Override always allowed.</td><td>S4 · Part 1 · teams grid w/ suggested leads · S3 · Part 1a · "Ravi K · §8.22 suggested"</td></tr>
+      <tr><td class="mono">8.23</td><td><strong>Multi-scope coverage for inter-district events</strong></td><td>Divisional rally spanning 3 districts creates additional-scope assignments on volunteer team for rally period. Workers see event in their primary view.</td><td>Referenced in S4 · Part 1 right rail · S8 edge case D.2</td></tr>
+      <tr><td class="mono">8.24</td><td><strong>Wing-specific event rosters</strong></td><td>Mahila event auto-pulls Mahila assignees; Yuva event from Yuva. Cross-wing event uses joint-committee roster. Main event excludes wing-only members unless explicitly added.</td><td>Referenced in S1 cap index · S6 perm matrix · S8 edge case B.5</td></tr>
+      <tr><td class="mono">8.25</td><td><strong>Designation-bound auto-invites</strong></td><td>Event requires "all our Nagar Sevaks in PMC" → auto-invites every member with that external designation. Tracks who confirmed.</td><td>S4 · Part 1 right rail · DESIG INVITES panel</td></tr>
+      <tr><td class="mono">8.26</td><td><strong>MCC-aware event type restrictions</strong></td><td>During MCC, certain event types (govt-scheme launches, foundation-stone laying) blocked at compose with legal reason. Per-template granularity.</td><td>S4 · Part 1 · green MCC gate · S8 edge case C.6</td></tr>
+      <tr><td class="mono">8.27</td><td><strong>Geographic clustering for venue planning</strong></td><td>Heatmap of member density across event-area scope helps organisers pick venues that minimize travel for volunteers.</td><td>S4 · Part 1 right rail · venue heatmap</td></tr>
+      <tr><td class="mono">8.28</td><td><strong>Event as ad-hoc unit, auto-archived post-event</strong></td><td>Event unit lifecycle mirrors §8 phases (pre/during/post). Post-event the unit becomes read-only archive. Chat, photos, attendance log, lessons-learned preserved.</td><td>Referenced in S2 flow lane 5 · S7 connects · S8 edge case B.6</td></tr>
+      <tr><td class="mono">8.29</td><td><strong>Vacancy-aware event leadership warning</strong></td><td>If a key role for event area is vacant (e.g., no Ward Lead in event ward), organizer is warned before launch so gap can be filled with Acting assignment.</td><td>S4 · Part 1 · red vacancy warning · S4 · Part 1 · Medical VACANT tile</td></tr>
+      <tr><td class="mono">8.30</td><td><strong>Cross-wing joint events with shared roster</strong></td><td>When Mahila + Yuva hold a joint event, a joint ad-hoc unit holds the roster; both wing chains see the event in their analytics.</td><td>Referenced in S1 cap index · S6 perm matrix · S8 edge case B.8</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note" style="margin-top:14pt;"><strong>The spine reads happen at every event milestone</strong> — create-time roster pull, lead-suggestion, venue-heatmap eval, MCC gate, vacancy surface, RSVP fan-out, day-of check-in, post-event archive. Per evaluation: §8.21 spine pool → §8.22 lead suggest → §8.23 scope-set expand → §8.24 wing filter → §8.25 designation overlay → §8.26 MCC gate → §8.27 venue density → §8.29 vacancy check → §8.28 ad-hoc lifecycle. Each evaluation writes one audit row referenced by event-snapshot + spine version, so years later "who was on stage team for the 1 June 2026 rally?" is a single SQL query against the §9.8 trail.</div>
+
+  <div class="pagefoot"><span>§8 Event Management</span><span>12 &middot; Capability catalog 2</span></div>
+</section>
+
+<!-- ================== SECTION 6 · PERMISSION MATRIX ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 6</span><h2>Permission matrix</h2></div><div class="label">Persona × §8 action</div></div>
+  <div class="rule"></div>
+  <p class="lede">Ground gets assigned, checks in, reports issues, uploads media. Lead creates events within sub-tree, manages volunteers/logistics/budget, runs day-of control room for own event. Top Leader sees multi-event + historical analytics + MCC config. Staff acts strictly via principal. Wing convenor creates wing-specific events with wing rosters.</p>
+
+  <h3 style="margin-top:8pt;">Be part of an event · day-of action</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:30%;">Action</th><th class="center" style="width:11%;">Ground</th><th class="center" style="width:13%;">Lead</th><th class="center" style="width:13%;">Top Leader</th><th class="center" style="width:15%;">Staff (delegated)</th><th class="center" style="width:13%;">Wing convenor</th></tr></thead>
+    <tbody>
+      <tr><td>Receive invite + RSVP (§6.14 + §8)</td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">via principal</span></td><td class="center"><span class="pill ok">wing scope</span></td></tr>
+      <tr><td>Be assigned to team (§8.3 + §8.21)</td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill warn">staff-cell role</span></td><td class="center"><span class="pill ok">wing</span></td></tr>
+      <tr><td>Day-of check-in (§8.11)</td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">via principal</span></td><td class="center"><span class="pill ok">✓</span></td></tr>
+      <tr><td>Report live issue (§8.13)</td><td class="center"><span class="pill ok">own</span></td><td class="center"><span class="pill ok">own + sub-tree</span></td><td class="center"><span class="pill ok">any event</span></td><td class="center"><span class="pill ok">via principal</span></td><td class="center"><span class="pill ok">wing event</span></td></tr>
+      <tr><td>Upload media (§8.14)</td><td class="center"><span class="pill ok">if invited</span></td><td class="center"><span class="pill ok">own event</span></td><td class="center"><span class="pill ok">any event</span></td><td class="center"><span class="pill ok">via principal</span></td><td class="center"><span class="pill ok">wing event</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">Create &amp; manage events</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:30%;">Action</th><th class="center" style="width:11%;">Ground</th><th class="center" style="width:13%;">Lead</th><th class="center" style="width:13%;">Top Leader</th><th class="center" style="width:15%;">Staff (delegated)</th><th class="center" style="width:13%;">Wing convenor</th></tr></thead>
+    <tbody>
+      <tr><td>Create event (§8.1)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">sub-tree</span></td><td class="center"><span class="pill ok">org</span></td><td class="center"><span class="pill ok">via principal</span></td><td class="center"><span class="pill ok">wing scope</span></td></tr>
+      <tr><td>Manage volunteers / logistics / budget</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">own event</span></td><td class="center"><span class="pill ok">any</span></td><td class="center"><span class="pill ok">via principal</span></td><td class="center"><span class="pill ok">wing</span></td></tr>
+      <tr><td>Day-of control room (§8.15)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">own event</span></td><td class="center"><span class="pill ok">any event</span></td><td class="center"><span class="pill ok">via principal</span></td><td class="center"><span class="pill ok">wing event</span></td></tr>
+      <tr><td>Issue permits via §7 (§8.6)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">sub-tree</span></td><td class="center"><span class="pill ok">any</span></td><td class="center"><span class="pill ok">via principal</span></td><td class="center"><span class="pill ok">wing</span></td></tr>
+      <tr><td>Designation auto-invite (§8.25)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill warn">sub-tree desig</span></td><td class="center"><span class="pill ok">org</span></td><td class="center"><span class="pill warn">via principal · audited</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Multi-event roll-up (§8.19)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">own sub-tree</span></td><td class="center"><span class="pill ok">org</span></td><td class="center"><span class="pill ok">principal's events</span></td><td class="center"><span class="pill ok">wing events</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">Configure &amp; audit</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:30%;">Action</th><th class="center" style="width:11%;">Ground</th><th class="center" style="width:13%;">Lead</th><th class="center" style="width:13%;">Top Leader</th><th class="center" style="width:15%;">Staff (delegated)</th><th class="center" style="width:13%;">Wing convenor</th></tr></thead>
+    <tbody>
+      <tr><td>View ROI report (§8.16)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">own events</span></td><td class="center"><span class="pill ok">org</span></td><td class="center"><span class="pill ok">principal's</span></td><td class="center"><span class="pill ok">wing events</span></td></tr>
+      <tr><td>Historical analytics (§8.20)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">own sub-tree</span></td><td class="center"><span class="pill ok">org</span></td><td class="center"><span class="pill warn">if granted</span></td><td class="center"><span class="pill ok">wing</span></td></tr>
+      <tr><td>Configure templates (§8.2) + score weights</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill warn">wing variant</span></td></tr>
+      <tr><td>Configure MCC restrictions (§8.26 + §9.14)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Org-wide audit log (§9.8)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">Compliance</span></td><td class="center"><span class="pill warn">if granted</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="pagefoot"><span>§8 Event Management</span><span>13 &middot; Permission matrix</span></div>
+</section>
+
+<!-- ================== SECTION 7 · HOW CONNECTS ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 7</span><h2>How §8 connects to the rest of the platform</h2></div><div class="label">Reads · writes · worked examples</div></div>
+  <div class="rule"></div>
+  <p class="lede">§8 is the feature where every other feature shows up. It reads the §2 spine to build rosters, calls §6 to send announcements, calls §7 to issue permits, calls §5 to spin up coordination chat, calls §4 to fan out volunteer tasks, calls §3 if live issues escalate. It writes to §9.8 audit, §1 member-scorecards, and the historical analytics that feed the next event.</p>
+
+  <div class="grid-2" style="margin-top:6pt;">
+    <div class="card tinted" style="padding:14pt 16pt;">
+      <h3 style="color:var(--gold-2); font-size:11pt;">§8 reads from…</h3>
+      <table style="margin-top:6pt;">
+        <thead><tr><th style="width:24%;">Source</th><th>What §8 needs</th></tr></thead>
+        <tbody>
+          <tr><td><strong>§2 Spine</strong></td><td>· §2.1 geography (venue heatmap, scope) · §2.3 roles (team-lead suggestions)<br/>· §2.4 wings (wing-specific events §8.24) · §2.5 multi-scope (inter-district §8.23)<br/>· §2.6 acting (vacancy fallback §8.29) · §2.7 ad-hoc units (event as unit §8.28)<br/>· §2.13 external designations (auto-invites §8.25) · §2.17 resolver</td></tr>
+          <tr><td><strong>§0 Auth/Profile</strong></td><td>· §0.6 location permission (geo-fence check-in)<br/>· §0.13 stored signature (for §7 permits issued from event)</td></tr>
+          <tr><td><strong>§1 Members</strong></td><td>· Person rows + active assignments (roster pull §8.21)<br/>· Specialty tags (Health Cell, security experience, AV background)<br/>· §1.32 delegations (staff-via-principal event ops)</td></tr>
+          <tr><td><strong>§7 Letters</strong></td><td>· Permit letters attached to events (§8.6 + §7.24 ad-hoc unit letterhead)<br/>· Vendor authorizations linked to vendor list (§8.7)</td></tr>
+          <tr><td><strong>§9 Settings</strong></td><td>· §9.14 election calendar (MCC restrict event types §8.26)<br/>· §9.10 geography master refresh (venue + scope re-eval)<br/>· §9.12 wing enablement (wing-event availability)</td></tr>
+          <tr><td><strong>External</strong></td><td>· IMD weather API (risk register · §8.10)<br/>· Maps API (venue + geo-fence rendering)<br/>· Municipal permit-tracking APIs (external permits in §8.6)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card gold" style="padding:14pt 16pt;">
+      <h3 style="color:var(--navy); font-size:11pt;">§8 writes to…</h3>
+      <table style="margin-top:6pt;">
+        <thead><tr><th style="width:24%;">Destination</th><th>What §8 produces</th></tr></thead>
+        <tbody>
+          <tr><td><strong>§3 Grievance</strong></td><td>· Live issue reporter (§8.13) issues can escalate to §3 tickets if unresolved<br/>· Post-event citizen grievances about the event (rare; merged with §3 routing)</td></tr>
+          <tr><td><strong>§4 Tasks</strong></td><td>· Per-volunteer day-of tasks (briefing attendance, role-specific actions)<br/>· §8.18 lessons-learned as next-event tasks for organisers<br/>· §4.20 ad-hoc unit task routing during event lifecycle</td></tr>
+          <tr><td><strong>§5 Chat</strong></td><td>· Event ad-hoc unit chat auto-spawn (§5.22) on create · day-of coord<br/>· Per-team chat (Stage, Crowd, Medical, Security)<br/>· Auto-archive on close per §5.22 lifecycle</td></tr>
+          <tr><td><strong>§6 Announcements</strong></td><td>· Outreach broadcasts (§6.14 event variant with RSVP)<br/>· Day-of brief updates ("speech delayed 10 min", "Lane 5 closed")<br/>· Post-event summary announcement to all attendees</td></tr>
+          <tr><td><strong>§7 Letters</strong></td><td>· Permit requests to §7 for rally permits, vendor auths<br/>· Event letterhead (§7.24 ad-hoc unit) for event-issued letters</td></tr>
+          <tr><td><strong>§1 Members</strong></td><td>· Per-volunteer attendance + role-attribution rows in scorecards<br/>· §4.11 recognition points for high-performing volunteers</td></tr>
+          <tr><td><strong>§9 Audit</strong></td><td>· Append-only event lifecycle · every check-in, issue, page, resolution<br/>· DPDP-compliant retention for historical analytics §8.20</td></tr>
+          <tr><td><strong>§10 Voter ops</strong></td><td>· Election-day events route as Election-Day Team ad-hoc units<br/>· Polling-day rally template variants with voter-list integration</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h3 style="margin-top:14pt;">Two worked examples</h3>
+  <div class="rule"></div>
+  <div class="card" style="padding:12pt 14pt; margin-top:6pt;">
+    <h4>Example 1 — Aundh ground rally · 9 days planning · 200 volunteers spine-pulled · live AV outage resolved in 8 min · 5,840 peak attendance · 94/100 final score</h4>
+    <p class="micro" style="margin-top:4pt;">24 May 11 AM: Sunita (Block Lead Haveli) opens §8.1 create-event, picks Rally template, scope Pune Cantonment VS. §8.21 evaluates the predicate → <strong>412 eligible volunteers</strong> in the pool. §8.22 auto-suggests team leads: Anil P (District Lead) for Stage, Ravi K (Booth Pres Wakad) for Crowd, Vikas J (sec-tag + ex-cop) for Security. Medical Lead surfaces VACANT (§8.29) because Health Cell coordinator role is unfilled in Pune Rural — Sunita assigns Acting Asha as cover. §8.27 venue heatmap confirms Aundh Stadium inside member-density peak. §8.26 MCC gate clears. 200 volunteers invited via §6.14; 412 RSVPs target 500. §7 issues 4 letters: rally permit L-7392, vendor auth L-7411 (cosigned by Anil, §7.21), vendor auth L-7421 (banners), event-cell letterhead L-7501 (D2D enrollment auths in bulk per §7.5). §6 outreach burndown shows 412/500 by D-1 with positive projection. Day-of (1 June): §8.11 geo-check-in opens 4 AM; by 5 PM, 187 of 200 checked in (§8.12 live counter). §8.13 issue: 5:42 PM Sakhi reports mic R2 cutting out; auto-paged to Suresh M (Sound &amp; Light vendor on §8.7 list); Suresh on-site, swap mic, 5:50 PM resolved — 8 min total. §8.15 control room shows event score climbing from 87 (pre-event) through 91 (peak attendance) to 94 (post-event). 8 PM close. 2 AM 2 June: §8.16 auto-ROI report generated → 5,840 peak attendance (+29% vs target), ₹4.82L of ₹6L spent, 7 issues all resolved (avg 9 min), §8.17 media tracker shows 4 news mentions (3 positive, 1 neutral) + 38 social posts. §8.18 lessons-learned prompts team-leads: 2 KEEPs (auto-page saved 15 min, geo-fence eliminated manual roster), 2 CHANGEs (lane 5 bottleneck open earlier, fill Medical Lead vacancy earlier). 8 June: event ad-hoc unit closes per §8.28, chat archives read-only, transcripts preserved. <strong>Touch-points:</strong> §8.1 → §8.21 → §8.22 → §8.29 → §8.27 → §8.26 → §6.14 → §7 (4 letters) → §8.11 → §8.12 → §8.13 → §8.7 auto-page → §8.15 → §8.16 → §8.17 → §8.18 → §8.28 archive → §5.22 chat archive → §9.8 audit. <strong>Audit:</strong> 1 create + 200 invite + 412 RSVP + 4 letter rows + 197 check-in + 7 issue + 7 resolution + 1 close + 1 ROI report = 836 audit rows for one event, fully replayable.</p>
+  </div>
+  <div class="card" style="padding:12pt 14pt; margin-top:10pt;">
+    <h4>Example 2 — MCC blocks a planned scheme-launch event during local-body election window; organiser reschedules for post-MCC; event lifecycle preserves the original intent</h4>
+    <p class="micro" style="margin-top:4pt;">12 April: Top Leader's content cell scheduled a "Housing Aid Q2 Scheme Launch" event for 12 May at PCMC ward office, using the Scheme Launch template. The event was planned at scope = PCMC, 60 volunteers from local Mahila Aghadi + Booth Vols pool, permits in process. 8 May: ECI announces local-body elections in PMC + PCMC; §9.14 election calendar updates; 45-day MCC window begins. §8.26 evaluates the scheduled event the next morning at 6 AM — the template is on the MCC-restricted list. Event auto-pauses with red banner "Scheme Launch blocked during MCC · 45 days · cannot proceed". The organiser opens the event; the dashboard shows the pause reason linked to §9.14 calendar and offers two paths: <em>Reschedule for post-MCC (22 June)</em> or <em>Convert to non-restricted variant</em>. The team picks reschedule. Event ad-hoc unit lifecycle (§8.28) is preserved — chat group stays read-only with "paused" banner; volunteer invites are paused; permit work is preserved but extended. On 22 June post-MCC, the event auto-resumes with refreshed audience predicate (§6.20-style snapshot), spine-pulled roster re-evaluates (3 members moved units, 2 new joinees added since pause). Event proceeds; ROI report references the pause-and-resume history. <strong>Touch-points:</strong> §9.14 → §8.26 → §8.28 (lifecycle preserved) → §6.14 (re-RSVP at resume) → §8.21 (roster re-eval) → §8.16. <strong>Critical property:</strong> no human had to remember to pause the event when MCC kicked in; the system honoured the legal constraint and made the resume path low-friction. The pause-and-resume history is preserved in audit for Compliance review.</p>
+  </div>
+
+  <div class="note" style="margin-top:14pt;"><strong>The §8 connective property.</strong> Other features are <em>used during</em> events; §8 is the feature where the <em>event itself is the orchestration entity</em>. A rally happens because §8 stitched together §7 permits + §6 outreach + §5 chat + §4 tasks + §3 grievance-escalation paths + §2 spine roster — without §8, an organiser would have to assemble these manually across six screens with two phone calls and one Excel sheet per event. The day-of control room is the visible payoff: one screen shows everything that matters in real time, and one event ad-hoc unit archives everything cleanly when the lights go off. The score (0-100) makes the chaos legible to a leader in a hurry. The post-event ROI report makes the next event start with institutional memory rather than a blank page.</div>
+
+  <div class="pagefoot"><span>§8 Event Management</span><span>14 &middot; How this connects</span></div>
+</section>
+
+<!-- ================== SECTION 8 · EDGE CASES &amp; SCENARIOS ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 8</span><h2>Edge cases &amp; scenarios</h2></div><div class="label">Audit against themes A–F</div></div>
+  <div class="rule"></div>
+  <p class="lede">Scenarios pulled from <code>NCPConnect_Hierarchy_Scenarios.html</code> plus operational edges raised during the §8 spec pass. <span class="pill ok">✓ covered</span> · <span class="pill warn">◐ partial</span> · <span class="pill bad">✗ gap</span>.</p>
+
+  <h3 style="margin-top:12pt;">A · Lifecycle of person &amp; position</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §8 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">A.6</td><td>Volunteer on leave during event day</td><td>§1.7 leave state filters them from §8.21 roster pull at create-time. If already RSVPd before leave declared, they appear in roster but with on-leave pill and auto-replaced by next-available volunteer from same booth/team if Crowd Lead chooses. Audit preserves the substitution.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">A.13</td><td>Acting Lead substitutes for event team-lead</td><td>§5.24 + §8.22. If team-lead substantive on leave, Acting receives team-lead role for event duration. ROI report and §8.18 lessons attribute to Acting. Substantive return → next event reverts to them.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">A.7</td><td>Team-lead deactivates mid-planning</td><td>§8.29 vacancy-aware warning fires immediately. Organiser prompted to pick replacement from §8.22 suggestion list (next-best by role + tag fit). If no replacement, event creation continues with vacancy flag visible on control room.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">A.17</td><td>Volunteer switches primary assignment between RSVP and event day</td><td>§6.20-style snapshot at day-of. If new primary moves them out of event scope, they're auto-released from roster + notified. If into scope, they get a "still want to attend?" RSVP refresh.</td><td class="center"><span class="pill warn">◐ refresh-RSVP UX pending</span></td></tr>
+      <tr><td class="mono">A.19</td><td>Anti-defection · volunteer crosses to rival party day-before event</td><td>§1.7 hard deactivation; immediate roster removal; permits issued for them (§7.5 multi-recipient) auto-revoked; chat membership ends per §5.22. Replacement slot opens; Crowd Lead notified.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">B · Special unit types &amp; ad-hoc</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §8 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">B.6</td><td>Election-Day Team events (poll day)</td><td>§8 + §4.20 + §10. Each booth's EDT spins up as an ad-hoc unit event (§8.28) on poll day 6 AM; per-booth roster auto-pulled from EDT membership; auto-archive midnight per §5.22 lifecycle.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">B.5</td><td>Wing-only event (Mahila Aghadi padyatra)</td><td>§8.24 wing-specific roster. Event scope restricted to Mahila assignees; cross-wing toggle available for Main party support invites. Wing convenor owns event; Top Leader visible but not editor.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">B.7</td><td>Padyatra · multi-day, multi-location event</td><td>Padyatra ad-hoc unit (§2.7) per event; per-leg sub-events optional. Volunteer attendance per leg via §8.11; location-aware media tagging via §8.14. Multi-day attendance arc supported.</td><td class="center"><span class="pill warn">◐ multi-leg sub-event nesting pending</span></td></tr>
+      <tr><td class="mono">B.8</td><td>Cross-wing joint event (Mahila + Yuva training camp)</td><td>§8.30 joint ad-hoc unit holds the roster; both wing chains see the event in their analytics; combined ROI report references both wings.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">B.9</td><td>Membership drive day-event integration</td><td>Drive task-force ad-hoc unit (§2.7) issues per-event sub-events for D2D enrollment days; §7.5 bulk-issued worker auths; per-day ROI feeds drive-wide §8.20 historical analytics.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">C · Time, history &amp; election cycle</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §8 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">C.4</td><td>As-of-date event roster replay</td><td>§9.17 time-travel + §8.21 spine snapshot. Resolver shows who was on the volunteer roster on a given past day. Used for internal-election dispute and ROI-attribution audits.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">C.6</td><td>MCC mode pauses scheme-launch events</td><td>§8.26 + §9.14. Templates flagged MCC-restricted (scheme launch, foundation-stone, govt-data refs) auto-pause at compose AND at scheduled-trigger time. Reschedule for post-MCC available.</td><td class="center"><span class="pill ok">✓ covered · Worked example 2</span></td></tr>
+      <tr><td class="mono">C.7</td><td>Event scheduled but MCC kicks in between schedule and event</td><td>§8.26 re-evaluates on calendar update; pause + reschedule path. §8.28 lifecycle preserves event entity; permit work + outreach can resume on un-pause.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">D · Geography &amp; structural changes</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §8 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">D.1</td><td>Ward delimitation between create and event</td><td>§9.10 + §8.27. Venue heatmap re-eval at event-day; roster re-snapshot (some members may move wards). Event scope captured at create-time for historical attribution.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">D.2</td><td>Multi-district divisional rally</td><td>§8.23 covered. Additional-scope assignments to volunteer team during event period; workers from 3 districts see event in primary view.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">D.4</td><td>District bifurcation mid-event planning</td><td>§9.11 + §8.28. Event scope preserves old district label + adds "(now [new district])" annotation. Roster re-evaluates against new district structure.</td><td class="center"><span class="pill warn">◐ split-roster reconciliation UX pending</span></td></tr>
+      <tr><td class="mono">D.8</td><td>Wing dissolution between event create and event day</td><td>Wing-event (§8.24) auto-pauses on wing dissolve; reassignment to main-party or sibling-wing event available. Roster preserved for audit.</td><td class="center"><span class="pill warn">◐ wing-dissolve fallback UX pending</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">E + F · Operational &amp; integrity</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §8 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">E.1</td><td>Internal-elections committee pulls event audit</td><td>§9.8 hash-chained. Per-event: full lifecycle (create, plan, day-of, post), per-volunteer attendance, leadership attribution. CSV + PDF notarised export.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">E.4</td><td>Parallel events compete for same volunteer pool</td><td>§8.21 detects roster conflict at invite-time → warning + suggestion to split or defer. Volunteer's accept-conflict resolution: §6 push to volunteer with conflict explanation; their pick wins.</td><td class="center"><span class="pill warn">◐ conflict-resolution UX pending</span></td></tr>
+      <tr><td class="mono">F.1</td><td>Compromised phone → fake geo-check-in</td><td>§8.11 + §9.4. Selfie + GPS + device fingerprint; bio-unlock required for check-in in configured orgs. Anomaly detector flags volunteers with implausible check-in patterns (across multiple gates in &lt;30s).</td><td class="center"><span class="pill warn">◐ anomaly detector v2 pending</span></td></tr>
+      <tr><td class="mono">F.2</td><td>Volunteer photo-spoofing check-in (someone else's selfie)</td><td>Face-match against §0.13 stored photo at check-in (configurable per org). Mismatch → soft challenge + Crowd Lead manual verify path.</td><td class="center"><span class="pill warn">◐ face-match opt-in pending</span></td></tr>
+      <tr><td class="mono">F.3</td><td>Inflated attendance counter (gate-side stuffing)</td><td>§8.12 multi-gate cross-check; sustained anomaly &gt;3σ vs §8.20 historical pattern triggers Compliance review banner on control room.</td><td class="center"><span class="pill warn">◐ historical-baseline anomaly pending</span></td></tr>
+      <tr><td class="mono">F.4</td><td>Opposition counter-event affects venue access</td><td>§8.10 risk register + §10.14 opposition activity log. Risks raise auto-mitigation: alt-venue suggestion, time-shift, police-coordination letter pre-draft.</td><td class="center"><span class="pill warn">◐ alt-venue auto-suggest pending</span></td></tr>
+      <tr><td class="mono">F.5</td><td>Day-of police permission denied at gate</td><td>§7.11 revoke on permit; auto-paged to event organiser; § 8.13 issue queue surfaces high-priority. Org Lead escalates to political contacts via §5 DM.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">F.6</td><td>Stealth attendance audit by Top Leader</td><td>Per-event control room views are author-visible by default; org-wide stealth observation policy gap mirrors §5/§6/§7.</td><td class="center"><span class="pill bad">✗ policy gap</span></td></tr>
+      <tr><td class="mono">F.9</td><td>Audit-log immutability for event lifecycle</td><td>§9.8 SHA-256 hash-chained, weekly notarised. Every event event (no pun) → audit row. DPDP 5-year min for participant data, indefinite for critical (vacancy decisions, MCC pauses).</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">F.10</td><td>Misuse of media gallery (intra-org → external leak)</td><td>§5.16 + §8.14. Server-side screenshot logging on event media views; watermark on confidential-event media. Forensic via §9.8.</td><td class="center"><span class="pill warn">◐ confidential-event watermark UX pending</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="grid-3" style="margin-top:14pt;">
+    <div class="card green">
+      <h4>Coverage summary</h4>
+      <p class="micro" style="margin-top:4pt;"><strong>16 covered</strong> · <strong>8 partial</strong> · <strong>1 policy gap</strong> (F.6 stealth audit — mirrors §5/§6/§7 stealth-observation gap; design has not approved invisible audit observation).</p>
+    </div>
+    <div class="card amber">
+      <h4>Must-decide items</h4>
+      <p class="micro" style="margin-top:4pt;">1) Stealth audit (F.6) — allow at all? &nbsp; 2) Face-match opt-in for check-in (F.2). &nbsp; 3) Roster conflict resolution UX when parallel events compete (E.4). &nbsp; 4) Wing-dissolve event fallback (D.8). &nbsp; 5) Multi-leg padyatra sub-event nesting (B.7). &nbsp; 6) Alt-venue auto-suggest when opposition counter-event hits (F.4).</p>
+    </div>
+    <div class="card red">
+      <h4>Cross-feature dependencies</h4>
+      <p class="micro" style="margin-top:4pt;">§8 partials depend on: §1 device-attestation v2 + face-match for check-in integrity, §9 audit-log governance for stealth policy, §10 opposition activity log for risk auto-mitigation, external IMD weather + Maps APIs for risk register + venue heatmap reliability.</p>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§8 Event Management</span><span>15 &middot; Edge cases &amp; scenarios</span></div>
+</section>
+
+<!-- ================== APPENDIX · END NOTE ================== -->
+<section class="page pad" style="background:#0D2461; color:#fff; min-height:265mm;">
+  <div style="padding:14mm 8mm 0;">
+  <span class="eyebrow" style="color:var(--gold-bg);">End of §8</span>
+  <h2 style="color:#fff; font-size:24pt; margin-top:6pt; max-width:170mm;">200 volunteers. 5,840 attendees. One control room. 94/100.</h2>
+  <h2 style="color:var(--gold-bg); font-size:18pt; margin-top:4pt; max-width:170mm; font-weight:600;">Events stop being chaos; the spine makes them tractable.</h2>
+  <div class="rule" style="background:var(--gold); margin-top:10pt;"></div>
+  <p style="font-size:11pt; line-height:1.6; color:#E6ECFB; max-width:170mm; margin-top:14pt;">
+    §3 routed grievances; §4 produced work; §5 conversed; §6 broadcast; §7 carried authority into the world. §8 has now <em>orchestrated</em> all of them around the one form of party activity that touches everything at once: an event. The spine pulls the roster; suggested team leads come from existing structure; permits ride on §7; outreach rides on §6; chat groups (§5) spin up and archive cleanly per §5.22; volunteer tasks (§4) fan out and recognition flows back; live grievance escalations (§3) route from the day-of issue reporter when needed; the event itself is an ad-hoc unit (§2.7) with its own lifecycle. The day-of control room is the visible payoff — one screen, six tiles, every dimension a leader needs in real time. The auto-ROI report 6h after close is the institutional memory payoff — the next rally in the same constituency starts a step ahead because §8.18 lessons-learned auto-pin into the next event's playbook.
+  </p>
+  <p style="font-size:11pt; line-height:1.6; color:#E6ECFB; max-width:170mm; margin-top:10pt;">
+    Next: <strong style="color:#FBE7B0;">§9 Settings &amp; System</strong> — the 75-screen feature where the Top Leader configures the entire operational reality. Geography masters (Layer 1), constituency masters (Layer 2), party-role catalog and unit templates, external-designation catalog, wing/cell enablement, quota rules, routing rules, election-cycle calendar, connection policy, audit-log governance, the master-data workbench (desktop-primary), the large-display war-room preview mode, the tenant-wide search. Where §8 used the spine to orchestrate an event, §9 is where the spine itself is authored and refreshed. The most desktop-heavy feature in the platform; the surface the organisation's whole structural reality lives on.
+  </p>
+
+  <div style="margin-top:24pt; display:flex; gap:14pt; flex-wrap:wrap;">
+    <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); border-radius:10pt; padding:14pt; min-width:200pt;">
+      <div style="font-family:'Manrope'; font-size:8pt; color:var(--gold-bg); letter-spacing:0.14em; font-weight:700;">JUST BUILT</div>
+      <div style="font-family:'Manrope'; font-size:14pt; font-weight:700; color:#fff; margin-top:4pt;">leader-08-events.html</div>
+      <div style="font-size:9pt; color:#cdd6f4; margin-top:3pt;">42 screens · 30 capabilities · 3 phases · M + D + TV · v2 layout</div>
+    </div>
+    <div style="background:rgba(212,160,23,0.18); border:1px solid var(--gold); border-radius:10pt; padding:14pt; min-width:200pt;">
+      <div style="font-family:'Manrope'; font-size:8pt; color:var(--gold-bg); letter-spacing:0.14em; font-weight:700;">UP NEXT</div>
+      <div style="font-family:'Manrope'; font-size:14pt; font-weight:700; color:#fff; margin-top:4pt;">leader-09-settings.html</div>
+      <div style="font-size:9pt; color:#cdd6f4; margin-top:3pt;">75 screens · desktop-primary master-data workbench · audit governance · time-travel</div>
+    </div>
+  </div>
+
+  <p style="font-size:8.5pt; color:#94A3B8; margin-top:48pt; max-width:170mm;">NCPConnect &middot; §8 Event Management &middot; per-feature walkthrough &middot; v2 layout &middot; 2026-05-22 &middot; build queue 9 / 20.</p>
+  </div>
+</section>
+
+</body>
+</html>

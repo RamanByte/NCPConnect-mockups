@@ -1,0 +1,1753 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NCPConnect — §C3 My Representatives · Citizen App · Feature Walkthrough</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+  :root{
+    --navy:#0D2461; --navy-2:#1C3FA3; --navy-3:#3358C9;
+    --gold:#D4A017; --gold-2:#B58610; --gold-bg:#FBE7B0; --gold-soft:#FFF5DC;
+    --green:#16A34A; --green-bg:#DCFCE7; --green-soft:#F0FDF4;
+    --amber:#D97706; --amber-bg:#FEF3C7; --amber-soft:#FFFBEB;
+    --red:#DC2626; --red-bg:#FEE2E2; --red-soft:#FEF2F2;
+    --teal:#0E7490; --teal-bg:#CFFAFE; --teal-soft:#ECFEFF;
+    --purple:#7C3AED; --purple-bg:#EDE9FE; --purple-soft:#F5F3FF;
+    --ink:#0B1220; --ink-2:#1F2937; --ink-3:#475569; --ink-4:#94A3B8;
+    --n0:#FFFFFF; --n50:#F8FAFC; --n100:#F1F5F9; --n200:#E2E8F0; --n300:#CBD5E1;
+  }
+  @page { size: A4; margin: 14mm 12mm; }
+  * { box-sizing: border-box; }
+  html,body{ margin:0; padding:0; color:var(--ink); font-family:'Inter',-apple-system,system-ui,sans-serif; font-size:10pt; line-height:1.5; }
+  h1,h2,h3,h4{ font-family:'Manrope',Inter,sans-serif; color:var(--navy); margin:0; letter-spacing:-0.01em; }
+  h1{ font-size:28pt; font-weight:800; line-height:1.1; }
+  h2{ font-size:18pt; font-weight:700; line-height:1.15; margin-bottom:5pt; }
+  h3{ font-size:12pt; font-weight:700; margin-bottom:4pt; }
+  h4{ font-size:11.5pt; font-weight:700; margin-bottom:3pt; color:var(--ink); }
+  p{ margin:0 0 7pt; }
+  strong{ font-weight:600; color:var(--ink); }
+  em{ color:var(--ink-2); font-style:normal; font-weight:500; }
+  code{ font-family:'JetBrains Mono',monospace; font-size:0.88em; background:var(--n100); padding:1px 5px; border-radius:4px; color:var(--navy); }
+  kbd{ font-family:'JetBrains Mono',monospace; font-size:0.85em; background:#fff; border:1px solid var(--n300); border-bottom-width:2px; padding:0px 5px; border-radius:4px; color:var(--ink-2); }
+  ul{ margin:4pt 0 6pt; padding-left:14pt; }
+  ul li{ margin:1pt 0; font-size:9pt; line-height:1.45; }
+  .page{ page-break-after:always; padding:0; min-height:265mm; }
+  .page:last-child{ page-break-after:auto; }
+  .pad{ padding:16mm 8mm 0; }
+  .eyebrow{ font-family:'Manrope',sans-serif; font-size:8.5pt; font-weight:700; text-transform:uppercase; letter-spacing:0.16em; color:var(--gold-2); }
+  .lede{ font-size:11.5pt; line-height:1.5; color:var(--ink-2); font-weight:500; margin:5pt 0 12pt; }
+  .micro{ font-size:8.5pt; color:var(--ink-3); line-height:1.5; }
+  .tiny{ font-size:7.5pt; color:var(--ink-3); }
+  .rule{ height:3px; width:48px; background:var(--gold); border-radius:2px; margin:5pt 0 12pt; }
+  .cover{ height:268mm; background:linear-gradient(160deg,#0D2461 0%,#1C3FA3 60%,#3358C9 100%); color:#fff; padding:30mm 22mm 22mm; position:relative; overflow:hidden; }
+  .cover h1{ color:#fff; font-size:46pt; line-height:1.0; max-width:175mm; }
+  .cover h2{ color:var(--gold-bg); font-size:20pt; font-weight:600; margin-top:6mm; max-width:170mm; line-height:1.2; }
+  .cover .sub{ font-size:12pt; color:#E6ECFB; margin-top:8mm; max-width:170mm; font-weight:500; line-height:1.55; }
+  .cover .badge{ display:inline-block; padding:5px 12px; background:rgba(212,160,23,0.18); border:1px solid var(--gold); color:var(--gold-bg); border-radius:999px; font-family:'Manrope',sans-serif; font-weight:700; font-size:9pt; text-transform:uppercase; letter-spacing:0.12em; }
+  .cover .meta{ position:absolute; left:22mm; right:22mm; bottom:18mm; display:flex; justify-content:space-between; align-items:flex-end; color:#cdd6f4; font-size:9.5pt; }
+  .cover .grid-bg{ position:absolute; inset:0; opacity:0.05; background-image: linear-gradient(white 1px, transparent 1px), linear-gradient(90deg, white 1px, transparent 1px); background-size:24px 24px; }
+  .cover .star{ position:absolute; right:-60mm; top:-40mm; width:200mm; height:200mm; border-radius:50%; background:radial-gradient(circle at 30% 30%, rgba(212,160,23,0.4), transparent 60%); }
+  .cover-stat{ display:flex; gap:22pt; margin-top:14mm; flex-wrap:wrap; }
+  .cover-stat .num{ font-family:'Manrope',sans-serif; font-weight:800; font-size:32pt; color:var(--gold); line-height:1; }
+  .cover-stat .lab{ font-size:8.5pt; color:#cdd6f4; margin-top:5pt; text-transform:uppercase; letter-spacing:0.12em; }
+  .cover-chips{ display:flex; gap:8pt; margin-top:18mm; flex-wrap:wrap; }
+  .cover-chips .chip{ background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18); color:#E6ECFB; padding:4pt 11pt; border-radius:999px; font-size:8.5pt; font-weight:600; font-family:'Manrope',sans-serif; letter-spacing:0.04em; }
+  .card{ background:#fff; border:1px solid var(--n200); border-radius:8pt; padding:9pt 11pt; }
+  .card.tinted{ background:var(--n50); }
+  .card.gold{ background:var(--gold-soft); border-color:var(--gold-bg); }
+  .card.green{ background:var(--green-soft); border-color:#BBF7D0; }
+  .card.amber{ background:var(--amber-soft); border-color:#FDE68A; }
+  .card.red{ background:var(--red-soft); border-color:#FECACA; }
+  .grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:10pt; }
+  .grid-3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:8pt; }
+  table{ width:100%; border-collapse:collapse; font-size:8.5pt; }
+  th,td{ text-align:left; padding:4pt 6pt; border-bottom:1px solid var(--n200); vertical-align:top; }
+  th{ font-family:'Manrope',sans-serif; font-weight:700; color:var(--navy); font-size:7.5pt; text-transform:uppercase; letter-spacing:0.08em; background:var(--n50); }
+  tr:last-child td{ border-bottom:none; }
+  td.center, th.center{ text-align:center; }
+  td.mono{ font-family:'JetBrains Mono',monospace; font-size:8pt; color:var(--navy); }
+  .pill{ display:inline-block; padding:1px 7px; border-radius:999px; font-size:7.5pt; font-weight:600; font-family:'Manrope',sans-serif; letter-spacing:0.02em; }
+  .pill.gold{ background:var(--gold-bg); color:var(--gold-2); }
+  .pill.navy{ background:#E6ECFB; color:var(--navy); }
+  .pill.ok{ background:var(--green-bg); color:var(--green); }
+  .pill.warn{ background:var(--amber-bg); color:var(--amber); }
+  .pill.bad{ background:var(--red-bg); color:var(--red); }
+  .pill.teal{ background:var(--teal-bg); color:var(--teal); }
+  .pill.purple{ background:var(--purple-bg); color:var(--purple); }
+  .pill.ghost{ background:var(--n100); color:var(--ink-3); }
+  .pill.dark{ background:var(--navy); color:#fff; }
+  .section-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:5pt; }
+  .section-head .label{ text-align:right; font-size:8.5pt; color:var(--ink-3); text-transform:uppercase; letter-spacing:0.12em; font-weight:700; }
+  .pagefoot{ display:flex; justify-content:space-between; color:var(--ink-4); font-size:8pt; padding-top:7pt; border-top:1px solid var(--n200); margin-top:14pt; font-family:'Manrope',sans-serif; letter-spacing:0.08em; text-transform:uppercase; }
+  .note{ background:var(--gold-soft); border-left:3px solid var(--gold); padding:8pt 11pt; border-radius:4pt; font-size:9.5pt; color:var(--ink-2); }
+  .note strong{ color:var(--navy); }
+  .screen-card{ display:grid; grid-template-columns:280pt 1fr; gap:16pt; border:1px solid var(--n200); border-radius:10pt; padding:14pt 14pt; background:#fff; margin-bottom:14pt; }
+  .screen-card:last-child{ margin-bottom:0; }
+  .screen-card .phone{ display:flex; align-items:flex-start; justify-content:center; }
+  .screen-card .desc{ min-width:0; }
+  .screen-card .desc .cap{ font-family:'JetBrains Mono',monospace; font-size:8pt; color:var(--gold-2); font-weight:600; background:var(--gold-soft); border:1px solid var(--gold-bg); border-radius:4pt; padding:2pt 7pt; display:inline-block; margin-bottom:6pt; }
+  .screen-card .desc h4{ font-size:11.5pt; margin-bottom:4pt; line-height:1.25; }
+  .screen-card .desc p.body{ font-size:9.5pt; color:var(--ink-2); line-height:1.55; margin:0 0 8pt; }
+  .screen-card .desc .label{ font-family:'Manrope',sans-serif; font-size:7.5pt; font-weight:700; color:var(--navy); text-transform:uppercase; letter-spacing:0.08em; margin-top:7pt; margin-bottom:2pt; }
+  .screen-card .desc ul{ margin:2pt 0 6pt; padding-left:14pt; }
+  .screen-card .desc ul li{ font-size:9pt; color:var(--ink-2); line-height:1.5; }
+  .screen-card .desc ul li::marker{ color:var(--gold); }
+  .screen-card.citizen{ border-color:#A5F3FC; background:linear-gradient(180deg, var(--teal-soft), #fff); }
+  .screen-card.citizen .desc .cap{ background:var(--teal-bg); color:var(--teal); border-color:#A5F3FC; }
+  .group-title{ font-family:'Manrope',sans-serif; font-size:10pt; font-weight:700; color:var(--navy); text-transform:uppercase; letter-spacing:0.1em; margin:10pt 0 8pt; padding-left:8pt; border-left:3px solid var(--gold); }
+  .desk-card{ border:1px solid var(--n200); border-radius:10pt; padding:12pt 14pt; background:#fff; margin-bottom:14pt; }
+  .desk-card .top-row{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:5pt; }
+  .desk-card .cap{ font-family:'JetBrains Mono',monospace; font-size:8pt; color:var(--navy); font-weight:600; background:#E6ECFB; border:1px solid #C7D3F0; border-radius:4pt; padding:2pt 7pt; display:inline-block; }
+  .desk-card h4{ font-size:12pt; margin:2pt 0 4pt; }
+  .desk-card p.body{ font-size:9.5pt; color:var(--ink-2); line-height:1.55; margin:0 0 6pt; }
+  .desk-card .label{ font-family:'Manrope',sans-serif; font-size:7.5pt; font-weight:700; color:var(--navy); text-transform:uppercase; letter-spacing:0.08em; margin-top:5pt; margin-bottom:1pt; }
+  .desk-card ul{ margin:1pt 0 4pt; padding-left:14pt; }
+  .desk-card ul li{ font-size:9pt; color:var(--ink-2); line-height:1.5; }
+  .desk-card ul li::marker{ color:var(--gold); }
+  .desk-card.citizen-desk{ border-color:#A5F3FC; }
+  .desk-card.citizen-desk .cap{ background:var(--teal-bg); color:var(--teal); border-color:#A5F3FC; }
+  svg .lbl{ font-family:'Inter',sans-serif; font-size:8.5pt; fill:var(--ink-2); font-weight:500; }
+  svg .lbl-sm{ font-family:'Inter',sans-serif; font-size:7.5pt; fill:var(--ink-3); }
+  svg .lbl-strong{ font-family:'Manrope',sans-serif; font-size:9pt; fill:var(--navy); font-weight:700; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute;">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#94A3B8"/></marker>
+    <marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#D4A017"/></marker>
+    <linearGradient id="navyG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1C3FA3"/><stop offset="1" stop-color="#0D2461"/></linearGradient>
+    <linearGradient id="goldG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#FBE7B0"/><stop offset="1" stop-color="#F5D88A"/></linearGradient>
+    <linearGradient id="tealG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#0E7490"/><stop offset="1" stop-color="#0D2461"/></linearGradient>
+    <linearGradient id="chromeG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#F1F5F9"/><stop offset="1" stop-color="#E2E8F0"/></linearGradient>
+    <filter id="phoneShadow" x="-20%" y="-10%" width="140%" height="120%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-opacity="0.18"/>
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-opacity="0.10"/>
+    </filter>
+    <filter id="browserShadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-opacity="0.12"/>
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-opacity="0.08"/>
+    </filter>
+    <g id="statusbar">
+      <text x="22" y="36" font-family="Inter" font-size="8.5" font-weight="700" fill="#0B1220">9:41</text>
+      <g transform="translate(220,28)">
+        <rect x="0" y="4" width="2" height="4" rx="0.5" fill="#0B1220"/>
+        <rect x="3" y="2" width="2" height="6" rx="0.5" fill="#0B1220"/>
+        <rect x="6" y="0" width="2" height="8" rx="0.5" fill="#0B1220"/>
+        <path d="M14,6 Q18,2 22,6" stroke="#0B1220" stroke-width="1" fill="none"/>
+        <rect x="28" y="2" width="18" height="7" rx="1.5" stroke="#0B1220" stroke-width="0.8" fill="none"/>
+        <rect x="30" y="3.5" width="13" height="4" rx="0.5" fill="#0B1220"/>
+      </g>
+    </g>
+    <g id="browserchrome">
+      <rect x="0" y="0" width="720" height="32" fill="url(#chromeG)"/>
+      <circle cx="14" cy="16" r="5" fill="#FF5F57"/>
+      <circle cx="30" cy="16" r="5" fill="#FEBC2E"/>
+      <circle cx="46" cy="16" r="5" fill="#28C840"/>
+      <rect x="220" y="8" width="280" height="16" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+    </g>
+  </defs>
+</svg>
+
+<!-- ================== COVER ================== -->
+<section class="cover page">
+  <div class="grid-bg"></div>
+  <div class="star"></div>
+  <span class="badge">Feature Walkthrough &middot; Citizen App &middot; §C3 &middot; the biggest Citizen feature</span>
+  <h1>My Representatives</h1>
+  <h2>The full org tree explorer with every leader's party role AND external designations. Rebind primary worker. Request direct connections.</h2>
+  <p class="sub">The Citizen App's most ambitious feature at 35 screens — more than C0 + C1 + C2 combined. §C3 turns Lakshmi's view of the party from "Sakhi Priya, the person who handles my complaints" into <em>the structural map of the entire org</em>: her own chain Sakhi → Ward Lead → Block Lead → District Lead → MLA visible by default (§C3.1), and behind it the full constituency tree (§C3.5) collapsible / searchable / filterable by wing. Every leader's card shows not just their party role but their <strong>external designations</strong> per §2.13 — "Anil Patil · District Lead NCP · also Nagar Sevak Ward 7 PMC · also Director Pune Co-op Bank" — so citizens see the full picture of who they're dealing with (§C3.18 multi-assignment honest). Three actions cut through the read-only view: <strong>rebind primary worker</strong> if trust is broken (§C3.7), <strong>request direct connections</strong> to any leader at any level (§C3.9 — the leader decides accept / accept-and-delegate / reject), and <strong>choose routing target per grievance</strong> from {primary worker} ∪ {active direct connections} (§C3.14 mirrors §C1.7). Direct DM channels open after acceptance (§C3.13). MCC-era election-committee visibility (§C3.19) lets citizens see who's screening tickets during the campaign. 35 screens spanning mobile + desktop — the only Citizen feature with desktop because the full org explorer benefits from a wider canvas.</p>
+
+  <div class="cover-stat">
+    <div class="stat"><div class="num">35</div><div class="lab">screens</div></div>
+    <div class="stat"><div class="num">20</div><div class="lab">capabilities</div></div>
+    <div class="stat"><div class="num">M + D</div><div class="lab">first citizen desktop</div></div>
+    <div class="stat"><div class="num">§2.13</div><div class="lab">external designations</div></div>
+    <div class="stat"><div class="num">§1.21</div><div class="lab">direct connections</div></div>
+  </div>
+
+  <div class="cover-chips">
+    <span class="chip">Citizen &middot; my chain · profile · contact · rebind · request connection</span>
+    <span class="chip">Full org explorer &middot; tree · search · wing filter · designation search</span>
+    <span class="chip">Direct connections &middot; request · accept · delegate · DM · escalate back</span>
+    <span class="chip">External designations &middot; Nagar Sevak · ZP · co-op board · gazette-verified</span>
+    <span class="chip">Election cycle &middot; ad-hoc committee visibility · MCC-permitted</span>
+  </div>
+
+  <div class="meta">
+    <div>NCPConnect &middot; §C3 Citizen My Representatives</div>
+    <div>v2 layout &middot; 2026-05-22 &middot; internal</div>
+  </div>
+</section>
+
+<!-- ================== SECTION 1 · SUMMARY ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 1</span><h2>The structural map &mdash; party as a graph the citizen can navigate, not just a worker she happens to know</h2></div><div class="label">Cover &amp; summary</div></div>
+  <div class="rule"></div>
+
+  <p class="lede">Most citizen-facing party tools show the citizen one or two people — "your Sakhi" and "your MLA" — and call it a representative directory. §C3 rejects that framing entirely. The party is a graph of hundreds of people, each holding multiple roles (party + external), connected by hierarchies (main + wings + ad-hoc), bound to wards by assignment, accessible by citizen-initiated connections. §C3 makes that graph navigable. The default view (§C3.1) starts with Lakshmi's own chain — Sakhi → Ward Lead → Block Lead → District Lead → MLA — five people she can immediately tap to see, contact, or learn about. The full org explorer (§C3.5) sits behind that — the entire constituency tree, collapsible by level, searchable by name / role / designation / ward, filterable by wing (§C3.17 toggles between Main / Mahila / Yuva / Cells). Each leader card (§C3.2 + §C3.18) shows their party role <em>and</em> every external designation they hold — "Nagar Sevak Ward 7 PMC", "Director Pune Co-op Bank", "Chair NGO X". The §C3.6 designation search lets Lakshmi find "the local Zilla Parishad member" or "the chair of the women's society" by external title, not just party role. Rebind (§C3.7) lets her change her primary worker with a cool-off window; binding history (§C3.8) preserves the timeline. Direct connections (§C3.9–§C3.15) are the citizen-initiated path to a leader's queue: request → leader accepts / delegates / rejects → DM channel opens (§C3.13) → grievances can route to this leader (§C3.14 mirrors §C1.7).</p>
+
+  <div class="grid-2" style="margin-top:6pt;">
+    <div class="card tinted">
+      <h4>How §C3 reads the spine</h4>
+      <p class="micro" style="margin-top:4pt;">Default chain (§C3.1) reads CRN ward binding from §C0 → §2 spine to surface the line-of-sight chain. Full org explorer (§C3.5) reads <strong>§2 spine in full</strong> — every unit at every level with assignment occupants. <strong>§2.4 wings</strong> drive §C3.17 wing filter. <strong>§2.5 multi-assignment</strong> drives §C3.18 "show all active hats" rendering. <strong>§2.13 external designations</strong> drive §C3.2 profile cards + §C3.6 designation search. <strong>§2.6 acting status</strong> shows "Acting [name] for [substantive on leave]" on cards. <strong>§2.7 ad-hoc units</strong> drive §C3.19 election-cycle committee visibility (with §9.14 MCC + §9.25 visibility-tier policy gating). Direct connections (§C3.9+) read/write <strong>§1.21–§1.29 citizen-connection model</strong> on the Leader side — the §3 inbox for the receiving leader. Privacy controls (§C3.16) honour §9.25 visibility tiers and §1.27 connection policy. Rebind (§C3.7) writes to <strong>§2 spine binding row</strong>; §3.24 as-of-date attribution preserves past grievances with the worker who actually handled them, not the current binding.</p>
+    </div>
+    <div class="card gold">
+      <h4>What this enables for the citizen</h4>
+      <p class="micro" style="margin-top:4pt;"><strong>The party stops being a black box.</strong> Lakshmi opens §C3, sees her own chain, taps Anil Patil's card, learns he's not just District Lead — he's also Nagar Sevak Ward 7 PMC with civic authority for water issues, and chairman of the co-op bank. She understands who can do what.</p>
+      <p class="micro"><strong>The citizen has agency over routing.</strong> If Sakhi Priya is overloaded or trust breaks, Lakshmi can rebind to another Sakhi in her ward (§C3.7). If she has a complex issue, she can request a direct connection to Sunita the Block Lead (§C3.9) and bypass the default chain when needed.</p>
+      <p class="micro"><strong>Bigger fish are reachable through structure.</strong> A citizen with a real reason to talk to the MLA can request a direct connection (§C3.9); the MLA accepts or delegates to an aide. The platform turns "who do I know" politics into "who does the structure say I can reach".</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:14pt;">Capability index — 20 capabilities in five bands</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:20%;">Band</th><th style="width:14%;">Capabilities</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><strong>My chain &amp; profile</strong></td><td class="mono">C3.1 – C3.4 · C3.18 · C3.20</td><td>Default chain view &middot; rep profile with all designations &middot; direct contact (platform-masked) &middot; public work feed &middot; show all active assignments &middot; scope-set badge for multi-scope reps.</td></tr>
+      <tr><td><strong>Org explorer &amp; search</strong></td><td class="mono">C3.5 · C3.6 · C3.17 · C3.19</td><td>Full constituency tree explorer (desktop-primary) &middot; search by name / role / designation &middot; wing filter (Main / Mahila / Yuva / Cells) &middot; election-cycle ad-hoc unit visibility (MCC-permitted).</td></tr>
+      <tr><td><strong>Rebind primary worker</strong></td><td class="mono">C3.7 – C3.8</td><td>Rebind to another ward worker · cool-off window (default 90d) · binding-change audit-logged · binding history timeline preserves past grievances per §3.24.</td></tr>
+      <tr><td><strong>Direct connections lifecycle</strong></td><td class="mono">C3.9 – C3.13 · C3.15</td><td>Request connection &middot; pending requests panel &middot; active connections list &middot; connection detail with DM thread &middot; end-connection flow &middot; throttle (3 pending · 5/30d).</td></tr>
+      <tr><td><strong>Routing &amp; privacy</strong></td><td class="mono">C3.14 · C3.16</td><td>Choose routing target per grievance (mirrors §C1.7) &middot; per-rep contact preferences &middot; my visibility to reps &middot; per-connection visibility settings.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note" style="margin-top:14pt;"><strong>The §C3 design bet.</strong> Most "find your representative" citizen tools optimise for the lookup — fast search, big call button. §C3 inverts: the lookup is table-stakes, the differentiator is <em>structural literacy</em> — citizens come away understanding the party as a graph they can navigate. The 20 capabilities together give the citizen four superpowers most other tools don't: see all hats a person wears (§C3.18), find someone by external title not just party role (§C3.6), rebind the worker who handles their issues (§C3.7), and reach above the default chain via direct connections (§C3.9). The cost is screen count — 35 screens is twice the Citizen feature average — but the payoff is that §C3 turns the relationship from one of dependence on a single worker into one of structural understanding of the whole party. Citizens who use §C3 give better CSAT in §C2, write more useful comments in §C1, and end up filing fewer "lost in the system" frustration tickets.</div>
+
+  <div class="pagefoot"><span>§C3 Citizen My Representatives</span><span>01 &middot; Summary</span></div>
+</section>
+
+<!-- ================== SECTION 2 · FLOW ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 2</span><h2>The flow &mdash; from default chain to org exploration to direct connection lifecycle</h2></div><div class="label">8-step navigation + rebind branch</div></div>
+  <div class="rule"></div>
+  <p class="lede">Lakshmi opens §C3 to see her own chain (5 people · 3 taps). Curious about wider org, she opens the explorer (§C3.5), filters by Mahila wing (§C3.17), finds Nita Patel (Mahila Aghadi District President). Searches by designation (§C3.6) for "Nagar Sevak Ward 7" — finds Anil Patil's dual role. Taps Anil's profile (§C3.2), sees his Nagar Sevak external designation, requests a direct connection (§C3.9) for a complex civic issue. Anil's §1.21 inbox receives; he accepts and delegates to his OSD; Lakshmi sees the accepted-with-delegate badge. Next grievance, she picks Anil's connection over default Sakhi in the routing target (§C3.14). Rebind branch shown — if Sakhi Priya's trust breaks, Lakshmi rebinds to Sakhi Anita with cool-off, history preserved.</p>
+
+  <svg viewBox="0 0 760 400" width="100%" style="margin-top:4pt;">
+    <!-- Lane 1 · Default view -->
+    <rect x="0" y="20" width="760" height="60" fill="#CFFAFE" rx="6"/>
+    <rect x="0" y="20" width="180" height="60" fill="#A5F3FC" opacity="0.5" rx="6"/>
+    <text x="14" y="42" font-family="Manrope" font-size="9" font-weight="700" fill="#0E7490" letter-spacing="0.06em">DEFAULT CHAIN · §C3.1</text>
+    <text x="14" y="58" font-family="Inter" font-size="7.5" font-weight="600" fill="#0E7490">5 reps · Sakhi → MLA</text>
+    <text x="14" y="70" font-family="Inter" font-size="7" fill="#0E7490">opens on first §C3 tap</text>
+
+    <!-- Lane 2 · Explorer + search -->
+    <rect x="0" y="90" width="760" height="60" fill="#E6ECFB" rx="6"/>
+    <rect x="0" y="90" width="180" height="60" fill="#C7D3F0" opacity="0.55" rx="6"/>
+    <text x="14" y="112" font-family="Manrope" font-size="9" font-weight="700" fill="#0D2461" letter-spacing="0.06em">EXPLORER · §C3.5+§C3.6</text>
+    <text x="14" y="128" font-family="Inter" font-size="7.5" font-weight="600" fill="#1C3FA3">full org tree · designation search</text>
+    <text x="14" y="140" font-family="Inter" font-size="7" fill="#1C3FA3">wing filter · §C3.17</text>
+
+    <!-- Lane 3 · Direct connection lifecycle -->
+    <rect x="0" y="160" width="760" height="60" fill="#FFF5DC" rx="6"/>
+    <rect x="0" y="160" width="180" height="60" fill="#F5D88A" opacity="0.55" rx="6"/>
+    <text x="14" y="182" font-family="Manrope" font-size="9" font-weight="700" fill="#B58610" letter-spacing="0.06em">DIRECT CONNECTION</text>
+    <text x="14" y="198" font-family="Inter" font-size="7.5" font-weight="600" fill="#8B5A09">§C3.9 → §1.21 inbox</text>
+    <text x="14" y="210" font-family="Inter" font-size="7" fill="#8B5A09">accept · delegate · reject</text>
+
+    <!-- Lane 4 · DM + grievance route -->
+    <rect x="0" y="230" width="760" height="60" fill="#DCFCE7" rx="6"/>
+    <rect x="0" y="230" width="180" height="60" fill="#BBF7D0" opacity="0.55" rx="6"/>
+    <text x="14" y="252" font-family="Manrope" font-size="9" font-weight="700" fill="#15803D" letter-spacing="0.06em">DM + ROUTE · §C3.13+§C3.14</text>
+    <text x="14" y="268" font-family="Inter" font-size="7.5" font-weight="600" fill="#15803D">light DM channel · choose routing</text>
+    <text x="14" y="280" font-family="Inter" font-size="7" fill="#15803D">mirrors §C1.7 picker</text>
+
+    <!-- Lane 5 · Rebind branch -->
+    <rect x="0" y="300" width="760" height="60" fill="#FFFBEB" rx="6"/>
+    <rect x="0" y="300" width="180" height="60" fill="#FDE68A" opacity="0.55" rx="6"/>
+    <text x="14" y="322" font-family="Manrope" font-size="9" font-weight="700" fill="#D97706" letter-spacing="0.06em">REBIND · §C3.7+§C3.8</text>
+    <text x="14" y="338" font-family="Inter" font-size="7.5" font-weight="600" fill="#B45309">90d cool-off · history preserved</text>
+    <text x="14" y="350" font-family="Inter" font-size="7" fill="#B45309">past tickets stay with handler</text>
+
+    <line x1="180" y1="20" x2="180" y2="360" stroke="rgba(15,23,42,0.10)" stroke-width="1"/>
+
+    <!-- Step 1 -->
+    <circle cx="220" cy="50" r="14" fill="#0E7490"/>
+    <text x="220" y="54" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">1</text>
+    <text x="242" y="46" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">Lakshmi opens §C3 · sees own chain</text>
+    <text x="242" y="58" font-family="Inter" font-size="7" fill="#475569">Sakhi Priya → Ravi · Ward Lead → Sunita · Block → Anil · Dist → MLA Kiran</text>
+
+    <line x1="220" y1="64" x2="220" y2="104" stroke="#D4A017" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+
+    <!-- Step 2 -->
+    <circle cx="220" cy="120" r="14" fill="#1C3FA3"/>
+    <text x="220" y="124" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">2</text>
+    <text x="242" y="114" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">Taps "Explore full org" · §C3.5 tree opens (desktop preferred)</text>
+    <text x="242" y="126" font-family="Inter" font-size="7" fill="#475569">collapsible tree · 142 reps in constituency · search bar prominent</text>
+
+    <line x1="234" y1="120" x2="316" y2="120" stroke="#94A3B8" stroke-width="1.1" fill="none" marker-end="url(#ah)"/>
+
+    <!-- Step 3 -->
+    <circle cx="330" cy="120" r="14" fill="#1C3FA3"/>
+    <text x="330" y="124" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">3</text>
+    <text x="352" y="114" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">§C3.6 searches "Nagar Sevak Ward 7" → finds Anil</text>
+    <text x="352" y="126" font-family="Inter" font-size="7" fill="#475569">discovers his dual role · District Lead NCP + Nagar Sevak Ward 7 PMC</text>
+    <text x="352" y="137" font-family="Inter" font-size="7" fill="#475569">§C3.18 shows all hats on profile card</text>
+
+    <line x1="330" y1="134" x2="330" y2="174" stroke="#D4A017" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+
+    <!-- Step 4 -->
+    <circle cx="330" cy="190" r="14" fill="#D4A017"/>
+    <text x="330" y="195" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#0D2461">4</text>
+    <text x="352" y="184" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">Taps "Request direct connection" · §C3.9</text>
+    <text x="352" y="196" font-family="Inter" font-size="7" fill="#475569">picks intent (civic-grievance), writes 200-char message</text>
+    <text x="352" y="207" font-family="Inter" font-size="7" fill="#475569">throttle: 3 pending · 5/30d · lands in Anil's §1.21 inbox</text>
+
+    <line x1="316" y1="190" x2="234" y2="190" stroke="#94A3B8" stroke-width="1.1" fill="none" marker-end="url(#ah)"/>
+
+    <!-- Step 5 -->
+    <circle cx="220" cy="190" r="14" fill="#D4A017"/>
+    <text x="220" y="195" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#0D2461">5</text>
+    <text x="200" y="222" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">Anil accepts-and-delegates to OSD · §1.22</text>
+    <text x="200" y="234" font-family="Inter" font-size="7" fill="#475569">Lakshmi sees "accepted · delegated to Sunita (OSD)" on §C3.10</text>
+
+    <line x1="220" y1="204" x2="220" y2="244" stroke="#D4A017" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+
+    <!-- Step 6 -->
+    <circle cx="220" cy="260" r="14" fill="#16A34A"/>
+    <text x="220" y="264" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">6</text>
+    <text x="200" y="290" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">DM channel opens · §C3.13 · Lakshmi messages</text>
+    <text x="200" y="302" font-family="Inter" font-size="7" fill="#475569">subject to §5 moderation · 1-tap convert to §3 grievance available</text>
+
+    <line x1="234" y1="260" x2="316" y2="260" stroke="#94A3B8" stroke-width="1.1" fill="none" marker-end="url(#ah)"/>
+
+    <!-- Step 7 -->
+    <circle cx="330" cy="260" r="14" fill="#15803D"/>
+    <text x="330" y="264" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">7</text>
+    <text x="352" y="254" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">Next grievance · §C3.14 picker offers Anil's connection</text>
+    <text x="352" y="266" font-family="Inter" font-size="7" fill="#475569">routing target: {primary Sakhi} ∪ {Anil-as-Nagar-Sevak via OSD}</text>
+    <text x="352" y="277" font-family="Inter" font-size="7" fill="#475569">mirrors §C1.7 · transparent agency over routing</text>
+
+    <!-- Step 8: rebind branch -->
+    <line x1="220" y1="274" x2="220" y2="314" stroke="#D97706" stroke-width="1.5" stroke-dasharray="3 3" fill="none" marker-end="url(#ahg)"/>
+    <circle cx="220" cy="330" r="14" fill="#D97706"/>
+    <text x="220" y="335" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#fff">⇄</text>
+    <text x="200" y="378" font-family="Inter" font-size="7.5" font-weight="700" fill="#D97706" font-style="italic">If trust breaks: §C3.7 rebind to Sakhi Anita · 90d cool-off · §3.24 history preserved with original handler</text>
+
+    <!-- end branch · DM-to-grievance promo -->
+    <line x1="586" y1="260" x2="600" y2="260" stroke="#15803D" stroke-width="1.5" stroke-dasharray="3 3" fill="none"/>
+    <circle cx="620" cy="260" r="14" fill="#15803D"/>
+    <text x="620" y="265" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#fff">→</text>
+    <text x="642" y="254" font-family="Inter" font-size="8" font-weight="700" fill="#15803D">DM → §3 ticket promo</text>
+    <text x="642" y="266" font-family="Inter" font-size="7" fill="#475569">when SLA needed</text>
+  </svg>
+
+  <div class="pagefoot"><span>§C3 Citizen My Representatives</span><span>02 &middot; The flow</span></div>
+</section>
+
+<!-- ================== SECTION 3 · MOBILE · PART 1 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 1 of 3</span><h2>My chain default view &middot; Sakhi → Ward Lead → Block Lead → District → MLA</h2></div><div class="label">§C3.1 + §C3.18 hats visible</div></div>
+  <div class="rule"></div>
+  <p class="lede">First screen Lakshmi sees when she taps "Representatives" from §C0.5 home or the bottom nav. Her own 5-person line-of-sight chain rendered as stacked cards from Sakhi (closest) to MLA (top). Each card shows the rep's photo + name + party role + the most important external designation per §C3.18 + a quick-contact button + a "Request connection" CTA when not already connected.</p>
+
+  <div class="group-title">A · My chain · profile · designation search</div>
+
+  <!-- =============== SCREEN CARD 1 · §C3.1 My chain =============== -->
+  <div class="screen-card citizen">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#F8FAFC"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#0E7490">‹  घर</text>
+        <text x="248" y="76" text-anchor="end" font-family="Manrope" font-size="9" font-weight="700" fill="#0E7490">मराठी ▾</text>
+
+        <text x="22" y="106" font-family="Manrope" font-size="16" font-weight="800" fill="#0D2461">माझे प्रतिनिधी</text>
+        <text x="22" y="122" font-family="Inter" font-size="9" fill="#475569">तुमच्या वार्डासाठी जबाबदार · वाकड वार्ड 47</text>
+
+        <!-- view toggle -->
+        <g transform="translate(22,134)">
+          <rect x="0" y="0" width="116" height="22" rx="11" fill="#0E7490"/>
+          <text x="58" y="14" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="800" fill="#fff">माझी साखळी · §C3.1</text>
+
+          <rect x="122" y="0" width="116" height="22" rx="11" fill="#fff" stroke="#CBD5E1"/>
+          <text x="180" y="14" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="700" fill="#475569">पूर्ण संघटना · §C3.5</text>
+        </g>
+
+        <!-- chain · Sakhi (primary worker · highlighted) -->
+        <rect x="14" y="164" width="252" height="60" rx="10" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+        <rect x="14" y="164" width="3" height="60" fill="#16A34A"/>
+        <rect x="24" y="170" width="40" height="14" rx="7" fill="#16A34A"/>
+        <text x="44" y="180" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#fff">PRIMARY</text>
+        <text x="240" y="180" text-anchor="end" font-family="Manrope" font-size="6" font-weight="700" fill="#15803D">📞 कॉल</text>
+
+        <circle cx="32" cy="204" r="14" fill="#16A34A"/>
+        <text x="32" y="208" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#fff">P</text>
+        <text x="54" y="200" font-family="Inter" font-size="10" font-weight="800" fill="#0D2461">सखी प्रिया</text>
+        <text x="54" y="212" font-family="Inter" font-size="7" fill="#15803D">Booth Volunteer · वाकड वार्ड 47</text>
+        <text x="54" y="220" font-family="Inter" font-size="6.5" fill="#475569">CSAT 4.7 (28 तक्रारी) · 0.4 km दूर</text>
+
+        <!-- Ward Lead -->
+        <g transform="translate(14,232)">
+          <line x1="32" y1="0" x2="32" y2="4" stroke="#94A3B8" stroke-width="1"/>
+          <rect x="0" y="4" width="252" height="44" rx="10" fill="#fff" stroke="#E2E8F0"/>
+          <circle cx="32" cy="26" r="14" fill="#0E7490"/>
+          <text x="32" y="30" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#fff">R</text>
+          <text x="54" y="20" font-family="Inter" font-size="9.5" font-weight="800" fill="#0D2461">रवी कुमार</text>
+          <text x="54" y="31" font-family="Inter" font-size="7" fill="#475569">Booth President · वाकड वार्ड 47</text>
+          <text x="54" y="40" font-family="Inter" font-size="6.5" fill="#94A3B8">तुमचा वॉर्ड प्रमुख · 14 बूथ सांभाळतो</text>
+        </g>
+
+        <!-- Block Lead with ZP designation -->
+        <g transform="translate(14,288)">
+          <line x1="32" y1="0" x2="32" y2="4" stroke="#94A3B8" stroke-width="1"/>
+          <rect x="0" y="4" width="252" height="56" rx="10" fill="#fff" stroke="#E2E8F0"/>
+          <circle cx="32" cy="32" r="14" fill="#1C3FA3"/>
+          <text x="32" y="36" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#fff">S</text>
+          <text x="54" y="22" font-family="Inter" font-size="9.5" font-weight="800" fill="#0D2461">सुनीता जोशी</text>
+          <text x="54" y="33" font-family="Inter" font-size="7" fill="#475569">Block Lead · हवेली</text>
+          <rect x="54" y="38" width="156" height="12" rx="6" fill="#EDE9FE"/>
+          <text x="60" y="46" font-family="Manrope" font-size="5.5" font-weight="800" fill="#7C3AED">+ ZP MEMBER · खेड · §C3.18</text>
+          <text x="54" y="56" font-family="Inter" font-size="6.5" fill="#94A3B8">28 बूथ · 24,720 मतदार सांभाळते</text>
+        </g>
+
+        <!-- District Lead with Nagar Sevak external designation -->
+        <g transform="translate(14,360)">
+          <line x1="32" y1="0" x2="32" y2="4" stroke="#94A3B8" stroke-width="1"/>
+          <rect x="0" y="4" width="252" height="60" rx="10" fill="#fff" stroke="#FBE7B0" stroke-width="1.5"/>
+          <circle cx="32" cy="34" r="14" fill="#0D2461"/>
+          <text x="32" y="38" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#FBE7B0">A</text>
+          <rect x="54" y="10" width="80" height="12" rx="6" fill="#FBE7B0"/>
+          <text x="94" y="18" text-anchor="middle" font-family="Manrope" font-size="5.5" font-weight="800" fill="#0D2461">CIVIC AUTHORITY</text>
+          <text x="54" y="34" font-family="Inter" font-size="10" font-weight="800" fill="#0D2461">अनिल पाटील</text>
+          <text x="54" y="46" font-family="Inter" font-size="7" fill="#475569">District Lead · पुणे ग्रामीण</text>
+          <rect x="54" y="50" width="180" height="12" rx="6" fill="#FFF5DC"/>
+          <text x="60" y="58" font-family="Manrope" font-size="5.5" font-weight="800" fill="#B58610">+ NAGAR SEVAK वार्ड 7 PMC · §C3.18</text>
+        </g>
+
+        <!-- MLA -->
+        <g transform="translate(14,432)">
+          <line x1="32" y1="0" x2="32" y2="4" stroke="#94A3B8" stroke-width="1"/>
+          <rect x="0" y="4" width="252" height="60" rx="10" fill="url(#navyG)"/>
+          <circle cx="32" cy="34" r="14" fill="#FBE7B0"/>
+          <text x="32" y="38" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#0D2461">K</text>
+          <rect x="54" y="10" width="40" height="12" rx="6" fill="rgba(212,160,23,0.3)"/>
+          <text x="74" y="18" text-anchor="middle" font-family="Manrope" font-size="5.5" font-weight="800" fill="#FBE7B0">MLA</text>
+          <text x="54" y="34" font-family="Inter" font-size="11" font-weight="800" fill="#fff">किरण राव</text>
+          <text x="54" y="46" font-family="Inter" font-size="7" fill="#FBE7B0">पुणे छावणी विधानसभा · NCP</text>
+          <text x="54" y="56" font-family="Inter" font-size="6.5" fill="#cdd6f4">सध्या 0 डायरेक्ट कनेक्शन · §C3.9 विनंती करा</text>
+        </g>
+
+        <!-- bottom action -->
+        <rect x="14" y="510" width="252" height="40" rx="20" fill="#fff" stroke="#0E7490"/>
+        <text x="140" y="534" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#0E7490">⊞ पूर्ण संघटना पाहा · §C3.5</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§C3.1 · My chain default view &nbsp;+&nbsp; §C3.18 · External designations on cards</span>
+      <h4>5-card hierarchical chain · primary highlighted · external designations chips · view toggle to full org explorer</h4>
+      <p class="body">The first §C3 screen Lakshmi sees. Her chain renders top-to-bottom in hierarchy order: Sakhi Priya at the bottom (her primary, green-bordered with PRIMARY badge), then Ward Lead Ravi Kumar, Block Lead Sunita Joshi (with purple ZP Member chip per §C3.18), District Lead Anil Patil (gold "Civic Authority" badge because his Nagar Sevak Ward 7 designation is visible), and MLA Kiran Rao at the top in the navy hero card. The chips on each card surface external designations per §C3.18 — citizens see Sunita is also a ZP member, Anil is also a Nagar Sevak. The view-toggle at the top lets Lakshmi switch from "my chain" to the full org explorer (§C3.5 — desktop-preferred but accessible from mobile too). MLA card surfaces "0 direct connections" with §C3.9 request CTA — making the next-step affordance clear.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Tap any rep card → §C3.2 representative profile (next screen)</li>
+        <li>Tap 📞 कॉल → platform-masked call (citizen sees NCP-line)</li>
+        <li>Tap external-designation chip → quick info "Nagar Sevak Ward 7 · 2022–27 · PMC" + gazette cross-link if §7.26 enabled</li>
+        <li>View toggle → switches to §C3.5 explorer (desktop URL on mobile renders compact view)</li>
+        <li>Pull-to-refresh re-fetches CSAT scores + active connections + acting status changes</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>If a chain slot is vacant (§10.26) → card shows "VACANT · नवीन प्रतिनिधी लवकरच" with explainer · grievances route to next-level-up per §3.10</li>
+        <li>If Sakhi is on leave → primary card shows "Acting Anita for Priya on leave · §5.24" with both names</li>
+        <li>If citizen has direct connections → those appear as a separate "+ डायरेक्ट कनेक्शन" section above the chain</li>
+        <li>Anonymous-mode users see same chain but identity-revealed reps only · platform-masked everywhere</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C3 Citizen My Representatives</span><span>03 &middot; Mobile · part 1a</span></div>
+</section>
+
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 1 (cont.)</span><h2>Representative profile &middot; every hat that person wears + public work feed</h2></div><div class="label">§C3.2 + §C3.3 + §C3.4 + §C3.18 + §C3.20</div></div>
+  <div class="rule"></div>
+
+  <!-- =============== SCREEN CARD 2 · §C3.2 Rep profile =============== -->
+  <div class="screen-card citizen">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#F8FAFC"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#0E7490">‹  साखळी</text>
+        <text x="248" y="76" text-anchor="end" font-family="Inter" font-size="11" fill="#0E7490">⋯</text>
+
+        <!-- hero rep card -->
+        <rect x="14" y="92" width="252" height="80" rx="10" fill="url(#navyG)"/>
+        <circle cx="42" cy="132" r="22" fill="#FBE7B0"/>
+        <text x="42" y="138" text-anchor="middle" font-family="Manrope" font-size="16" font-weight="800" fill="#0D2461">A</text>
+        <text x="74" y="116" font-family="Inter" font-size="13" font-weight="800" fill="#fff">अनिल पाटील</text>
+        <text x="74" y="128" font-family="Inter" font-size="8" fill="#FBE7B0">District President · NCP पुणे ग्रामीण</text>
+        <text x="74" y="138" font-family="Inter" font-size="6.5" fill="#cdd6f4">52 वर्षे · पक्षात 2009 पासून · 5व्या वेळा अध्यक्ष</text>
+        <text x="74" y="150" font-family="Inter" font-size="6.5" fill="#cdd6f4">📍 हवेली · 18 km दूर · ऑफिस तास 10-6</text>
+
+        <!-- multi-assignment hats · §C3.18 -->
+        <text x="22" y="194" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">सक्रिय भूमिका · §C3.18 ALL HATS</text>
+
+        <g transform="translate(14,202)">
+          <rect x="0" y="0" width="252" height="32" rx="8" fill="#E6ECFB" stroke="#C7D3F0"/>
+          <rect x="0" y="0" width="3" height="32" fill="#1C3FA3"/>
+          <text x="10" y="14" font-family="Manrope" font-size="6.5" font-weight="800" fill="#1C3FA3" letter-spacing="0.5">PARTY ROLE</text>
+          <text x="10" y="26" font-family="Inter" font-size="8.5" font-weight="800" fill="#0D2461">District President · NCP पुणे ग्रामीण · 2024-27</text>
+
+          <rect x="0" y="36" width="252" height="32" rx="8" fill="#FFF5DC" stroke="#FBE7B0"/>
+          <rect x="0" y="36" width="3" height="32" fill="#D4A017"/>
+          <text x="10" y="50" font-family="Manrope" font-size="6.5" font-weight="800" fill="#B58610" letter-spacing="0.5">EXTERNAL · §2.13</text>
+          <text x="10" y="62" font-family="Inter" font-size="8.5" font-weight="800" fill="#0D2461">Nagar Sevak · Ward 7 · PMC · 2022-27</text>
+          <text x="240" y="62" text-anchor="end" font-family="Inter" font-size="6" fill="#1C3FA3">↗ gazette</text>
+
+          <rect x="0" y="72" width="252" height="32" rx="8" fill="#FFF5DC" stroke="#FBE7B0"/>
+          <rect x="0" y="72" width="3" height="32" fill="#D4A017"/>
+          <text x="10" y="86" font-family="Manrope" font-size="6.5" font-weight="800" fill="#B58610" letter-spacing="0.5">EXTERNAL · §2.13</text>
+          <text x="10" y="98" font-family="Inter" font-size="8.5" font-weight="800" fill="#0D2461">Director · पुणे जिल्हा सहकारी बँक · 2023-26</text>
+        </g>
+
+        <!-- scope-set badge · §C3.20 -->
+        <rect x="14" y="318" width="252" height="20" rx="10" fill="#EDE9FE" stroke="#DDD6FE"/>
+        <text x="22" y="332" font-family="Manrope" font-size="6.5" font-weight="800" fill="#7C3AED" letter-spacing="0.5">SCOPE · §C3.20</text>
+        <text x="74" y="332" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">पुणे ग्रामीण primary + पुणे शहर additional</text>
+
+        <!-- public work · §C3.4 -->
+        <text x="22" y="358" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">सार्वजनिक काम · §C3.4 RECENT</text>
+
+        <g transform="translate(14,366)">
+          <rect x="0" y="0" width="252" height="40" rx="8" fill="#fff" stroke="#E2E8F0"/>
+          <text x="10" y="14" font-family="Manrope" font-size="6" font-weight="800" fill="#15803D" letter-spacing="0.5">★ CSAT 4.6 · 142 तक्रारी</text>
+          <text x="240" y="14" text-anchor="end" font-family="Inter" font-size="6" fill="#94A3B8">3 mo</text>
+          <text x="10" y="28" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">पाणी टँकर सेवा · 38 घरांना मदत</text>
+          <text x="10" y="36" font-family="Inter" font-size="6.5" fill="#475569">वाकड Ward 7 · PMC bid मिळवला · 5 May 2026</text>
+        </g>
+
+        <!-- contact channels · §C3.3 -->
+        <text x="22" y="426" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">संपर्क · §C3.3 PLATFORM-MASKED</text>
+
+        <g transform="translate(14,434)">
+          <rect x="0" y="0" width="82" height="32" rx="6" fill="#fff" stroke="#0E7490"/>
+          <text x="41" y="14" text-anchor="middle" font-family="Manrope" font-size="11" fill="#0E7490">📞</text>
+          <text x="41" y="26" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#0E7490">कॉल</text>
+
+          <rect x="86" y="0" width="82" height="32" rx="6" fill="#fff" stroke="#0E7490"/>
+          <text x="127" y="14" text-anchor="middle" font-family="Manrope" font-size="11" fill="#0E7490">💬</text>
+          <text x="127" y="26" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#0E7490">WhatsApp</text>
+
+          <rect x="172" y="0" width="80" height="32" rx="6" fill="#fff" stroke="#0E7490"/>
+          <text x="212" y="14" text-anchor="middle" font-family="Manrope" font-size="11" fill="#0E7490">🏛</text>
+          <text x="212" y="26" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#0E7490">भेट विनंती</text>
+        </g>
+
+        <!-- §C3.9 request connection CTA · prominent gold -->
+        <rect x="14" y="478" width="252" height="40" rx="20" fill="#D4A017"/>
+        <text x="140" y="498" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#0D2461">+ डायरेक्ट कनेक्शन विनंती · §C3.9</text>
+        <text x="140" y="510" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#0D2461">तुमच्या जटिल समस्यांसाठी थेट संपर्क</text>
+
+        <text x="140" y="532" text-anchor="middle" font-family="Inter" font-size="7" fill="#94A3B8">कनेक्शन नंतर: DM चॅनेल + त्यांच्या क्यूत तक्रार</text>
+        <text x="140" y="544" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#94A3B8">throttle: 3 pending · 5/30d · 14d expire</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§C3.2 · Rep profile &nbsp;+&nbsp; §C3.18 · All hats &nbsp;+&nbsp; §C3.4 · Public work &nbsp;+&nbsp; §C3.20 · Scope-set</span>
+      <h4>Hero rep card · 3 active assignment cards (party + 2 external) · scope-set badge · public work · contact + request-connection</h4>
+      <p class="body">The screen Lakshmi reaches when she taps Anil's card from §C3.1. Hero band carries his photo placeholder + name + party role + tenure + office hours. The §C3.18 section is the differentiator — three cards showing every active hat: District President NCP (blue, party role), Nagar Sevak Ward 7 PMC (gold, external designation per §2.13, with gazette cross-link if §7.26 enabled), Director Pune Co-op Bank (gold, second external). The purple §C3.20 scope-set badge shows his coverage spans Pune Rural primary + Pune City additional — useful for citizens who need to understand attention bandwidth. Public work feed (§C3.4) surfaces his recent visible activity with CSAT score. Contact row offers platform-masked channels. The gold §C3.9 CTA at the bottom is the affordance for direct connection requests with the throttle policy visible.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Tap external designation card → "Nagar Sevak Ward 7 · PMC · 2022-27" detail with §7.26 gazette cross-link if available</li>
+        <li>Tap public-work feed → §C3.4 expanded view with last 50 visible activities + per-activity CSAT</li>
+        <li>Contact button → platform-masked call/WhatsApp/visit-request per §C3.3 (numbers stay private both sides)</li>
+        <li>Request-connection gold CTA → §C3.9 request flow (next screens)</li>
+        <li>Office-hours indicator → live status (within hours / next hours)</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>If external designation has expired (term ended) → grey "Was Nagar Sevak · 2017-22" pill with historical context</li>
+        <li>If already connected → §C3.9 button replaced by "✓ Connected · open DM" + §C3.13 entry</li>
+        <li>If rep is on leave → "Acting [name] handling on his behalf" amber banner</li>
+        <li>Anonymous-mode citizens cannot see contact channels until they reveal identity (privacy preserved)</li>
+        <li>Reps whose §9.25 visibility tier hides contact for non-line-of-sight citizens → contact row greyed with explainer</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C3 Citizen My Representatives</span><span>04 &middot; Mobile · part 1b</span></div>
+</section>
+
+<!-- ================== SECTION 3 · MOBILE · PART 2 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 2 of 3</span><h2>Rebind primary worker &middot; the trust-broken escape hatch</h2></div><div class="label">§C3.7 + §C3.8 · 90-day cool-off</div></div>
+  <div class="rule"></div>
+  <p class="lede">Imagine trust between Lakshmi and Sakhi Priya breaks down — maybe Priya was rude on a visit, maybe a complaint was mishandled. §C3.7 lets Lakshmi rebind to another Sakhi from her ward (or wider per org policy). Cool-off window default 90 days prevents whiplash. The rebind doesn't delete the past — §3.24 as-of-date attribution preserves the original handler on past grievances. §C3.8 binding history timeline lets Lakshmi look back at "Bound to Priya Aug 2025–May 2026 (28 grievances)" → "Bound to Anita May 2026–now".</p>
+
+  <div class="group-title">B · Rebind · direct connection request</div>
+
+  <!-- =============== SCREEN CARD 3 · §C3.7 Rebind =============== -->
+  <div class="screen-card citizen">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#F8FAFC"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#0E7490">‹  सखी प्रिया</text>
+
+        <text x="22" y="106" font-family="Manrope" font-size="16" font-weight="800" fill="#0D2461">प्राथमिक सखी बदला</text>
+        <text x="22" y="122" font-family="Inter" font-size="9" fill="#475569">Rebind · §C3.7 · नवीन सखी निवडा</text>
+
+        <!-- current binding -->
+        <text x="22" y="146" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">सध्याची बांधणी · §C3.8</text>
+
+        <rect x="14" y="154" width="252" height="44" rx="10" fill="#fff" stroke="#E2E8F0"/>
+        <circle cx="32" cy="176" r="14" fill="#16A34A"/>
+        <text x="32" y="180" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#fff">P</text>
+        <text x="54" y="170" font-family="Inter" font-size="10" font-weight="800" fill="#0D2461">सखी प्रिया · Booth Vol</text>
+        <text x="54" y="182" font-family="Inter" font-size="7" fill="#475569">Aug 2025 पासून · 28 तक्रारी · CSAT 4.7</text>
+        <text x="54" y="192" font-family="Inter" font-size="6.5" fill="#475569">9 महिने 14 दिवस</text>
+
+        <!-- new sakhi options -->
+        <text x="22" y="218" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">नवीन सखी निवडा · CHOOSE NEW</text>
+
+        <g transform="translate(14,226)">
+          <rect x="0" y="0" width="252" height="40" rx="10" fill="#CFFAFE" stroke="#0E7490" stroke-width="1.5"/>
+          <circle cx="14" cy="20" r="6" fill="#0E7490"/>
+          <circle cx="14" cy="20" r="2.5" fill="#fff"/>
+          <circle cx="42" cy="20" r="12" fill="#7C3AED"/>
+          <text x="42" y="24" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">A</text>
+          <text x="62" y="16" font-family="Inter" font-size="9" font-weight="800" fill="#0D2461">सखी अनिता · Mahila Aghadi</text>
+          <text x="62" y="26" font-family="Inter" font-size="7" fill="#7C3AED">Wakad वार्ड 48 · CSAT 4.8 · 0.6 km</text>
+          <text x="62" y="34" font-family="Inter" font-size="6" fill="#475569">शेजारच्या वार्डात · महिला विषयांत तज्ज्ञ</text>
+
+          <rect x="0" y="44" width="252" height="40" rx="10" fill="#fff" stroke="#E2E8F0"/>
+          <circle cx="14" cy="64" r="6" fill="#fff" stroke="#CBD5E1"/>
+          <circle cx="42" cy="64" r="12" fill="#16A34A"/>
+          <text x="42" y="68" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">N</text>
+          <text x="62" y="60" font-family="Inter" font-size="9" font-weight="800" fill="#0D2461">सखी नीलम · Booth Vol</text>
+          <text x="62" y="70" font-family="Inter" font-size="7" fill="#475569">Wakad वार्ड 47 · CSAT 4.5 · 0.4 km</text>
+          <text x="62" y="78" font-family="Inter" font-size="6" fill="#475569">तुमच्याच वार्डात · नवीन (3 महिने)</text>
+
+          <rect x="0" y="88" width="252" height="40" rx="10" fill="#fff" stroke="#E2E8F0"/>
+          <circle cx="14" cy="108" r="6" fill="#fff" stroke="#CBD5E1"/>
+          <circle cx="42" cy="108" r="12" fill="#0E7490"/>
+          <text x="42" y="112" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">M</text>
+          <text x="62" y="104" font-family="Inter" font-size="9" font-weight="800" fill="#0D2461">सखी मीनल · Booth Vol</text>
+          <text x="62" y="114" font-family="Inter" font-size="7" fill="#475569">Wakad वार्ड 47 · CSAT 4.6 · 0.5 km</text>
+          <text x="62" y="122" font-family="Inter" font-size="6" fill="#475569">तुमच्याच वार्डात · 2 वर्ष अनुभव</text>
+        </g>
+
+        <!-- reason picker -->
+        <text x="22" y="372" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">बदलाचे कारण · OPTIONAL</text>
+
+        <rect x="14" y="380" width="252" height="44" rx="8" fill="#fff" stroke="#CBD5E1"/>
+        <text x="22" y="394" font-family="Inter" font-size="8" fill="#475569">"माझ्या समस्या समजून घेत नाही असे वाटले.</text>
+        <text x="22" y="406" font-family="Inter" font-size="8" fill="#475569">सखी अनिता शेजारच्या वार्डात आहेत आणि</text>
+        <text x="22" y="418" font-family="Inter" font-size="8" fill="#475569">महिला विषयांत मार्गदर्शन देऊ शकतील."</text>
+
+        <!-- §C3.7 cool-off + history preservation note -->
+        <rect x="14" y="434" width="252" height="56" rx="10" fill="#FFFBEB" stroke="#FDE68A"/>
+        <text x="22" y="448" font-family="Manrope" font-size="6.5" font-weight="800" fill="#D97706" letter-spacing="0.5">⚠ COOL-OFF + HISTORY · §C3.7 + §3.24</text>
+        <text x="22" y="462" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">पुढच्या 90 दिवसांत पुन्हा बदलता येणार नाही</text>
+        <text x="22" y="472" font-family="Inter" font-size="7" fill="#B45309">28 जुन्या तक्रारी सखी प्रियाकडेच राहतील · §3.24</text>
+        <text x="22" y="482" font-family="Inter" font-size="6.5" fill="#475569">सखी प्रियाला सूचना जाईल · §C3.8 history preserved</text>
+
+        <!-- action bar -->
+        <rect x="14" y="500" width="100" height="36" rx="18" fill="#fff" stroke="#CBD5E1"/>
+        <text x="64" y="522" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="700" fill="#475569">रद्द · Cancel</text>
+
+        <rect x="120" y="500" width="146" height="36" rx="18" fill="#D97706"/>
+        <text x="193" y="522" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">बदला · Rebind ⇄</text>
+
+        <text x="140" y="552" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#94A3B8">§9.8 ऑडिटमध्ये नोंदवले जाते</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§C3.7 · Rebind primary worker &nbsp;+&nbsp; §C3.8 · Binding history preserved</span>
+      <h4>Current binding visible · 3 alternative Sakhi options · reason picker · 90d cool-off + history preservation warning</h4>
+      <p class="body">The screen Lakshmi reaches when she taps "Change primary worker" from her Sakhi's profile. Current binding shows Priya's 9-month tenure with 28 tickets and 4.7 CSAT — a sobering reminder of the relationship before she rebinds. The 3 alternatives are pre-ranked: Sakhi Anita (wing-matched Mahila Aghadi, 0.6 km, CSAT 4.8 — recommended highlight in teal); Sakhi Neelam (same ward, newer); Sakhi Meenal (same ward, experienced). Reason text is optional but encouraged so the original Sakhi gets feedback. The amber warning panel makes the §C3.7 cool-off + §3.24 history-preservation rules explicit: 90 days before next rebind, 28 past grievances stay attributed to Priya in audit, Priya is notified of the change. Action bar makes Cancel large and Rebind colored amber (consequential).</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Tap any alternative Sakhi row → see her full §C3.2 profile + recent CSAT trend before commit</li>
+        <li>Wider pool: org policy may allow rebinding outside the ward → "show more options" link reveals broader pool</li>
+        <li>Reason field auto-translates Marathi → English so receiving Lead reviews bear-no-cost</li>
+        <li><em>Rebind</em> → PIN re-auth (rebind is consequential); SMS confirmation to citizen; in-app notification to Priya</li>
+        <li>Audit row written immediately; visible in §C3.8 binding history timeline</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>If citizen is within cool-off (rebind &lt; 90d ago) → CTA greyed with countdown explaining when next rebind allowed</li>
+        <li>If alternative Sakhi pool is empty (rural area) → wider scope option surfaces with explainer</li>
+        <li>Open grievances handling: modal asks "keep with current Sakhi until close OR transfer with handover note"</li>
+        <li>Anonymous tickets unaffected by rebind (handler hides identity already)</li>
+        <li>Rebind reason flagged "trust break" → soft escalation to Block Lead Sunita for the original Sakhi's coaching, not punishment</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C3 Citizen My Representatives</span><span>05 &middot; Mobile · part 2a</span></div>
+</section>
+
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 2 (cont.)</span><h2>Request direct connection &middot; intent · message · throttle</h2></div><div class="label">§C3.9 · routes to §1.21 leader inbox</div></div>
+  <div class="rule"></div>
+
+  <!-- =============== SCREEN CARD 4 · §C3.9 Request connection =============== -->
+  <div class="screen-card citizen">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#F8FAFC"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#0E7490">✕  रद्द</text>
+
+        <text x="22" y="106" font-family="Manrope" font-size="16" font-weight="800" fill="#0D2461">डायरेक्ट कनेक्शन विनंती</text>
+        <text x="22" y="122" font-family="Inter" font-size="9" fill="#475569">अनिल पाटील यांना · §C3.9 → §1.21 inbox</text>
+
+        <!-- target rep recap -->
+        <rect x="14" y="138" width="252" height="44" rx="10" fill="#FFF5DC" stroke="#FBE7B0"/>
+        <circle cx="34" cy="160" r="14" fill="#0D2461"/>
+        <text x="34" y="164" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#FBE7B0">A</text>
+        <text x="56" y="152" font-family="Inter" font-size="9.5" font-weight="800" fill="#0D2461">अनिल पाटील</text>
+        <text x="56" y="164" font-family="Inter" font-size="7" fill="#B58610">District Lead + Nagar Sevak Ward 7 PMC</text>
+        <text x="56" y="174" font-family="Inter" font-size="6.5" fill="#475569">सध्या 42 डायरेक्ट कनेक्शन (cap 75)</text>
+
+        <!-- intent picker -->
+        <text x="22" y="200" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">हेतू · INTENT</text>
+
+        <g transform="translate(14,208)">
+          <rect x="0" y="0" width="124" height="38" rx="8" fill="#fff" stroke="#E2E8F0"/>
+          <text x="62" y="16" text-anchor="middle" font-family="Manrope" font-size="13" fill="#475569">💬</text>
+          <text x="62" y="28" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="700" fill="#0D2461">सामान्य</text>
+          <text x="62" y="35" text-anchor="middle" font-family="Inter" font-size="5.5" fill="#475569">general</text>
+
+          <rect x="128" y="0" width="124" height="38" rx="8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5"/>
+          <text x="190" y="16" text-anchor="middle" font-family="Manrope" font-size="13" fill="#DC2626">📢</text>
+          <text x="190" y="28" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#0D2461">तक्रार मदत</text>
+          <text x="190" y="35" text-anchor="middle" font-family="Inter" font-size="5.5" fill="#DC2626">grievance · selected</text>
+
+          <rect x="0" y="42" width="124" height="38" rx="8" fill="#fff" stroke="#E2E8F0"/>
+          <text x="62" y="58" text-anchor="middle" font-family="Manrope" font-size="13" fill="#475569">📋</text>
+          <text x="62" y="70" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="700" fill="#0D2461">योजना मदत</text>
+          <text x="62" y="77" text-anchor="middle" font-family="Inter" font-size="5.5" fill="#475569">scheme help</text>
+
+          <rect x="128" y="42" width="124" height="38" rx="8" fill="#fff" stroke="#E2E8F0"/>
+          <text x="190" y="58" text-anchor="middle" font-family="Manrope" font-size="13" fill="#475569">🤝</text>
+          <text x="190" y="70" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="700" fill="#0D2461">परिचय</text>
+          <text x="190" y="77" text-anchor="middle" font-family="Inter" font-size="5.5" fill="#475569">introduction</text>
+        </g>
+
+        <!-- message composer -->
+        <text x="22" y="304" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">संदेश · MESSAGE · 200 char max</text>
+
+        <rect x="14" y="312" width="252" height="56" rx="8" fill="#fff" stroke="#CBD5E1"/>
+        <text x="22" y="326" font-family="Inter" font-size="8" fill="#1F2937">"नमस्कार सर. वाकड लेन 7 मध्ये</text>
+        <text x="22" y="338" font-family="Inter" font-size="8" fill="#1F2937">पाण्याची मूलभूत समस्या आहे — पुन्हा पुन्हा</text>
+        <text x="22" y="350" font-family="Inter" font-size="8" fill="#1F2937">होते. नगरसेवक भूमिकेत मार्गदर्शन हवे."</text>
+        <text x="240" y="362" text-anchor="end" font-family="Inter" font-size="6.5" fill="#94A3B8">142 / 200</text>
+
+        <!-- throttle policy panel -->
+        <rect x="14" y="382" width="252" height="52" rx="10" fill="#E6ECFB" stroke="#C7D3F0"/>
+        <text x="22" y="396" font-family="Manrope" font-size="6.5" font-weight="800" fill="#1C3FA3" letter-spacing="0.5">📋 §1.27 + §C3.9 THROTTLE</text>
+        <text x="22" y="408" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">तुमची सध्याची स्थिती</text>
+        <text x="22" y="418" font-family="Inter" font-size="7" fill="#1C3FA3">prendi 1 of 3 max · 1 of 5/30d · 14 दिवस expire</text>
+        <text x="22" y="428" font-family="Inter" font-size="6.5" fill="#475569">accept · accept-and-delegate · reject — अनिल ठरवतील</text>
+
+        <!-- privacy note -->
+        <rect x="14" y="442" width="252" height="36" rx="8" fill="#EDE9FE" stroke="#DDD6FE"/>
+        <text x="22" y="456" font-family="Manrope" font-size="6.5" font-weight="800" fill="#7C3AED" letter-spacing="0.5">🔒 §C3.16 PRIVACY</text>
+        <text x="22" y="468" font-family="Inter" font-size="7" fill="#0D2461">तुमचे नाव + ward अनिलला दिसेल · फोन प्लॅटफॉर्म-मास्क</text>
+        <text x="22" y="476" font-family="Inter" font-size="6.5" fill="#7C3AED">तुमच्या इतर कनेक्शन्स त्यांना दिसणार नाहीत (default)</text>
+
+        <!-- send CTA -->
+        <rect x="14" y="490" width="252" height="40" rx="20" fill="#D4A017"/>
+        <text x="140" y="514" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#0D2461">विनंती पाठवा · Send request →</text>
+
+        <text x="140" y="544" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#94A3B8">14 दिवसांत प्रतिसाद नसेल तर auto-expire</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§C3.9 · Request direct connection · routes to §1.21 leader inbox</span>
+      <h4>Target rep recap · 4-intent picker · 200-char message composer · throttle visible · privacy panel · send</h4>
+      <p class="body">The §C3.9 request flow Lakshmi reaches from Anil's profile gold CTA. The amber recap card at top reminds her she's requesting connection with Anil (showing his Nagar Sevak hat — civic authority for her water issue) and notes his current capacity (42 of 75 connections — has bandwidth). The 4-intent picker is the key — citizen explicitly categorises the request reason (general / grievance help / scheme help / introduction) so Anil's §1.21 inbox can prioritise correctly. The 200-char message is meant to give Anil enough context to decide accept / accept-and-delegate / reject within seconds. The blue throttle panel shows Lakshmi's current quota usage transparently — this is her 1st of 3 max pending, 1st of 5/30d allowed. The purple privacy panel makes the §C3.16 default visibility rules explicit: Anil will see Lakshmi's name + ward, but not her other connections (default no cross-connection visibility).</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Intent tile tap → selects + updates message-composer placeholder hint per intent type</li>
+        <li>Message composer auto-translates Marathi → English so Anil's English-leaning admin can read efficiently</li>
+        <li>Throttle counter live-updates as quota changes (e.g., if a pending request expires while composing)</li>
+        <li>Privacy panel tap → §C3.16 settings to adjust default cross-connection visibility</li>
+        <li><em>Send request</em> → request lands in Anil's §1.21 inbox; expires 14d if untouched; status visible in §C3.11 pending panel</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>If at-or-over throttle (3 pending or 5/30d) → CTA greyed with cool-off explainer + suggestion to withdraw a pending request</li>
+        <li>If Anil at capacity cap (75/75) → "Anil's queue full · suggest delegating-to" toggle appears</li>
+        <li>If Anil is on §1.28 sensitive-leader triage → request goes through designated assistant first</li>
+        <li>Re-request cool-off (§1.27): if 30d hasn't passed since ending prior connection with same leader → blocked with countdown</li>
+        <li>If MCC active for political context → some intents may have additional disclosure required per §9.14</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C3 Citizen My Representatives</span><span>06 &middot; Mobile · part 2b</span></div>
+</section>
+
+<!-- ================== SECTION 3 · MOBILE · PART 3 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 3 of 3</span><h2>My active connections &middot; primary + accepted directs all in one view</h2></div><div class="label">§C3.10 + §C3.11 + §C3.13 entry</div></div>
+  <div class="rule"></div>
+  <p class="lede">After Anil accepts (and delegates the day-to-day to OSD Sunita), Lakshmi sees her connection on this screen with the "delegated to" badge. Primary worker pinned on top. Pending requests collapsed but visible. Quick actions per row: open DM, raise grievance through this connection, end. The screen is mission control for Lakshmi's structural relationship with the party.</p>
+
+  <div class="group-title">C · Active connections · designation search</div>
+
+  <!-- =============== SCREEN CARD 5 · §C3.10 Active connections =============== -->
+  <div class="screen-card citizen">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#F8FAFC"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#0E7490">‹  Representatives</text>
+        <text x="248" y="76" text-anchor="end" font-family="Inter" font-size="11" fill="#0E7490">⋯</text>
+
+        <text x="22" y="106" font-family="Manrope" font-size="16" font-weight="800" fill="#0D2461">माझी कनेक्शन्स</text>
+        <text x="22" y="122" font-family="Inter" font-size="9" fill="#475569">3 सक्रिय · 1 pending · 0 expired</text>
+
+        <!-- summary strip -->
+        <g transform="translate(22,134)">
+          <rect x="0" y="0" width="74" height="32" rx="6" fill="#DCFCE7" stroke="#BBF7D0"/>
+          <text x="37" y="14" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#15803D">3</text>
+          <text x="37" y="26" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#15803D">सक्रिय</text>
+
+          <rect x="80" y="0" width="74" height="32" rx="6" fill="#FEF3C7" stroke="#FDE68A"/>
+          <text x="117" y="14" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#B45309">1</text>
+          <text x="117" y="26" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#B45309">pending</text>
+
+          <rect x="160" y="0" width="74" height="32" rx="6" fill="#fff" stroke="#E2E8F0"/>
+          <text x="197" y="14" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#0D2461">2 of 3</text>
+          <text x="197" y="26" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#475569">quota left</text>
+        </g>
+
+        <!-- primary worker (pinned top) -->
+        <text x="22" y="186" font-family="Manrope" font-size="6.5" font-weight="800" fill="#15803D" letter-spacing="0.5">📌 PRIMARY WORKER · ALWAYS PINNED</text>
+
+        <rect x="14" y="194" width="252" height="42" rx="10" fill="#DCFCE7" stroke="#16A34A"/>
+        <rect x="14" y="194" width="3" height="42" fill="#16A34A"/>
+        <circle cx="32" cy="216" r="14" fill="#16A34A"/>
+        <text x="32" y="220" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#fff">P</text>
+        <text x="54" y="210" font-family="Inter" font-size="10" font-weight="800" fill="#0D2461">सखी प्रिया · Booth Vol</text>
+        <text x="54" y="222" font-family="Inter" font-size="7" fill="#15803D">since Aug 2025 · 28 grievances · CSAT 4.7</text>
+        <rect x="200" y="206" width="44" height="22" rx="11" fill="#fff" stroke="#0E7490"/>
+        <text x="222" y="220" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#0E7490">⇄ बदला</text>
+
+        <!-- direct connections -->
+        <text x="22" y="256" font-family="Manrope" font-size="6.5" font-weight="800" fill="#B58610" letter-spacing="0.5">डायरेक्ट कनेक्शन्स · §C3.10 · 2</text>
+
+        <!-- Anil with delegated badge -->
+        <rect x="14" y="264" width="252" height="62" rx="10" fill="#FFF5DC" stroke="#FBE7B0"/>
+        <rect x="14" y="264" width="3" height="62" fill="#D4A017"/>
+        <circle cx="32" cy="288" r="14" fill="#0D2461"/>
+        <text x="32" y="292" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#FBE7B0">A</text>
+        <text x="54" y="282" font-family="Inter" font-size="10" font-weight="800" fill="#0D2461">अनिल पाटील</text>
+        <text x="54" y="294" font-family="Inter" font-size="7" fill="#B58610">District Lead + Nagar Sevak Ward 7</text>
+        <rect x="54" y="298" width="180" height="14" rx="7" fill="#EDE9FE"/>
+        <text x="60" y="307" font-family="Manrope" font-size="5.5" font-weight="800" fill="#7C3AED">DELEGATED TO: OSD सुनीता · §1.22</text>
+        <text x="54" y="320" font-family="Inter" font-size="6.5" fill="#475569">accepted 22 May · DM · raise grievance · end</text>
+
+        <!-- second connection: Sunita as Block Lead -->
+        <rect x="14" y="334" width="252" height="50" rx="10" fill="#fff" stroke="#E2E8F0"/>
+        <rect x="14" y="334" width="3" height="50" fill="#0E7490"/>
+        <circle cx="32" cy="358" r="14" fill="#1C3FA3"/>
+        <text x="32" y="362" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#fff">S</text>
+        <text x="54" y="352" font-family="Inter" font-size="10" font-weight="800" fill="#0D2461">सुनीता जोशी</text>
+        <text x="54" y="364" font-family="Inter" font-size="7" fill="#475569">Block Lead हवेली · ZP Member खेड</text>
+        <text x="54" y="374" font-family="Inter" font-size="6.5" fill="#475569">accepted 12 Apr · सुनीता स्वतः handle</text>
+
+        <!-- pending requests -->
+        <text x="22" y="406" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">PENDING · §C3.11</text>
+
+        <rect x="14" y="414" width="252" height="50" rx="10" fill="#fff" stroke="#FDE68A"/>
+        <rect x="14" y="414" width="3" height="50" fill="#D97706"/>
+        <circle cx="32" cy="438" r="14" fill="#0E7490"/>
+        <text x="32" y="442" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#fff">K</text>
+        <text x="54" y="432" font-family="Inter" font-size="10" font-weight="800" fill="#0D2461">किरण राव · MLA</text>
+        <text x="54" y="444" font-family="Inter" font-size="7" fill="#B45309">pending · 9 दिवस उरले · withdraw available</text>
+        <text x="54" y="454" font-family="Inter" font-size="6.5" fill="#475569">intent: सामान्य · message: "रॅलीच्या आयोजनात मदत"</text>
+
+        <!-- quick actions row · primary -->
+        <rect x="14" y="478" width="80" height="32" rx="16" fill="#fff" stroke="#0E7490"/>
+        <text x="54" y="498" text-anchor="middle" font-family="Manrope" font-size="8" font-weight="800" fill="#0E7490">💬 DM</text>
+
+        <rect x="98" y="478" width="100" height="32" rx="16" fill="#fff" stroke="#0D2461"/>
+        <text x="148" y="498" text-anchor="middle" font-family="Manrope" font-size="8" font-weight="800" fill="#0D2461">+ तक्रार · §C3.14</text>
+
+        <rect x="202" y="478" width="64" height="32" rx="16" fill="#fff" stroke="#DC2626"/>
+        <text x="234" y="498" text-anchor="middle" font-family="Manrope" font-size="8" font-weight="800" fill="#DC2626">End</text>
+
+        <!-- footer policy note -->
+        <text x="140" y="532" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#94A3B8">§C3.13 DM · §C3.15 end · §3.24 history preserved across all changes</text>
+
+        <text x="140" y="552" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#94A3B8">पुढे: §C3.6 designation search · §C3.5 full org explorer (desktop)</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§C3.10 · Active connections &nbsp;+&nbsp; §C3.11 · Pending panel &nbsp;+&nbsp; §C3.13/§C3.14/§C3.15 entries</span>
+      <h4>Primary pinned top · 2 direct connections (one delegated) · 1 pending MLA · quick actions row</h4>
+      <p class="body">Lakshmi's connection mission control. The KPI strip at the top summarises her quota state: 3 active + 1 pending of her max 3-pending quota. Primary worker (Sakhi Priya) always pinned at the top, with a quick-rebind chip. Direct connections section shows Anil (gold border because he holds civic authority, with the purple "DELEGATED TO OSD Sunita" badge per §1.22 — meaning Anil accepted but day-to-day handling goes to his aide) and Sunita Joshi (whom Lakshmi connected to earlier as Block Lead, no delegation, Sunita handles directly). Pending section shows her MLA request — 9 days remaining before auto-expire, withdraw available. Quick action row at the bottom: 💬 DM (§C3.13), + तक्रार (§C3.14 — file a grievance routed through this connection, mirrors §C1.7), End (§C3.15). Footer reminds about §3.24 history preservation across all changes.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Tap any active connection card → §C3.12 connection detail with DM thread + all grievances raised through it</li>
+        <li>Delegated badge tap → see who's actually handling on the leader's behalf + escalate back to leader option per §C3.12</li>
+        <li>Pending row withdraw → §C3.11 withdraw flow with reason; quota slot freed immediately</li>
+        <li>💬 DM action → §C3.13 message thread (subject to §5 moderation)</li>
+        <li>+ तक्रार action → §C1.1 with this connection pre-selected as routing target per §C3.14</li>
+        <li>End action → §C3.15 confirmation with reason + reassign-open-grievances modal</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>If connection ended by leader (§1.26) → row moves to history with reason + 30d re-request cool-off countdown</li>
+        <li>If delegated aide changes (rare) → notification "Anil reassigned delegation to [new OSD]" with audit row</li>
+        <li>If pending expires without action → row moves to expired history; can re-request after 14d</li>
+        <li>If MCC affects a connection's allowed action (rare political-context case) → temporary "limited" amber badge with explainer</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C3 Citizen My Representatives</span><span>07 &middot; Mobile · part 3a</span></div>
+</section>
+
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 3 (cont.)</span><h2>Search by designation &middot; "find local Nagar Sevak" · "find ZP member"</h2></div><div class="label">§C3.6 + §C3.17 wing filter</div></div>
+  <div class="rule"></div>
+
+  <!-- =============== SCREEN CARD 6 · §C3.6 Designation search =============== -->
+  <div class="screen-card citizen">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#F8FAFC"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#0E7490">‹  Reps</text>
+        <text x="248" y="76" text-anchor="end" font-family="Manrope" font-size="9" font-weight="700" fill="#0E7490">मराठी ▾</text>
+
+        <text x="22" y="106" font-family="Manrope" font-size="16" font-weight="800" fill="#0D2461">शोधा · Search</text>
+        <text x="22" y="122" font-family="Inter" font-size="9" fill="#475569">नाव · भूमिका · पदनाम · वार्ड · §C3.6</text>
+
+        <!-- search bar -->
+        <rect x="14" y="136" width="252" height="38" rx="10" fill="#fff" stroke="#0E7490" stroke-width="1.5"/>
+        <text x="22" y="160" font-family="Inter" font-size="11" font-weight="700" fill="#0D2461">⌕ Nagar Sevak Ward 7</text>
+        <text x="252" y="160" text-anchor="end" font-family="Inter" font-size="10" fill="#94A3B8">✕</text>
+
+        <!-- quick-search suggestions -->
+        <text x="22" y="190" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">सर्वसामान्य शोध · COMMON SEARCHES</text>
+
+        <g transform="translate(14,198)">
+          <rect x="0" y="0" width="124" height="24" rx="12" fill="#FFF5DC" stroke="#FBE7B0"/>
+          <text x="62" y="16" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#B58610">सर्व Nagar Sevak</text>
+
+          <rect x="128" y="0" width="124" height="24" rx="12" fill="#FFF5DC" stroke="#FBE7B0"/>
+          <text x="190" y="16" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#B58610">सर्व ZP Members</text>
+
+          <rect x="0" y="28" width="124" height="24" rx="12" fill="#EDE9FE" stroke="#DDD6FE"/>
+          <text x="62" y="44" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#7C3AED">Mahila Aghadi · §C3.17</text>
+
+          <rect x="128" y="28" width="124" height="24" rx="12" fill="#fff" stroke="#CBD5E1"/>
+          <text x="190" y="44" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="700" fill="#475569">हवेली Block · सर्व</text>
+        </g>
+
+        <!-- wing filter chips -->
+        <text x="22" y="278" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">WING FILTER · §C3.17</text>
+
+        <g transform="translate(14,286)">
+          <rect x="0" y="0" width="58" height="22" rx="11" fill="#0D2461"/>
+          <text x="29" y="14" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#fff">सर्व</text>
+
+          <rect x="62" y="0" width="58" height="22" rx="11" fill="#fff" stroke="#CBD5E1"/>
+          <text x="91" y="14" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="700" fill="#475569">Main</text>
+
+          <rect x="124" y="0" width="58" height="22" rx="11" fill="#fff" stroke="#CBD5E1"/>
+          <text x="153" y="14" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="700" fill="#475569">Mahila</text>
+
+          <rect x="186" y="0" width="58" height="22" rx="11" fill="#fff" stroke="#CBD5E1"/>
+          <text x="215" y="14" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="700" fill="#475569">Yuva</text>
+        </g>
+
+        <!-- results -->
+        <text x="22" y="332" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">शोध परिणाम · 1 RESULT</text>
+
+        <!-- Anil Patil result (the Nagar Sevak Ward 7 PMC) -->
+        <rect x="14" y="340" width="252" height="80" rx="10" fill="#fff" stroke="#FBE7B0" stroke-width="1.5"/>
+        <rect x="14" y="340" width="3" height="80" fill="#D4A017"/>
+        <circle cx="32" cy="368" r="14" fill="#0D2461"/>
+        <text x="32" y="372" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#FBE7B0">A</text>
+
+        <text x="54" y="358" font-family="Inter" font-size="10" font-weight="800" fill="#0D2461">अनिल पाटील</text>
+        <text x="54" y="370" font-family="Inter" font-size="7" fill="#475569">District Lead NCP पुणे ग्रामीण</text>
+
+        <rect x="54" y="376" width="180" height="14" rx="7" fill="#FFF5DC"/>
+        <text x="60" y="385" font-family="Manrope" font-size="6" font-weight="800" fill="#B58610">⚡ Nagar Sevak · Ward 7 · PMC · 2022-27</text>
+
+        <text x="54" y="402" font-family="Inter" font-size="6.5" fill="#7C3AED">+ Director · Pune Co-op Bank · §C3.18 all hats</text>
+        <text x="54" y="412" font-family="Inter" font-size="6.5" fill="#15803D">✓ तुमचा डायरेक्ट कनेक्शन · open profile →</text>
+
+        <!-- additional matches hint -->
+        <rect x="14" y="430" width="252" height="50" rx="10" fill="#F8FAFC" stroke="#E2E8F0"/>
+        <text x="22" y="444" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">PMC च्या इतर Nagar Sevak</text>
+
+        <g transform="translate(22,452)">
+          <circle cx="10" cy="10" r="8" fill="#1C3FA3"/>
+          <text x="10" y="14" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#fff">V</text>
+          <text x="24" y="9" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">वैभव कुलकर्णी · Ward 12</text>
+          <text x="24" y="17" font-family="Inter" font-size="6" fill="#475569">पक्षाबाहेर · independent · just designation match</text>
+        </g>
+
+        <text x="140" y="500" text-anchor="middle" font-family="Inter" font-size="7" font-style="italic" fill="#475569">§C3.6 · external designations cross-cut party + non-party</text>
+
+        <!-- desktop view promo -->
+        <rect x="14" y="514" width="252" height="40" rx="20" fill="#fff" stroke="#0D2461"/>
+        <text x="140" y="530" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="800" fill="#0D2461">⊞ पूर्ण संघटना डेस्कटॉपवर पाहा</text>
+        <text x="140" y="544" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#475569">desktop optimised for full org explorer · §C3.5</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§C3.6 · Search by designation &nbsp;+&nbsp; §C3.17 · Wing filter</span>
+      <h4>Search bar + common queries + wing filter chips + result card showing dual designation + cross-cut to non-party reps</h4>
+      <p class="body">The §C3.6 search lets Lakshmi find people by what hat they wear, not just party role. "Nagar Sevak Ward 7" returns Anil Patil (in NCP, with the gold civic-authority highlight on the result card) + also surfaces Vaibhav Kulkarni (a non-party Nagar Sevak in Ward 12 — the search cross-cuts party + external designations honestly so citizens see the full picture). Wing filter chips (§C3.17) let Lakshmi narrow to Main / Mahila / Yuva / Cells when she's looking for the right person within a wing-specific context. Common-search shortcuts surface frequent queries — "all Nagar Sevaks", "all ZP Members", "Mahila Aghadi", "all of Haveli Block". The desktop view promo at the bottom hints that §C3.5 full org explorer renders best on a wider canvas.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Type-ahead in search bar fires fuzzy match across name + party role + external designations + ward</li>
+        <li>Common-search chip → pre-populates search with that query and runs immediately</li>
+        <li>Wing filter chip → narrows results to wing; combinable with other filters</li>
+        <li>Result card tap → §C3.2 profile (read-only for non-party reps; full + request-connection for party reps)</li>
+        <li>Desktop-view promo → opens §C3.5 in desktop browser if available; mobile gets compact tree fallback</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>Non-party designation holders (Vaibhav Kulkarni example) → read-only profile, no request-connection CTA (they're not in §C3 party graph)</li>
+        <li>Empty search → suggest top 5 common queries based on citizen's ward / interests</li>
+        <li>Wing filter on a designation that doesn't exist in selected wing → "no results" with suggestion to clear wing filter</li>
+        <li>If MCC active during election cycle → some search results may include ad-hoc committee members per §C3.19</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C3 Citizen My Representatives</span><span>08 &middot; Mobile · part 3b</span></div>
+</section>
+
+<!-- ================== SECTION 4 · DESKTOP · PART 1 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 4 · Desktop · part 1 of 2</span><h2>Full org explorer &middot; the only Citizen feature with a desktop surface</h2></div><div class="label">§C3.5 + §C3.17 + §C3.18 + §C3.19</div></div>
+  <div class="rule"></div>
+  <p class="lede">The explorer that benefits from a wider canvas. Three-pane layout: left tree of the constituency org (collapsible by level, filtered by wing per §C3.17), centre detail panel of the selected rep with all hats per §C3.18, right rail with cross-cuts (designation search results, related reps, ad-hoc committees during election cycle per §C3.19). Citizens with desktop access (often staff in libraries, internet cafés, kirana shops with screens) get the full picture; mobile users get a compact tree fallback.</p>
+
+  <div class="desk-card citizen-desk">
+    <div class="top-row"><span class="cap">§C3.5 · Full org explorer &nbsp;+&nbsp; §C3.17 · Wing filter &nbsp;+&nbsp; §C3.18 · All hats &nbsp;+&nbsp; §C3.19 · Ad-hoc visibility</span><span class="label" style="color:var(--ink-3);">desktop · citizen browses entire constituency org</span></div>
+    <h4>Three-pane org explorer · tree + rep detail + cross-cut rail · wing filter + designation search · MCC-era ad-hoc visibility</h4>
+
+    <svg viewBox="0 0 720 440" width="100%" style="max-width:540pt; filter:url(#browserShadow); display:block; margin:0 auto;">
+      <use href="#browserchrome"/>
+      <text x="360" y="20" text-anchor="middle" font-family="Inter" font-size="8" fill="#475569">app.ncpconnect.in/citizen/explore</text>
+
+      <rect x="0" y="32" width="720" height="408" fill="#F8FAFC"/>
+
+      <!-- top header -->
+      <rect x="0" y="32" width="720" height="42" fill="url(#tealG)"/>
+      <text x="14" y="50" font-family="Manrope" font-size="11" font-weight="800" fill="#fff">पूर्ण संघटना · पुणे छावणी विधानसभा</text>
+      <text x="14" y="62" font-family="Inter" font-size="7" fill="#FBE7B0">142 reps · 168 booths · NCP party + 4 wings · ad-hoc visibility per §C3.19</text>
+
+      <!-- search bar -->
+      <rect x="240" y="44" width="220" height="22" rx="11" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.3)"/>
+      <text x="250" y="58" font-family="Inter" font-size="8" fill="#FBE7B0">⌕ नाव · भूमिका · पदनाम · वार्ड</text>
+
+      <!-- wing filter dropdown -->
+      <rect x="468" y="44" width="100" height="22" rx="11" fill="rgba(212,160,23,0.25)" stroke="#D4A017"/>
+      <text x="518" y="58" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="800" fill="#FBE7B0">Wing · सर्व ▾</text>
+
+      <rect x="572" y="44" width="80" height="22" rx="11" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.3)"/>
+      <text x="612" y="58" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="700" fill="#fff">+ Request §C3.9</text>
+
+      <!-- LEFT PANE: org tree -->
+      <rect x="0" y="74" width="220" height="366" fill="#fff" stroke="#E2E8F0"/>
+      <text x="14" y="90" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">CONSTITUENCY TREE · §C3.5</text>
+
+      <!-- MLA level -->
+      <rect x="0" y="100" width="220" height="22" fill="#FFF5DC"/>
+      <rect x="0" y="100" width="3" height="22" fill="#D4A017"/>
+      <text x="10" y="113" font-family="Manrope" font-size="6.5" font-weight="800" fill="#B58610" letter-spacing="0.5">▾ MLA · KIRAN RAO</text>
+
+      <!-- District committee -->
+      <text x="14" y="134" font-family="Manrope" font-size="6.5" font-weight="800" fill="#1C3FA3" letter-spacing="0.5">▾ DISTRICT · पुणे ग्रामीण</text>
+
+      <rect x="0" y="140" width="220" height="22" fill="#fff"/>
+      <text x="20" y="153" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">Anil Patil · Dist President</text>
+      <rect x="180" y="143" width="34" height="14" rx="7" fill="#FBE7B0"/>
+      <text x="197" y="153" text-anchor="middle" font-family="Manrope" font-size="5.5" font-weight="800" fill="#0D2461">+ NS</text>
+
+      <rect x="0" y="164" width="220" height="22" fill="#fff"/>
+      <text x="20" y="177" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">Vikas Joshi · Reg Coord</text>
+      <rect x="180" y="167" width="34" height="14" rx="7" fill="#EDE9FE"/>
+      <text x="197" y="177" text-anchor="middle" font-family="Manrope" font-size="5.5" font-weight="800" fill="#7C3AED">addn</text>
+
+      <!-- Block leads -->
+      <text x="14" y="198" font-family="Manrope" font-size="6.5" font-weight="800" fill="#1C3FA3" letter-spacing="0.5">▾ BLOCK LEADS · 6</text>
+
+      <rect x="0" y="204" width="220" height="22" fill="#fff"/>
+      <text x="20" y="217" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">Sunita Joshi · Haveli</text>
+      <rect x="180" y="207" width="34" height="14" rx="7" fill="#EDE9FE"/>
+      <text x="197" y="217" text-anchor="middle" font-family="Manrope" font-size="5.5" font-weight="800" fill="#7C3AED">+ ZP</text>
+
+      <rect x="0" y="228" width="220" height="22" fill="#fff"/>
+      <text x="20" y="241" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">Vaibhav K · Mulshi</text>
+
+      <rect x="0" y="252" width="220" height="22" fill="#fff"/>
+      <text x="20" y="265" font-family="Inter" font-size="7" font-weight="700" fill="#DC2626">VACANT · Khed</text>
+
+      <!-- Wings (parallel) -->
+      <text x="14" y="288" font-family="Manrope" font-size="6.5" font-weight="800" fill="#7C3AED" letter-spacing="0.5">▾ WINGS · MAHILA · YUVA · FARMERS</text>
+
+      <rect x="0" y="294" width="220" height="22" fill="#F5F3FF"/>
+      <text x="20" y="307" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">Nita Patel · Mahila Dist</text>
+
+      <rect x="0" y="318" width="220" height="22" fill="#F5F3FF"/>
+      <text x="20" y="331" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">Yogesh M · Yuva Dist</text>
+
+      <!-- Ad-hoc units · §C3.19 -->
+      <text x="14" y="354" font-family="Manrope" font-size="6.5" font-weight="800" fill="#B58610" letter-spacing="0.5">▾ AD-HOC · §C3.19 ELECTION</text>
+
+      <rect x="0" y="360" width="220" height="22" fill="#FFF5DC"/>
+      <text x="20" y="373" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">Screening Committee · 5</text>
+
+      <text x="14" y="394" font-family="Inter" font-size="6.5" fill="#94A3B8">+ 134 more reps · click level to expand</text>
+
+      <text x="14" y="412" font-family="Manrope" font-size="6.5" font-weight="800" fill="#94A3B8" letter-spacing="0.5">⊟ COLLAPSED · 168 booth reps</text>
+
+      <!-- CENTER PANE: rep detail (Anil selected) -->
+      <rect x="220" y="74" width="320" height="366" fill="#FFFFFF" stroke="#E2E8F0"/>
+
+      <!-- hero rep card -->
+      <rect x="230" y="86" width="300" height="60" rx="10" fill="url(#navyG)"/>
+      <circle cx="252" cy="116" r="16" fill="#FBE7B0"/>
+      <text x="252" y="120" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#0D2461">A</text>
+      <text x="276" y="106" font-family="Inter" font-size="11" font-weight="800" fill="#fff">Anil Patil</text>
+      <text x="276" y="118" font-family="Inter" font-size="7" fill="#FBE7B0">District President NCP · Pune Rural</text>
+      <text x="276" y="128" font-family="Inter" font-size="6.5" fill="#cdd6f4">52y · in party since 2009 · 5th term · 18 km · हवेली</text>
+      <text x="276" y="138" font-family="Inter" font-size="6.5" fill="#FBE7B0">✓ Your direct connection · accepted 22 May</text>
+
+      <!-- §C3.18 all hats -->
+      <text x="230" y="168" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">ALL ACTIVE HATS · §C3.18</text>
+
+      <g transform="translate(228,176)">
+        <rect x="0" y="0" width="146" height="34" rx="6" fill="#E6ECFB" stroke="#C7D3F0"/>
+        <text x="6" y="14" font-family="Manrope" font-size="6" font-weight="800" fill="#1C3FA3">PARTY</text>
+        <text x="6" y="26" font-family="Inter" font-size="7.5" font-weight="800" fill="#0D2461">Dist President · 2024-27</text>
+
+        <rect x="152" y="0" width="146" height="34" rx="6" fill="#FFF5DC" stroke="#FBE7B0"/>
+        <text x="158" y="14" font-family="Manrope" font-size="6" font-weight="800" fill="#B58610">EXT · §2.13</text>
+        <text x="158" y="26" font-family="Inter" font-size="7.5" font-weight="800" fill="#0D2461">Nagar Sevak W7 PMC</text>
+
+        <rect x="0" y="38" width="146" height="34" rx="6" fill="#FFF5DC" stroke="#FBE7B0"/>
+        <text x="6" y="52" font-family="Manrope" font-size="6" font-weight="800" fill="#B58610">EXT · §2.13</text>
+        <text x="6" y="64" font-family="Inter" font-size="7.5" font-weight="800" fill="#0D2461">Dir · Pune Co-op Bank</text>
+
+        <rect x="152" y="38" width="146" height="34" rx="6" fill="#EDE9FE" stroke="#DDD6FE"/>
+        <text x="158" y="52" font-family="Manrope" font-size="6" font-weight="800" fill="#7C3AED">SCOPE · §C3.20</text>
+        <text x="158" y="64" font-family="Inter" font-size="7.5" font-weight="800" fill="#0D2461">+ Pune City additional</text>
+      </g>
+
+      <!-- public work feed §C3.4 -->
+      <text x="230" y="270" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">PUBLIC WORK · §C3.4 · LAST 30d</text>
+
+      <g transform="translate(228,278)">
+        <rect x="0" y="0" width="300" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+        <text x="8" y="14" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Water tanker arrangement · 38 households</text>
+        <text x="240" y="14" font-family="Inter" font-size="6.5" font-weight="700" fill="#15803D">★ 4.6</text>
+
+        <rect x="0" y="26" width="300" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+        <text x="8" y="40" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Padyatra Aundh - Wakad · 1 May</text>
+        <text x="240" y="40" font-family="Inter" font-size="6.5" font-weight="700" fill="#15803D">★ 4.9</text>
+
+        <rect x="0" y="52" width="300" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+        <text x="8" y="66" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">PMC budget allocation Q2 review</text>
+        <text x="240" y="66" font-family="Inter" font-size="6.5" font-weight="700" fill="#15803D">★ 4.7</text>
+      </g>
+
+      <!-- contact + connection status -->
+      <rect x="228" y="364" width="300" height="48" rx="10" fill="#DCFCE7" stroke="#BBF7D0"/>
+      <text x="238" y="378" font-family="Manrope" font-size="6.5" font-weight="800" fill="#15803D" letter-spacing="0.5">✓ CONNECTED · §C3.10 · DELEGATED TO OSD SUNITA</text>
+      <text x="238" y="392" font-family="Inter" font-size="7.5" fill="#0D2461">📞 Call (masked) · 💬 DM · §C3.13 · + तक्रार · §C3.14 · End · §C3.15</text>
+      <text x="238" y="402" font-family="Inter" font-size="6.5" fill="#15803D">accepted 22 May · 18 days · 1 DM thread · 0 grievances via this connection yet</text>
+
+      <!-- RIGHT PANE: cross-cuts -->
+      <rect x="540" y="74" width="180" height="366" fill="#fff" stroke="#E2E8F0"/>
+
+      <text x="552" y="90" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">RELATED REPS</text>
+      <text x="552" y="104" font-family="Inter" font-size="6.5" fill="#475569">people with similar designations</text>
+
+      <g transform="translate(548,112)">
+        <rect x="0" y="0" width="164" height="24" rx="4" fill="#FFF5DC"/>
+        <circle cx="14" cy="12" r="7" fill="#1C3FA3"/>
+        <text x="14" y="15" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#fff">V</text>
+        <text x="26" y="10" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">Vaibhav · NS W12</text>
+        <text x="26" y="19" font-family="Inter" font-size="5.5" fill="#B58610">non-party · designation only</text>
+
+        <rect x="0" y="28" width="164" height="24" rx="4" fill="#fff" stroke="#E2E8F0"/>
+        <circle cx="14" cy="40" r="7" fill="#1C3FA3"/>
+        <text x="14" y="43" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#fff">S</text>
+        <text x="26" y="38" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">Suresh · NS W3</text>
+        <text x="26" y="47" font-family="Inter" font-size="5.5" fill="#475569">opposition party</text>
+      </g>
+
+      <text x="552" y="186" font-family="Manrope" font-size="6.5" font-weight="800" fill="#B58610" letter-spacing="0.5">AD-HOC · §C3.19 MCC</text>
+      <text x="552" y="200" font-family="Inter" font-size="6.5" fill="#475569">election committees Anil sits on</text>
+
+      <g transform="translate(548,208)">
+        <rect x="0" y="0" width="164" height="22" rx="4" fill="#FFF5DC"/>
+        <text x="6" y="14" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">Screening Committee</text>
+
+        <rect x="0" y="26" width="164" height="22" rx="4" fill="#FFF5DC"/>
+        <text x="6" y="40" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">Manifesto Committee</text>
+
+        <text x="6" y="62" font-family="Inter" font-size="5.5" font-style="italic" fill="#94A3B8">Disciplinary always hidden</text>
+      </g>
+
+      <text x="552" y="290" font-family="Manrope" font-size="6.5" font-weight="800" fill="#7C3AED" letter-spacing="0.5">WING ROLES IF ANY</text>
+      <text x="552" y="304" font-family="Inter" font-size="7" fill="#475569">none active</text>
+      <text x="552" y="314" font-family="Inter" font-size="6" fill="#94A3B8">Anil holds no wing role · §C3.17 filter</text>
+
+      <!-- privacy mode toggle -->
+      <rect x="548" y="362" width="164" height="32" rx="6" fill="#EDE9FE" stroke="#DDD6FE"/>
+      <text x="556" y="376" font-family="Manrope" font-size="6.5" font-weight="800" fill="#7C3AED" letter-spacing="0.5">PRIVACY · §C3.16</text>
+      <text x="556" y="388" font-family="Inter" font-size="6.5" fill="#0D2461">Anil sees: name · ward only</text>
+
+      <text x="556" y="410" font-family="Inter" font-size="6" fill="#94A3B8">own connections hidden from Anil · default</text>
+    </svg>
+
+    <p class="body" style="margin-top:8pt;">The desktop explorer is the §C3.5 surface that mobile cannot do justice. Three panes work together: the left tree shows the constituency org collapsed by level (MLA → District Cmt → Block Leads → Wings → Ad-hoc), each rep row has a small chip marking designation (+ NS for Nagar Sevak, + ZP for Zilla Parishad, addn for additional scope per §C3.20). Wing colour-coding (Mahila/Yuva purple) makes wings visually distinct from main party. Click any tree row → centre panel updates with the full §C3.2 profile + §C3.18 all-hats grid. Right pane shows cross-cuts — related reps with similar designations (Vaibhav non-party Nagar Sevak Ward 12), ad-hoc committees Anil sits on (Screening + Manifesto during MCC per §C3.19, with Disciplinary always hidden), wing roles. The privacy panel at the bottom-right reminds Lakshmi what Anil can see about her — name + ward only, her other connections hidden by default per §C3.16.</p>
+    <div class="label">Interactions</div>
+    <ul>
+      <li>Click any tree row → centre panel updates; right rail recomputes cross-cuts</li>
+      <li>Expand/collapse tree levels → state preserved per visit</li>
+      <li>Wing filter dropdown → narrows entire tree to a single wing (e.g., Mahila only); right-rail cross-cuts also filter</li>
+      <li>Search bar (top) → real-time fuzzy match across name + role + designation + ward; tree highlights matches</li>
+      <li>Centre-panel rep card chips tap → see full designation detail with §7.26 gazette cross-link</li>
+      <li>+ Request §C3.9 (top right) → opens request flow with current-selected rep pre-populated</li>
+    </ul>
+    <div class="label">Edge cases</div>
+    <ul>
+      <li>Mobile fallback: same tree renders as collapsible accordion · 1-pane at a time · right-rail items as bottom-sheets</li>
+      <li>VACANT slots in tree (Khed Block Lead) rendered in red with "fill the slot" note (informational; citizen can't fill)</li>
+      <li>Disciplinary committee always hidden from citizen tree per §C3.19 + §9.25 visibility tier policy</li>
+      <li>During non-MCC period, election ad-hoc committees may be hidden depending on org policy in §9.14</li>
+      <li>Non-party designation holders (Vaibhav Kulkarni example) appear in cross-cut only, not in main party tree</li>
+    </ul>
+  </div>
+
+  <div class="pagefoot"><span>§C3 Citizen My Representatives</span><span>09 &middot; Desktop · part 1</span></div>
+</section>
+
+<!-- ================== SECTION 4 · DESKTOP · PART 2 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 4 · Desktop · part 2 of 2</span><h2>Connection detail + DM thread + binding history</h2></div><div class="label">§C3.12 + §C3.13 + §C3.8 + escalate-back</div></div>
+  <div class="rule"></div>
+
+  <div class="desk-card citizen-desk">
+    <div class="top-row"><span class="cap">§C3.12 · Connection detail &nbsp;+&nbsp; §C3.13 · DM thread &nbsp;+&nbsp; §C3.8 · Binding history &nbsp;+&nbsp; escalate-back</span><span class="label" style="color:var(--ink-3);">desktop · per-connection drill into DM + grievance history</span></div>
+    <h4>Three-pane connection detail · DM thread centre · grievance history left · binding-history timeline right · escalate-back</h4>
+
+    <svg viewBox="0 0 720 440" width="100%" style="max-width:540pt; filter:url(#browserShadow); display:block; margin:0 auto;">
+      <use href="#browserchrome"/>
+      <text x="360" y="20" text-anchor="middle" font-family="Inter" font-size="8" fill="#475569">app.ncpconnect.in/citizen/connection/anil-patil</text>
+
+      <rect x="0" y="32" width="720" height="408" fill="#F8FAFC"/>
+
+      <!-- top header · connection summary -->
+      <rect x="0" y="32" width="720" height="58" fill="#fff" stroke="#E2E8F0"/>
+      <circle cx="32" cy="60" r="16" fill="#0D2461"/>
+      <text x="32" y="64" text-anchor="middle" font-family="Manrope" font-size="13" font-weight="800" fill="#FBE7B0">A</text>
+
+      <text x="56" y="50" font-family="Manrope" font-size="13" font-weight="800" fill="#0D2461">Anil Patil</text>
+      <text x="56" y="62" font-family="Inter" font-size="8" fill="#475569">Direct Connection · accepted 22 May · 18 days · 1 DM thread</text>
+      <text x="56" y="74" font-family="Inter" font-size="7" fill="#7C3AED">Delegated to OSD Sunita · §1.22 · escalate back available</text>
+
+      <rect x="540" y="44" width="76" height="22" rx="11" fill="#fff" stroke="#0D2461"/>
+      <text x="578" y="58" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="800" fill="#0D2461">↗ Escalate back</text>
+
+      <rect x="620" y="44" width="56" height="22" rx="11" fill="#fff" stroke="#DC2626"/>
+      <text x="648" y="58" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="800" fill="#DC2626">End</text>
+
+      <rect x="680" y="44" width="32" height="22" rx="11" fill="#fff" stroke="#CBD5E1"/>
+      <text x="696" y="58" text-anchor="middle" font-family="Inter" font-size="11" fill="#475569">⋯</text>
+
+      <!-- LEFT PANE: grievances through this connection -->
+      <rect x="0" y="90" width="200" height="350" fill="#fff" stroke="#E2E8F0"/>
+      <text x="14" y="106" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">GRIEVANCES VIA THIS CONNECTION · §C3.12</text>
+
+      <g transform="translate(10,116)">
+        <rect x="0" y="0" width="180" height="44" rx="6" fill="#fff" stroke="#FDE68A"/>
+        <rect x="0" y="0" width="3" height="44" fill="#D97706"/>
+        <text x="8" y="14" font-family="JetBrains Mono" font-size="6.5" font-weight="700" fill="#B45309">T-5224 · IN PROGRESS</text>
+        <text x="8" y="28" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">पाण्याची जुळवणी समस्या</text>
+        <text x="8" y="40" font-family="Inter" font-size="6.5" fill="#475569">routed via Anil · §C3.14 · 2d ago</text>
+
+        <rect x="0" y="48" width="180" height="40" rx="6" fill="#fff" stroke="#BBF7D0"/>
+        <rect x="0" y="48" width="3" height="40" fill="#15803D"/>
+        <text x="8" y="62" font-family="JetBrains Mono" font-size="6.5" font-weight="700" fill="#15803D">T-5180 · RESOLVED ★4.8</text>
+        <text x="8" y="74" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">मीटर रीडिंग दुरुस्ती</text>
+        <text x="8" y="84" font-family="Inter" font-size="6.5" fill="#475569">8 दिवस back · OSD Sunita handled</text>
+      </g>
+
+      <text x="14" y="220" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">DM HIGHLIGHTS</text>
+      <text x="14" y="234" font-family="Inter" font-size="7" fill="#0D2461">3 messages · last 2d ago</text>
+      <text x="14" y="246" font-family="Inter" font-size="6.5" fill="#94A3B8">center pane shows full thread</text>
+
+      <text x="14" y="270" font-family="Manrope" font-size="6.5" font-weight="800" fill="#7C3AED" letter-spacing="0.5">§C3.16 PRIVACY STATUS</text>
+      <text x="14" y="284" font-family="Inter" font-size="7" fill="#0D2461">Anil sees: name + ward</text>
+      <text x="14" y="294" font-family="Inter" font-size="6.5" fill="#475569">Not visible: other connections</text>
+      <text x="14" y="304" font-family="Inter" font-size="6.5" fill="#475569">Not visible: phone (masked)</text>
+
+      <rect x="10" y="320" width="180" height="22" rx="6" fill="#fff" stroke="#CBD5E1"/>
+      <text x="100" y="334" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#475569">⚙ Adjust visibility</text>
+
+      <text x="14" y="368" font-family="Manrope" font-size="6.5" font-weight="800" fill="#15803D" letter-spacing="0.5">CONNECTION VALUE</text>
+      <text x="14" y="382" font-family="Inter" font-size="7" fill="#0D2461">2 grievances solved faster</text>
+      <text x="14" y="392" font-family="Inter" font-size="6.5" fill="#94A3B8">avg resolution 11h vs ward 18h</text>
+      <text x="14" y="402" font-family="Inter" font-size="6.5" fill="#15803D">civic-authority advantage real</text>
+
+      <!-- CENTER PANE: DM thread -->
+      <rect x="200" y="90" width="340" height="350" fill="#FFFFFF" stroke="#E2E8F0"/>
+      <text x="214" y="106" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">DM THREAD · §C3.13 · MODERATED PER §5</text>
+
+      <!-- DM bubbles -->
+      <g transform="translate(210,118)">
+        <!-- citizen msg 1 -->
+        <rect x="60" y="0" width="260" height="40" rx="10" fill="#CFFAFE"/>
+        <text x="68" y="14" font-family="Inter" font-size="7.5" fill="#0D2461">"नमस्कार सर. वाकड लेन 7 मध्ये पाणी</text>
+        <text x="68" y="24" font-family="Inter" font-size="7.5" fill="#0D2461">मूलभूत समस्या आहे. नगरसेवक भूमिकेत</text>
+        <text x="68" y="34" font-family="Inter" font-size="7.5" fill="#0D2461">मार्गदर्शन हवे."</text>
+        <text x="316" y="14" text-anchor="end" font-family="Inter" font-size="6" fill="#0E7490">तुम्ही · 22 May 6 PM</text>
+
+        <!-- delegate reply -->
+        <rect x="0" y="46" width="260" height="40" rx="10" fill="#FFF5DC" stroke="#FBE7B0"/>
+        <text x="8" y="34" font-family="Inter" font-size="6" font-weight="700" fill="#B58610">OSD Sunita on behalf of Anil · §1.34</text>
+        <text x="8" y="46" font-family="Inter" font-size="6" font-weight="700" fill="#B58610">23 May 9 AM</text>
+        <text x="8" y="60" font-family="Inter" font-size="7.5" fill="#0D2461">"नमस्कार ताई. अनिल साहेबांच्या सूचनेने</text>
+        <text x="8" y="70" font-family="Inter" font-size="7.5" fill="#0D2461">मी पुढे करत आहे. PMC water dept</text>
+        <text x="8" y="80" font-family="Inter" font-size="7.5" fill="#0D2461">शी बोलणे झाले. T-5224 राहील."</text>
+
+        <!-- citizen msg 2 -->
+        <rect x="60" y="92" width="260" height="32" rx="10" fill="#CFFAFE"/>
+        <text x="68" y="106" font-family="Inter" font-size="7.5" fill="#0D2461">"धन्यवाद. वेळेची काही माहिती?"</text>
+        <text x="316" y="120" text-anchor="end" font-family="Inter" font-size="6" fill="#0E7490">तुम्ही · 2d ago</text>
+
+        <!-- delegate msg 2 with grievance promo -->
+        <rect x="0" y="130" width="260" height="44" rx="10" fill="#FFF5DC" stroke="#FBE7B0"/>
+        <text x="8" y="118" font-family="Inter" font-size="6" font-weight="700" fill="#B58610">OSD Sunita on behalf of Anil · 2d ago</text>
+        <text x="8" y="144" font-family="Inter" font-size="7.5" fill="#0D2461">"3-4 दिवसांत. विशेष तक्रार</text>
+        <text x="8" y="154" font-family="Inter" font-size="7.5" fill="#0D2461">file कराल का? §3 SLA tracking</text>
+        <text x="8" y="164" font-family="Inter" font-size="7.5" fill="#0D2461">होईल → 1-tap convert"</text>
+        <rect x="8" y="160" width="80" height="12" rx="6" fill="#16A34A"/>
+        <text x="48" y="168" text-anchor="middle" font-family="Manrope" font-size="5.5" font-weight="800" fill="#fff">→ §3 TICKET</text>
+      </g>
+
+      <!-- composer -->
+      <rect x="208" y="402" width="288" height="30" rx="15" fill="#fff" stroke="#CBD5E1"/>
+      <text x="218" y="421" font-family="Inter" font-size="8" fill="#94A3B8">message Anil's office …</text>
+      <circle cx="510" cy="417" r="12" fill="#0E7490"/>
+      <text x="510" y="421" text-anchor="middle" font-family="Inter" font-size="11" fill="#fff">↑</text>
+
+      <text x="370" y="392" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#94A3B8">§5 moderation applies · §1.34 aide-of attribution preserved</text>
+
+      <!-- RIGHT PANE: binding history -->
+      <rect x="540" y="90" width="180" height="350" fill="#fff" stroke="#E2E8F0"/>
+
+      <text x="552" y="106" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">BINDING HISTORY · §C3.8</text>
+
+      <!-- timeline -->
+      <g transform="translate(548,118)">
+        <!-- current -->
+        <circle cx="8" cy="8" r="6" fill="#16A34A"/>
+        <text x="8" y="11" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#fff">●</text>
+        <line x1="8" y1="14" x2="8" y2="56" stroke="#16A34A" stroke-width="1.5"/>
+        <text x="22" y="9" font-family="Inter" font-size="7" font-weight="800" fill="#0D2461">Anil Patil · current</text>
+        <text x="22" y="19" font-family="Inter" font-size="6" fill="#15803D">Dist Lead + Nagar Sevak</text>
+        <text x="22" y="29" font-family="Inter" font-size="6" fill="#15803D">accepted 22 May 2026 · 18d</text>
+        <text x="22" y="40" font-family="Inter" font-size="6" fill="#475569">2 grievances · 1 DM thread</text>
+        <text x="22" y="50" font-family="Inter" font-size="6" fill="#7C3AED">delegated to OSD Sunita</text>
+
+        <!-- past 1 -->
+        <circle cx="8" cy="64" r="6" fill="#16A34A"/>
+        <text x="8" y="67" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#fff">●</text>
+        <line x1="8" y1="70" x2="8" y2="106" stroke="#16A34A" stroke-width="1.5"/>
+        <text x="22" y="65" font-family="Inter" font-size="7" font-weight="800" fill="#0D2461">Sunita Joshi · active</text>
+        <text x="22" y="75" font-family="Inter" font-size="6" fill="#15803D">Block Lead + ZP Member</text>
+        <text x="22" y="85" font-family="Inter" font-size="6" fill="#15803D">accepted 12 Apr · 38d</text>
+        <text x="22" y="96" font-family="Inter" font-size="6" fill="#475569">0 grievances yet · 0 DMs</text>
+
+        <text x="0" y="124" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">PRIMARY-WORKER HIST</text>
+
+        <!-- primary worker timeline -->
+        <circle cx="8" cy="138" r="6" fill="#16A34A"/>
+        <text x="22" y="141" font-family="Inter" font-size="7" font-weight="800" fill="#0D2461">Sakhi Priya · current</text>
+        <text x="22" y="151" font-family="Inter" font-size="6" fill="#15803D">since Aug 2025 · 9 mo</text>
+
+        <line x1="8" y1="144" x2="8" y2="166" stroke="#94A3B8" stroke-width="1" stroke-dasharray="2 2"/>
+        <circle cx="8" cy="172" r="6" fill="#fff" stroke="#94A3B8"/>
+        <text x="22" y="170" font-family="Inter" font-size="7" font-weight="700" fill="#475569">Sakhi Anita · history</text>
+        <text x="22" y="180" font-family="Inter" font-size="6" fill="#94A3B8">Mar 2025 – Aug 2025 · 5 mo</text>
+        <text x="22" y="190" font-family="Inter" font-size="6" fill="#475569">3 grievances · all preserved</text>
+
+        <line x1="8" y1="178" x2="8" y2="204" stroke="#94A3B8" stroke-width="1" stroke-dasharray="2 2"/>
+        <circle cx="8" cy="208" r="6" fill="#fff" stroke="#94A3B8"/>
+        <text x="22" y="206" font-family="Inter" font-size="7" font-weight="700" fill="#475569">Sakhi Manisha · first</text>
+        <text x="22" y="216" font-family="Inter" font-size="6" fill="#94A3B8">CRN issuance · Aug 2024</text>
+      </g>
+
+      <!-- audit note -->
+      <rect x="548" y="356" width="164" height="58" rx="8" fill="#EDE9FE" stroke="#DDD6FE"/>
+      <text x="556" y="370" font-family="Manrope" font-size="6.5" font-weight="800" fill="#7C3AED" letter-spacing="0.5">§3.24 + §9.8</text>
+      <text x="556" y="382" font-family="Inter" font-size="6.5" font-weight="700" fill="#0D2461">All bindings audit-preserved</text>
+      <text x="556" y="392" font-family="Inter" font-size="6" fill="#7C3AED">past grievances stay with</text>
+      <text x="556" y="400" font-family="Inter" font-size="6" fill="#7C3AED">handler who actually worked</text>
+      <text x="556" y="412" font-family="Inter" font-size="6" fill="#475569">history honest · §C3.8</text>
+    </svg>
+
+    <p class="body" style="margin-top:8pt;">Three-pane connection detail. Left pane: the grievances Lakshmi has raised <em>through this specific connection</em> (T-5224 in progress + T-5180 closed with 4.8 stars handled by OSD Sunita on Anil's behalf) plus a connection-value summary ("2 grievances solved faster · 11h avg vs ward 18h"). Centre pane: the §C3.13 DM thread between Lakshmi and Anil's office, with OSD Sunita's messages clearly marked "on behalf of Anil · §1.34" preserving aide-of audit-honesty. The green 1-tap "→ §3 TICKET" promo lets Lakshmi convert this thread into a formal grievance with SLA tracking. Right pane: §C3.8 binding history with current Anil + Sunita Joshi connection above + the full primary-worker timeline (Sakhi Priya current, Sakhi Anita past 5 months, Sakhi Manisha first since CRN issuance). §3.24 + §9.8 audit note confirms all bindings preserve past grievances honestly with the worker who actually handled them.</p>
+    <div class="label">Interactions</div>
+    <ul>
+      <li>Click any grievance row → §C2 timeline for that ticket</li>
+      <li>DM composer → send message (auto-translate + §5 moderation)</li>
+      <li>"→ §3 TICKET" green promo → converts DM thread context into §3 ticket pre-populated</li>
+      <li>Escalate back (top header) → if Anil's delegate Sunita is unsatisfactory, citizen can pull the connection back to Anil directly</li>
+      <li>End connection → §C3.15 flow with open-grievance reassignment modal</li>
+      <li>Adjust visibility (left pane) → §C3.16 settings for what Anil can see about Lakshmi</li>
+      <li>Binding history tap → see past binding's grievances (read-only, §3.24 attribution preserved)</li>
+    </ul>
+    <div class="label">Edge cases</div>
+    <ul>
+      <li>Escalate-back pulls delegated cases back to the original leader; OSD is notified; audit row preserves the chain</li>
+      <li>Past binding's open grievances show with original handler's name + role — proof of §3.24 honest attribution</li>
+      <li>If MCC restricts certain political-context DM topics → composer surfaces explainer at send-time</li>
+      <li>§5 moderation may delete a message with reason → citizen sees deletion event in thread with appeal route per §5.14</li>
+      <li>If Anil ends the connection (§1.26) → connection detail becomes read-only archive; binding history preserves entry</li>
+    </ul>
+  </div>
+
+  <div class="pagefoot"><span>§C3 Citizen My Representatives</span><span>10 &middot; Desktop · part 2</span></div>
+</section>
+
+<!-- ================== SECTION 5 · CAPABILITY CATALOG · part 1 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 5</span><h2>Capability catalog · part 1 · view + profile + search</h2></div><div class="label">C3.1 – C3.6 · C3.17 – C3.20</div></div>
+  <div class="rule"></div>
+  <p class="lede">Every §C3 capability mapped to its screen. First 10 cover the read-side: default chain, rep profile, contact, public work, full org explorer, designation search, wing filter, ad-hoc visibility, all-hats display, scope-set badge. Next 10 (next page) cover the action-side: rebind, request-connect, lifecycle, DM, routing, privacy.</p>
+
+  <h3 style="margin-top:8pt;">My chain &amp; profile · C3.1 – C3.4 · C3.18 · C3.20</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:5%;">#</th><th style="width:22%;">Capability</th><th>Detail</th><th style="width:22%;">Screen in this file</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">C3.1</td><td><strong>My chain (default view)</strong></td><td>Sakhi → Ward Lead → Block Lead → District Lead → MLA · 5-card hierarchical stack · primary highlighted.</td><td>S3 · Part 1a · chain view</td></tr>
+      <tr><td class="mono">C3.2</td><td><strong>Representative profile</strong></td><td>Background · tenure · party role + ALL external designations with terms · contact · public work · request-connection CTA.</td><td>S3 · Part 1b · rep profile</td></tr>
+      <tr><td class="mono">C3.3</td><td><strong>Direct contact</strong></td><td>WhatsApp / call / visit-request via platform-masked numbers · per-rep office hours · privacy preserved both sides.</td><td>S3 · Part 1b · contact row</td></tr>
+      <tr><td class="mono">C3.4</td><td><strong>Their public work feed</strong></td><td>Recent grievances closed · events held · CSAT scores · last 30d / 90d / all-time toggles.</td><td>S3 · Part 1b · public work + S4 · Part 1 detail</td></tr>
+      <tr><td class="mono">C3.18</td><td><strong>Show all active assignments per rep</strong></td><td>Every active hat the person wears: primary + additional party + external designations + wing roles. No flattening.</td><td>S3 · Part 1a chips · S3 · Part 1b 3-card grid · S4 · Part 1 4-card grid</td></tr>
+      <tr><td class="mono">C3.20</td><td><strong>Scope-set badge on rep cards</strong></td><td>When rep covers additional scopes beyond primary (e.g., National Spokesperson with 3-state coverage), badge surfaces this.</td><td>S3 · Part 1b · scope-set strip · S4 · Part 1 4th card</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">Explorer &amp; search · C3.5 · C3.6 · C3.17 · C3.19</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:5%;">#</th><th style="width:22%;">Capability</th><th>Detail</th><th style="width:22%;">Screen in this file</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">C3.5</td><td><strong>Full org explorer</strong></td><td>Collapsible tree of ENTIRE constituency · search by name / role / designation / ward · desktop-primary (mobile compact fallback).</td><td>S4 · Part 1 · full desktop explorer</td></tr>
+      <tr><td class="mono">C3.6</td><td><strong>Search by designation</strong></td><td>"Who's local Zilla Parishad member?" · finds people across party roles + external designations · cross-cuts party + non-party.</td><td>S3 · Part 3b · designation search</td></tr>
+      <tr><td class="mono">C3.17</td><td><strong>Wing filter on org explorer</strong></td><td>Toggle: Main only / Mahila Aghadi / Yuva Aghadi / specific Cell · slice the org relevant to citizen.</td><td>S3 · Part 3b · wing chips · S4 · Part 1 dropdown</td></tr>
+      <tr><td class="mono">C3.19</td><td><strong>Ad-hoc unit visibility during election</strong></td><td>Citizens see Election / Screening / Manifesto committees when MCC + org policy permit · Disciplinary always hidden.</td><td>S4 · Part 1 right rail · S4 · Part 2 binding history mentions</td></tr>
+    </tbody>
+  </table>
+
+  <div class="pagefoot"><span>§C3 Citizen My Representatives</span><span>11 &middot; Capability catalog 1</span></div>
+</section>
+
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 5 (cont.)</span><h2>Capability catalog · part 2 · rebind + direct connections + routing + privacy</h2></div><div class="label">C3.7 – C3.16</div></div>
+  <div class="rule"></div>
+  <p class="lede">The 10 action-side capabilities that distinguish §C3 from a passive directory. These are the citizen-agency surfaces: rebind primary worker, request / accept / delegate / end connections, message in DM, route grievances through connections, control visibility.</p>
+
+  <h3 style="margin-top:8pt;">Rebind primary worker · C3.7 – C3.8</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:5%;">#</th><th style="width:22%;">Capability</th><th>Detail</th><th style="width:22%;">Screen in this file</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">C3.7</td><td><strong>Change primary worker (rebind)</strong></td><td>Pick another worker from same ward (or wider per org policy) · reason · cool-off window (90d default) · old worker notified · audit-logged.</td><td>S3 · Part 2a · rebind flow</td></tr>
+      <tr><td class="mono">C3.8</td><td><strong>My primary-worker binding history</strong></td><td>Timeline: "Bound to Priya Aug 2025 – Mar 2026 (28 grievances)" → "Bound to Anita Mar 2026 – now" · tap to see past grievances.</td><td>S4 · Part 2 right rail · binding history timeline</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">Direct connections lifecycle · C3.9 – C3.13 · C3.15</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:5%;">#</th><th style="width:22%;">Capability</th><th>Detail</th><th style="width:22%;">Screen in this file</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">C3.9</td><td><strong>Request a direct connection</strong></td><td>Tap on any rep card · intent picker · 200-char message · throttle (3 pending · 5/30d) · 14d expire · lands in §1.21 inbox.</td><td>S3 · Part 2b · request flow</td></tr>
+      <tr><td class="mono">C3.10</td><td><strong>My active connections</strong></td><td>List with primary pinned · direct connections below · each card: party role + designations + delegate badge if any · quick actions.</td><td>S3 · Part 3a · active connections list</td></tr>
+      <tr><td class="mono">C3.11</td><td><strong>Pending requests panel</strong></td><td>Requests I've sent · status (pending / accepted / delegated / rejected / expired) · days remaining · withdraw button.</td><td>S3 · Part 3a · pending section</td></tr>
+      <tr><td class="mono">C3.12</td><td><strong>Connection detail</strong></td><td>Per-connection drill: original leader · current handler (with delegate badge) · grievances raised · DMs · escalate-back option.</td><td>S4 · Part 2 · full connection detail</td></tr>
+      <tr><td class="mono">C3.13</td><td><strong>Direct message channel</strong></td><td>Lightweight DM with connected leader (or delegate) · subject to §5 moderation · 1-tap convert thread to §3 grievance.</td><td>S4 · Part 2 · DM thread center pane</td></tr>
+      <tr><td class="mono">C3.15</td><td><strong>End a connection</strong></td><td>Citizen-side end · optional reason · leader notified · open grievances reassigned to primary or chosen connection · 30d cool-off.</td><td>S3 · Part 3a · End quick action · S4 · Part 2 header End</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">Routing &amp; privacy · C3.14 · C3.16</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:5%;">#</th><th style="width:22%;">Capability</th><th>Detail</th><th style="width:22%;">Screen in this file</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">C3.14</td><td><strong>Choose routing target per grievance</strong></td><td>When raising grievance, picker shows <code>{primary worker} ∪ {active direct connections}</code> · default primary · explicit pick routes elsewhere · mirrors §C1.7.</td><td>S3 · Part 3a + tara CTA · S4 · Part 2 · grievance via this connection list</td></tr>
+      <tr><td class="mono">C3.16</td><td><strong>Privacy &amp; visibility</strong></td><td>Per-rep contact preferences · my visibility to reps (name+phone proactively or only via grievances) · per-connection cross-visibility (default: each leader doesn't see my other connections).</td><td>S3 · Part 2b · privacy panel · S4 · Part 2 left + right panes</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note" style="margin-top:14pt;"><strong>The §C3 design pattern: agency without churn.</strong> The 10 action capabilities together let Lakshmi exercise structural agency over her relationship with the party — rebind primary if trust breaks, request connection up the chain when she has a real reason, choose routing per grievance based on the case at hand, end connections when they no longer serve her. But every action has guardrails: cool-off windows prevent whiplash, throttle policies prevent spam, history preservation per §3.24 means past grievances stay with the worker who actually handled them. The result is a citizen who feels empowered without the platform becoming a chaotic free-for-all. The 20 capabilities together accomplish what no other "find your representative" app does: they treat the citizen as a structural participant in the party graph, not a passive recipient of whoever happens to be assigned to them.</div>
+
+  <div class="pagefoot"><span>§C3 Citizen My Representatives</span><span>12 &middot; Capability catalog 2</span></div>
+</section>
+
+<!-- ================== SECTION 6 · PERMISSION MATRIX ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 6</span><h2>Permission matrix</h2></div><div class="label">Persona × §C3 action</div></div>
+  <div class="rule"></div>
+  <p class="lede">Citizens own all §C3 actions on their own bindings + connections. Reps decide accept/delegate/reject on incoming requests (§1.22 mirror). Top Leader configures cool-off + throttle + visibility-tier policies via §9. Compliance reviews binding-change anomalies + connection-abuse patterns. Workers (Sakhi) see when they're rebound away from a citizen + receive citizen-connection requests via §1.21.</p>
+
+  <h3 style="margin-top:8pt;">Citizen-side actions</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:30%;">Action</th><th class="center" style="width:13%;">Citizen</th><th class="center" style="width:13%;">Sakhi · primary</th><th class="center" style="width:13%;">Leader · connected</th><th class="center" style="width:13%;">Top Leader</th><th class="center" style="width:14%;">Compliance</th></tr></thead>
+    <tbody>
+      <tr><td>View own chain (§C3.1)</td><td class="center"><span class="pill ok">✓ own</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>View any rep profile (§C3.2)</td><td class="center"><span class="pill ok">public Tier 1 always</span></td><td class="center"><span class="pill ok">via §C3.18</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">forensic</span></td></tr>
+      <tr><td>Contact rep (§C3.3) platform-masked</td><td class="center"><span class="pill ok">if office hours allow</span></td><td class="center"><span class="pill ok">via §5.1</span></td><td class="center"><span class="pill ok">via §5.1</span></td><td class="center"><span class="pill ok">via §5.1</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Explore full org (§C3.5)</td><td class="center"><span class="pill ok">Tier 1 visible · §9.25</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Rebind primary worker (§C3.7)</td><td class="center"><span class="pill ok">own · 90d cool-off</span></td><td class="center"><span class="pill warn">notified</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill warn">audit-bumped</span></td></tr>
+      <tr><td>Request direct connection (§C3.9)</td><td class="center"><span class="pill ok">own · 3 pending max</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">receive in §1.21</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>End own connection (§C3.15)</td><td class="center"><span class="pill ok">own · 30d cool-off</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill warn">notified</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>DM connected leader (§C3.13)</td><td class="center"><span class="pill ok">after acceptance</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">delegate too</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill warn">if §5 audit</span></td></tr>
+      <tr><td>Choose routing target per grievance (§C3.14)</td><td class="center"><span class="pill ok">own</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">Leader-side mirror (the receiving end)</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:30%;">Action</th><th class="center" style="width:13%;">Citizen</th><th class="center" style="width:13%;">Sakhi · primary</th><th class="center" style="width:13%;">Leader · connected</th><th class="center" style="width:13%;">Top Leader</th><th class="center" style="width:14%;">Compliance</th></tr></thead>
+    <tbody>
+      <tr><td>Accept / delegate / reject request (§1.22)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">own · §1.22</span></td><td class="center"><span class="pill ok">via aide</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Delegate to sub-tree worker (§1.22)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">own sub-tree</span></td><td class="center"><span class="pill ok">org</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Revoke delegation (§1.25)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">own delegations</span></td><td class="center"><span class="pill ok">org</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>End connection from leader side (§1.26)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">with reason</span></td><td class="center"><span class="pill ok">org · escalation</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Configure connection policy (§1.27)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill warn">advise</span></td></tr>
+      <tr><td>Configure §9.25 visibility tier policy</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill warn">advise</span></td></tr>
+      <tr><td>Audit rebind/connection abuse patterns (§9.8)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">org</span></td><td class="center"><span class="pill ok">primary</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="pagefoot"><span>§C3 Citizen My Representatives</span><span>13 &middot; Permission matrix</span></div>
+</section>
+
+<!-- ================== SECTION 7 · HOW CONNECTS ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 7</span><h2>How §C3 connects to the rest of the platform</h2></div><div class="label">Reads · writes · worked examples</div></div>
+  <div class="rule"></div>
+  <p class="lede">§C3 is the citizen-side mirror of §1.21–§1.29 direct-citizen-connections + §2.13 external designations + §C0 ward binding. It reads the full spine for the org explorer (§C3.5), writes binding changes back to §2, writes direct-connection requests to §1.21 leader inboxes, and feeds the routing-target picker in §C1.7.</p>
+
+  <div class="grid-2" style="margin-top:6pt;">
+    <div class="card tinted" style="padding:14pt 16pt;">
+      <h3 style="color:var(--gold-2); font-size:11pt;">§C3 reads from…</h3>
+      <table style="margin-top:6pt;">
+        <thead><tr><th style="width:24%;">Source</th><th>What §C3 needs</th></tr></thead>
+        <tbody>
+          <tr><td><strong>§C0 Get Started</strong></td><td>· CRN ward binding for default chain (§C3.1)<br/>· Default Sakhi assignment for primary-worker initial state</td></tr>
+          <tr><td><strong>§2 Spine</strong></td><td>· Full spine for §C3.5 explorer (every unit at every level)<br/>· §2.4 wings for §C3.17 filter<br/>· §2.5 multi-assignment for §C3.18 all-hats display<br/>· §2.6 acting status for "Acting [name]" cards<br/>· §2.7 ad-hoc units for §C3.19 election-committee visibility<br/>· §2.13 external designations for §C3.6 search + §C3.18 hats</td></tr>
+          <tr><td><strong>§1 Members</strong></td><td>· §1.21–§1.29 citizen-connection model · §1.22 accept/delegate/reject lifecycle<br/>· §1.27 connection policy (cool-off, caps, throttle)<br/>· §1.28 sensitive-leader triage routing</td></tr>
+          <tr><td><strong>§4 Tasks · §3 Grievance</strong></td><td>· Worker CSAT trend for rep cards (§C3.2 / §C3.4)<br/>· Grievance history per worker for §C3.4 public work</td></tr>
+          <tr><td><strong>§9 Settings</strong></td><td>· §9.25 visibility-tier policy (Tier 1 always public · Tier 2 line-of-sight · Tier 3+ restricted)<br/>· §9.14 MCC for §C3.19 ad-hoc visibility<br/>· Org-configured rebind cool-off + connection throttle defaults</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card gold" style="padding:14pt 16pt;">
+      <h3 style="color:var(--navy); font-size:11pt;">§C3 writes to…</h3>
+      <table style="margin-top:6pt;">
+        <thead><tr><th style="width:24%;">Destination</th><th>What §C3 produces</th></tr></thead>
+        <tbody>
+          <tr><td><strong>§2 Spine</strong></td><td>· §C3.7 rebind writes new binding row · old binding marked end-dated<br/>· §3.24 as-of-date attribution preserves past grievances</td></tr>
+          <tr><td><strong>§1 Members</strong></td><td>· §C3.9 request lands in leader's §1.21 inbox<br/>· §C3.10 active connections write/read from §1.23 leader's "my direct citizens" panel<br/>· §C3.15 end writes to §1.26 leader-side disconnect record</td></tr>
+          <tr><td><strong>§5 Chat</strong></td><td>· §C3.13 DM creates a §5.1 channel between citizen and leader (or delegate)<br/>· §5 moderation applies · §5.14 appeal route available</td></tr>
+          <tr><td><strong>§C1 Grievance</strong></td><td>· §C3.14 routing-target picker feeds into §C1.7 routing options<br/>· Direct-connection grievances route to leader's §3 queue instead of default Sakhi</td></tr>
+          <tr><td><strong>§9 Audit</strong></td><td>· Every rebind + connection-state-change writes to §9.8 audit chain<br/>· Aide-of attribution (§1.34) preserved when delegate handles on leader's behalf<br/>· Pattern detection for connection abuse / vexatious citizens</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h3 style="margin-top:14pt;">Two worked examples</h3>
+  <div class="rule"></div>
+  <div class="card" style="padding:12pt 14pt; margin-top:6pt;">
+    <h4>Example 1 — Lakshmi discovers Anil's civic-authority hat via §C3.6 search, requests connection, Anil delegates to OSD, next water grievance routes faster</h4>
+    <p class="micro" style="margin-top:4pt;">15 May: Lakshmi opens §C3, sees her default chain. Anil Patil (District Lead) appears with a small "+ NS" chip — designation indicator. She taps. §C3.2 profile reveals: District President NCP + Nagar Sevak Ward 7 PMC + Director Pune Co-op Bank — three hats per §C3.18. Lakshmi has had three water complaints in past 2 months; civic-authority match is meaningful. She taps "Request direct connection" (§C3.9 gold CTA). Intent: grievance help. Message: "नमस्कार सर. वाकड लेन 7 मध्ये पाणी मूलभूत समस्या आहे — पुन्हा पुन्हा होते. नगरसेवक भूमिकेत मार्गदर्शन हवे." Request lands in Anil's §1.21 inbox. He sees the citizen's CRN + ward + intent + message; takes 14 minutes; accepts and delegates to OSD Sunita (§1.22) because his Nagar Sevak day-to-day is OSD's work. Lakshmi gets push notification "accepted · delegated to OSD Sunita". 22 May: water tank breaks again. She files §C1 grievance. The §C1.7 routing-target picker now offers Anil's connection in addition to default Sakhi — she picks Anil-connection because PMC-side resolution is faster. Ticket T-5224 routes to OSD Sunita's queue with Anil's letterhead context (per §1.34 aide-of); Sunita coordinates with PMC water dept; resolution within 11h vs Lakshmi's typical 18h-via-ward path. CSAT 4.8 attributed to OSD Sunita's staff role + Anil's principal record (§1.34 audit-honest dual attribution). <strong>Touch-points:</strong> §C0 ward binding → §C3.1 chain → §C3.6 designation discovery → §C3.2 profile → §C3.18 all hats → §C3.9 request → §1.21 inbox → §1.22 accept-and-delegate → §C3.10 active connection w/ delegate badge → §C3.14 routing pick → §C1 grievance → §3 ticket → §C2 timeline → §C2.5 CSAT with §1.34 dual attribution. <strong>Audit:</strong> 1 request row + 1 accept-delegate row + 1 acceptance notification + 1 grievance routing decision + 1 ticket + 5 status transitions + 1 CSAT with dual attribution — all in §9.8.</p>
+  </div>
+  <div class="card" style="padding:12pt 14pt; margin-top:10pt;">
+    <h4>Example 2 — Trust breaks with original Sakhi, Lakshmi rebinds to wing-matched Sakhi Anita, §3.24 preserves all past grievances with their original handler</h4>
+    <p class="micro" style="margin-top:4pt;">2 June: Sakhi Priya was rude during a recent visit; Lakshmi feels unheard. She opens §C3.1, taps Priya's card, scrolls to "Change primary worker" link (§C3.7). Sees the rebind screen: current binding (Priya since Aug 2025, 28 grievances, CSAT 4.7) + 3 alternative Sakhis sorted by fit. Top recommendation: Sakhi Anita (Mahila Aghadi assignment, 0.6 km away, CSAT 4.8 — wing-matched because some of Lakshmi's grievances are women's-issues). Lakshmi picks Anita; writes reason "मला समजून घेत नाही असे वाटले". Amber warning: 90-day cool-off, 28 past grievances stay with Priya per §3.24, Priya notified. PIN re-auth. Rebind committed: new §2 spine binding row Anita-current, Priya-historical. SMS to Lakshmi confirms. In-app notification to Priya: "Your CRN binding ended; reason: trust break; coaching opportunity from Block Lead Sunita". Priya's §1.12 scorecard records the rebind as a coaching signal (not a punishment). §C3.8 binding history timeline now shows: "Anita (current, since 2 June) · Priya (Aug 2025 – 2 June, 28 grievances, all preserved) · Manisha (Mar – Aug 2025, 3 grievances, all preserved)". 6 days later Lakshmi reopens an old Priya-handled ticket (T-4203) per §C2.4 + §C2.8 — that reopen goes to Priya (§3.24 honours original handler context even though Lakshmi's current binding is Anita). For new grievances post-rebind, the default routing goes to Anita; Lakshmi feels heard again. <strong>Touch-points:</strong> §C3.1 → §C3.7 rebind → §2 spine binding update → §C3.8 history timeline → §C2.4 reopen with §3.24 original-context honoured → §C1 new grievances to Anita default. <strong>Critical property:</strong> the rebind doesn't erase Priya; it changes the default for the future while preserving the past honestly. Past CSAT for Priya remains in her scorecard; future grievances go elsewhere; old reopens still route to her per §3.24.</p>
+  </div>
+
+  <div class="note" style="margin-top:14pt;"><strong>The §C3 connective property.</strong> §C3 is the surface where the citizen-side <em>structural</em> view of the party comes into focus. §C0 created identity; §C1/§C2 used identity for grievances; §C3 makes the citizen a structural participant in the org graph — with the ability to rebind primary, request direct connections, route grievances per case, and see the entire org transparently. The 20 capabilities together turn the platform's complex spine (multi-assignment, wings, external designations, ad-hoc units, scope-sets) into something a citizen can navigate intuitively. Without §C3, the Citizen App stops at "your Sakhi handled it"; with §C3, the Citizen App is "here's the entire party graph, here are your relationships in it, here's how to change them when needed".</div>
+
+  <div class="pagefoot"><span>§C3 Citizen My Representatives</span><span>14 &middot; How this connects</span></div>
+</section>
+
+<!-- ================== SECTION 8 · EDGE CASES &amp; SCENARIOS ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 8</span><h2>Edge cases &amp; scenarios</h2></div><div class="label">Audit against themes · Citizen-side · biggest C-app surface area</div></div>
+  <div class="rule"></div>
+  <p class="lede">Scenarios pulled from <code>NCPConnect_Hierarchy_Scenarios.html</code> plus operational edges raised during the §C3 spec pass. The 20-capability surface area surfaces more edge cases than other Citizen features. <span class="pill ok">✓ covered</span> · <span class="pill warn">◐ partial</span> · <span class="pill bad">✗ gap</span>.</p>
+
+  <h3 style="margin-top:12pt;">A · Rep lifecycle in connection context</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §C3 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">A.6</td><td>Connected leader goes on leave; delegate already in place</td><td>§5.24 + §1.22 · delegate handles seamlessly · "Anil on leave · Sunita still acting" banner.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">A.13</td><td>Connected leader's term ends (election loss / retirement)</td><td>§C3.15 auto-end with explainer · 30d cool-off + opportunity to request new connection with successor.</td><td class="center"><span class="pill warn">◐ successor-recommend UX pending</span></td></tr>
+      <tr><td class="mono">A.7</td><td>Connected leader deactivates / passes away</td><td>§1.7 cascade · connection auto-ends · all DM transcripts preserved per §9.15 retention · citizen notified.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">A.19</td><td>Connected leader defects to rival party</td><td>§1.7 hard deactivation · §C3.10 connection auto-ends with "left party" annotation · open grievances reassigned per §C3.15.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">A.21</td><td>Primary Sakhi rebound 5 times in 18 months (citizen instability)</td><td>§C3.7 90d cool-off prevents whiplash; Compliance flag at 4+ rebinds in 12mo; gentle support from Block Lead.</td><td class="center"><span class="pill warn">◐ rebind-pattern UX pending</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">B · Special cases &amp; ad-hoc</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §C3 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">B.4</td><td>Citizen wants connection with confidential ad-hoc unit member (Disciplinary)</td><td>§C3.19 + §9.25 hides disciplinary committee from citizen view entirely · no request possible.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">B.6</td><td>During election cycle, citizen sees Election Committee members</td><td>§C3.19 surfaces with MCC + org-policy permission · "tickets-aspirant context" useful · auto-hides post-result.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">B.11</td><td>Citizen rebinds primary just before election — coordinated outreach disrupted</td><td>§C3.7 still allowed during election cycle but soft warning · §10 EDT roster preserves coverage continuity per §10.25.</td><td class="center"><span class="pill warn">◐ election-period rebind UX pending</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">C · Time, history &amp; election cycle</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §C3 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">C.4</td><td>Reopen old grievance after multiple rebinds (multi-binding history)</td><td>§3.24 + §C2.8 · honours original handler context even though current binding is different · §C3.8 timeline clarifies.</td><td class="center"><span class="pill ok">✓ covered · Worked example 2</span></td></tr>
+      <tr><td class="mono">C.5</td><td>External designation expires (Nagar Sevak term ends mid-connection)</td><td>§C3.2 profile updates with "was Nagar Sevak 2017-22" grey pill; connection persists but civic-authority advantage lessens.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">C.6</td><td>MCC mode affects request-connection messaging (no political solicitation)</td><td>§9.14 MCC adds disclosure requirement to political-intent requests; routine general / scheme requests unaffected.</td><td class="center"><span class="pill warn">◐ MCC disclosure UX pending</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">D · Geography &amp; structural changes</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §C3 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">D.1</td><td>Ward delimitation changes citizen's default chain</td><td>§9.10 LGD refresh · default chain auto-recomputes · primary worker may change per §2 binding ripple · citizen notified.</td><td class="center"><span class="pill warn">◐ chain-change citizen notification UX pending</span></td></tr>
+      <tr><td class="mono">D.2</td><td>Citizen moves between wards within constituency</td><td>§C7 profile update · default chain re-resolves · existing direct connections preserved (citizen-led, ward-agnostic).</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">F · Privacy &amp; integrity</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §C3 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">F.1</td><td>Mass connection requests to MLA from compromised accounts</td><td>§1.27 throttle + §1.28 sensitive-leader triage · suspicious patterns auto-pause CRN with Compliance review.</td><td class="center"><span class="pill warn">◐ anomaly v2 pending</span></td></tr>
+      <tr><td class="mono">F.2</td><td>Vexatious citizen abuses connection-end + re-request loop</td><td>§1.27 + §C3.15 30d cool-off prevents loop · pattern detection at 3+ cycles → Compliance flag.</td><td class="center"><span class="pill warn">◐ vexatious-detect pending</span></td></tr>
+      <tr><td class="mono">F.3</td><td>Cross-connection visibility leak (one leader learns about citizen's other connections)</td><td>§C3.16 default: cross-visibility OFF · per-connection opt-in · §9.8 audit any setting change.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">F.4</td><td>Stalker uses §C3.5 explorer to identify a target's representative</td><td>§9.25 Tier 1 visibility (only name + photo + role) prevents PII leak · contact channels Tier 2 (line-of-sight + connections).</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">F.5</td><td>Delegate misuses access (OSD over-steps on Anil's behalf)</td><td>§1.34 aide-of audit-honest preserves principal-aide attribution · citizen can escalate-back per §C3.12.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">F.6</td><td>Stealth observation of citizen-leader DMs by Top Leader</td><td>§5.11 banner-visible observation applies · stealth gap mirrors other features (Leader-side).</td><td class="center"><span class="pill bad">✗ policy gap</span></td></tr>
+      <tr><td class="mono">F.7</td><td>Citizen sends defamatory DM that violates §5 moderation</td><td>§5 moderation deletes with reason · citizen appeal route per §5.14 · audit preserved · connection may end if repeated.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="grid-3" style="margin-top:14pt;">
+    <div class="card green">
+      <h4>Coverage summary</h4>
+      <p class="micro" style="margin-top:4pt;"><strong>13 covered</strong> · <strong>7 partial</strong> · <strong>1 policy gap</strong> (F.6 stealth observation · final mirror of cross-feature gap).</p>
+    </div>
+    <div class="card amber">
+      <h4>Must-decide items</h4>
+      <p class="micro" style="margin-top:4pt;">1) Successor-recommend after term end (A.13). &nbsp; 2) Rebind-pattern detection (A.21). &nbsp; 3) Election-period rebind UX (B.11). &nbsp; 4) MCC disclosure for political requests (C.6). &nbsp; 5) Chain-change notification (D.1). &nbsp; 6) Vexatious-citizen detection (F.2). &nbsp; 7) Stealth observation policy (F.6 · final cross-feature decision).</p>
+    </div>
+    <div class="card red">
+      <h4>Cross-feature dependencies</h4>
+      <p class="micro" style="margin-top:4pt;">§C3 partials depend on: §1 anomaly v2 (F.1, F.2), §9.14 MCC policy refinement (C.6), §9.10 ripple UX for chain changes (D.1), legal/design review for stealth observation gap (F.6).</p>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C3 Citizen My Representatives</span><span>15 &middot; Edge cases &amp; scenarios</span></div>
+</section>
+
+<!-- ================== APPENDIX · END NOTE ================== -->
+<section class="page pad" style="background:#0D2461; color:#fff; min-height:265mm;">
+  <div style="padding:14mm 8mm 0;">
+  <span class="eyebrow" style="color:var(--gold-bg);">End of §C3</span>
+  <h2 style="color:#fff; font-size:24pt; margin-top:6pt; max-width:170mm;">The party as a graph the citizen can navigate.</h2>
+  <h2 style="color:var(--gold-bg); font-size:18pt; margin-top:4pt; max-width:170mm; font-weight:600;">Rebind. Request. Route. End. All with cool-off windows and history preservation.</h2>
+  <div class="rule" style="background:var(--gold); margin-top:10pt;"></div>
+  <p style="font-size:11pt; line-height:1.6; color:#E6ECFB; max-width:170mm; margin-top:14pt;">
+    The most ambitious Citizen feature at 35 screens delivers what no "find your representative" app has done: it treats the citizen as a structural participant in the org graph, with agency to rebind primary workers (§C3.7), request direct connections to any leader at any level (§C3.9), choose routing target per grievance (§C3.14), end connections when they no longer serve (§C3.15). Behind every action is a guardrail — 90-day rebind cool-off, 3-pending connection throttle, 30-day re-request cool-off, default cross-visibility-off privacy. The §C3.5 full-org explorer is the only Citizen feature with desktop because navigating 142 reps across a constituency benefits from a wider canvas. The §C3.18 all-hats display and §C3.6 designation search turn the party's complex multi-assignment + external-designation reality into something a citizen can search and understand. The §C3.8 binding history + §3.24 as-of-date attribution preservation ensures the past stays honest while the future stays flexible. The result is a citizen who feels structurally empowered without the platform descending into chaos.
+  </p>
+  <p style="font-size:11pt; line-height:1.6; color:#E6ECFB; max-width:170mm; margin-top:10pt;">
+    Next: <strong style="color:#FBE7B0;">§C4 Schemes &amp; Welfare</strong> — the killer feature for many citizens. Government welfare schemes auto-matched on profile + EPIC + ward. 13 screens; mobile-only. Eligible-schemes feed prioritised by what Lakshmi actually qualifies for (Ladki Bahin, PM Awas, PM Kisan, ration, pension, scholarship), step-by-step application flow with document uploads, status tracking once submitted, link-out to government scheme portals where deeper verification needed. The feature that turns "I don't know what I'm eligible for" into "here are 5 schemes you qualify for, apply now".
+  </p>
+
+  <div style="margin-top:24pt; display:flex; gap:14pt; flex-wrap:wrap;">
+    <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); border-radius:10pt; padding:14pt; min-width:200pt;">
+      <div style="font-family:'Manrope'; font-size:8pt; color:var(--gold-bg); letter-spacing:0.14em; font-weight:700;">JUST BUILT</div>
+      <div style="font-family:'Manrope'; font-size:14pt; font-weight:700; color:#fff; margin-top:4pt;">citizen-c3-reps.html</div>
+      <div style="font-size:9pt; color:#cdd6f4; margin-top:3pt;">35 screens · 20 capabilities · biggest Citizen feature · mobile + desktop · v2 layout</div>
+    </div>
+    <div style="background:rgba(212,160,23,0.18); border:1px solid var(--gold); border-radius:10pt; padding:14pt; min-width:200pt;">
+      <div style="font-family:'Manrope'; font-size:8pt; color:var(--gold-bg); letter-spacing:0.14em; font-weight:700;">UP NEXT</div>
+      <div style="font-family:'Manrope'; font-size:14pt; font-weight:700; color:#fff; margin-top:4pt;">citizen-c4-schemes.html</div>
+      <div style="font-size:9pt; color:#cdd6f4; margin-top:3pt;">13 screens · auto-match eligible schemes · application flow · mobile-only</div>
+    </div>
+  </div>
+
+  <div style="margin-top:24pt; padding:14pt; background:rgba(14,116,144,0.18); border-radius:10pt; border:1px solid rgba(14,116,144,0.4);">
+    <div style="font-family:'Manrope'; font-size:8pt; color:var(--gold-bg); letter-spacing:0.14em; font-weight:700;">CITIZEN APP · 4 OF 8</div>
+    <div style="font-family:'Inter'; font-size:9.5pt; color:#E6ECFB; margin-top:6pt; line-height:1.5;">
+      ✓ §C0 Get Started · ✓ §C1 Grievance · ✓ §C2 My Grievances · ✓ §C3 Representatives · ○ §C4 Schemes · ○ §C5 Events · ○ §C6 SOS · ○ §C7 Profile
+      <br/><span style="color:#FBE7B0;">130 screens total · 4 features down, 4 to go · halfway through the Citizen App.</span>
+    </div>
+  </div>
+
+  <p style="font-size:8.5pt; color:#94A3B8; margin-top:30pt; max-width:170mm;">NCPConnect &middot; §C3 Citizen My Representatives &middot; per-feature walkthrough &middot; v2 layout &middot; 2026-05-22 &middot; build queue 15 / 20.</p>
+  </div>
+</section>
+
+</body>
+</html>

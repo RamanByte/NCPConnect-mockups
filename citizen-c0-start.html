@@ -1,0 +1,1322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NCPConnect — §C0 Get Started · Citizen App · Feature Walkthrough</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+  :root{
+    --navy:#0D2461; --navy-2:#1C3FA3; --navy-3:#3358C9;
+    --gold:#D4A017; --gold-2:#B58610; --gold-bg:#FBE7B0; --gold-soft:#FFF5DC;
+    --green:#16A34A; --green-bg:#DCFCE7; --green-soft:#F0FDF4;
+    --amber:#D97706; --amber-bg:#FEF3C7; --amber-soft:#FFFBEB;
+    --red:#DC2626; --red-bg:#FEE2E2; --red-soft:#FEF2F2;
+    --teal:#0E7490; --teal-bg:#CFFAFE; --teal-soft:#ECFEFF;
+    --purple:#7C3AED; --purple-bg:#EDE9FE; --purple-soft:#F5F3FF;
+    --ink:#0B1220; --ink-2:#1F2937; --ink-3:#475569; --ink-4:#94A3B8;
+    --n0:#FFFFFF; --n50:#F8FAFC; --n100:#F1F5F9; --n200:#E2E8F0; --n300:#CBD5E1;
+  }
+  @page { size: A4; margin: 14mm 12mm; }
+  * { box-sizing: border-box; }
+  html,body{ margin:0; padding:0; color:var(--ink); font-family:'Inter',-apple-system,system-ui,sans-serif; font-size:10pt; line-height:1.5; }
+  h1,h2,h3,h4{ font-family:'Manrope',Inter,sans-serif; color:var(--navy); margin:0; letter-spacing:-0.01em; }
+  h1{ font-size:28pt; font-weight:800; line-height:1.1; }
+  h2{ font-size:18pt; font-weight:700; line-height:1.15; margin-bottom:5pt; }
+  h3{ font-size:12pt; font-weight:700; margin-bottom:4pt; }
+  h4{ font-size:11.5pt; font-weight:700; margin-bottom:3pt; color:var(--ink); }
+  p{ margin:0 0 7pt; }
+  strong{ font-weight:600; color:var(--ink); }
+  em{ color:var(--ink-2); font-style:normal; font-weight:500; }
+  code{ font-family:'JetBrains Mono',monospace; font-size:0.88em; background:var(--n100); padding:1px 5px; border-radius:4px; color:var(--navy); }
+  kbd{ font-family:'JetBrains Mono',monospace; font-size:0.85em; background:#fff; border:1px solid var(--n300); border-bottom-width:2px; padding:0px 5px; border-radius:4px; color:var(--ink-2); }
+  ul{ margin:4pt 0 6pt; padding-left:14pt; }
+  ul li{ margin:1pt 0; font-size:9pt; line-height:1.45; }
+  .page{ page-break-after:always; padding:0; min-height:265mm; }
+  .page:last-child{ page-break-after:auto; }
+  .pad{ padding:16mm 8mm 0; }
+  .eyebrow{ font-family:'Manrope',sans-serif; font-size:8.5pt; font-weight:700; text-transform:uppercase; letter-spacing:0.16em; color:var(--gold-2); }
+  .lede{ font-size:11.5pt; line-height:1.5; color:var(--ink-2); font-weight:500; margin:5pt 0 12pt; }
+  .micro{ font-size:8.5pt; color:var(--ink-3); line-height:1.5; }
+  .tiny{ font-size:7.5pt; color:var(--ink-3); }
+  .rule{ height:3px; width:48px; background:var(--gold); border-radius:2px; margin:5pt 0 12pt; }
+  .cover{ height:268mm; background:linear-gradient(160deg,#0D2461 0%,#1C3FA3 60%,#3358C9 100%); color:#fff; padding:30mm 22mm 22mm; position:relative; overflow:hidden; }
+  .cover h1{ color:#fff; font-size:46pt; line-height:1.0; max-width:175mm; }
+  .cover h2{ color:var(--gold-bg); font-size:20pt; font-weight:600; margin-top:6mm; max-width:170mm; line-height:1.2; }
+  .cover .sub{ font-size:12pt; color:#E6ECFB; margin-top:8mm; max-width:170mm; font-weight:500; line-height:1.55; }
+  .cover .badge{ display:inline-block; padding:5px 12px; background:rgba(212,160,23,0.18); border:1px solid var(--gold); color:var(--gold-bg); border-radius:999px; font-family:'Manrope',sans-serif; font-weight:700; font-size:9pt; text-transform:uppercase; letter-spacing:0.12em; }
+  .cover .meta{ position:absolute; left:22mm; right:22mm; bottom:18mm; display:flex; justify-content:space-between; align-items:flex-end; color:#cdd6f4; font-size:9.5pt; }
+  .cover .grid-bg{ position:absolute; inset:0; opacity:0.05; background-image: linear-gradient(white 1px, transparent 1px), linear-gradient(90deg, white 1px, transparent 1px); background-size:24px 24px; }
+  .cover .star{ position:absolute; right:-60mm; top:-40mm; width:200mm; height:200mm; border-radius:50%; background:radial-gradient(circle at 30% 30%, rgba(212,160,23,0.4), transparent 60%); }
+  .cover-stat{ display:flex; gap:22pt; margin-top:14mm; flex-wrap:wrap; }
+  .cover-stat .num{ font-family:'Manrope',sans-serif; font-weight:800; font-size:32pt; color:var(--gold); line-height:1; }
+  .cover-stat .lab{ font-size:8.5pt; color:#cdd6f4; margin-top:5pt; text-transform:uppercase; letter-spacing:0.12em; }
+  .cover-chips{ display:flex; gap:8pt; margin-top:18mm; flex-wrap:wrap; }
+  .cover-chips .chip{ background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18); color:#E6ECFB; padding:4pt 11pt; border-radius:999px; font-size:8.5pt; font-weight:600; font-family:'Manrope',sans-serif; letter-spacing:0.04em; }
+  .card{ background:#fff; border:1px solid var(--n200); border-radius:8pt; padding:9pt 11pt; }
+  .card.tinted{ background:var(--n50); }
+  .card.gold{ background:var(--gold-soft); border-color:var(--gold-bg); }
+  .card.green{ background:var(--green-soft); border-color:#BBF7D0; }
+  .card.amber{ background:var(--amber-soft); border-color:#FDE68A; }
+  .card.red{ background:var(--red-soft); border-color:#FECACA; }
+  .grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:10pt; }
+  .grid-3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:8pt; }
+  table{ width:100%; border-collapse:collapse; font-size:8.5pt; }
+  th,td{ text-align:left; padding:4pt 6pt; border-bottom:1px solid var(--n200); vertical-align:top; }
+  th{ font-family:'Manrope',sans-serif; font-weight:700; color:var(--navy); font-size:7.5pt; text-transform:uppercase; letter-spacing:0.08em; background:var(--n50); }
+  tr:last-child td{ border-bottom:none; }
+  td.center, th.center{ text-align:center; }
+  td.mono{ font-family:'JetBrains Mono',monospace; font-size:8pt; color:var(--navy); }
+  .pill{ display:inline-block; padding:1px 7px; border-radius:999px; font-size:7.5pt; font-weight:600; font-family:'Manrope',sans-serif; letter-spacing:0.02em; }
+  .pill.gold{ background:var(--gold-bg); color:var(--gold-2); }
+  .pill.navy{ background:#E6ECFB; color:var(--navy); }
+  .pill.ok{ background:var(--green-bg); color:var(--green); }
+  .pill.warn{ background:var(--amber-bg); color:var(--amber); }
+  .pill.bad{ background:var(--red-bg); color:var(--red); }
+  .pill.teal{ background:var(--teal-bg); color:var(--teal); }
+  .pill.purple{ background:var(--purple-bg); color:var(--purple); }
+  .pill.ghost{ background:var(--n100); color:var(--ink-3); }
+  .pill.dark{ background:var(--navy); color:#fff; }
+  .section-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:5pt; }
+  .section-head .label{ text-align:right; font-size:8.5pt; color:var(--ink-3); text-transform:uppercase; letter-spacing:0.12em; font-weight:700; }
+  .pagefoot{ display:flex; justify-content:space-between; color:var(--ink-4); font-size:8pt; padding-top:7pt; border-top:1px solid var(--n200); margin-top:14pt; font-family:'Manrope',sans-serif; letter-spacing:0.08em; text-transform:uppercase; }
+  .note{ background:var(--gold-soft); border-left:3px solid var(--gold); padding:8pt 11pt; border-radius:4pt; font-size:9.5pt; color:var(--ink-2); }
+  .note strong{ color:var(--navy); }
+  .screen-card{ display:grid; grid-template-columns:280pt 1fr; gap:16pt; border:1px solid var(--n200); border-radius:10pt; padding:14pt 14pt; background:#fff; margin-bottom:14pt; }
+  .screen-card:last-child{ margin-bottom:0; }
+  .screen-card .phone{ display:flex; align-items:flex-start; justify-content:center; }
+  .screen-card .desc{ min-width:0; }
+  .screen-card .desc .cap{ font-family:'JetBrains Mono',monospace; font-size:8pt; color:var(--gold-2); font-weight:600; background:var(--gold-soft); border:1px solid var(--gold-bg); border-radius:4pt; padding:2pt 7pt; display:inline-block; margin-bottom:6pt; }
+  .screen-card .desc h4{ font-size:11.5pt; margin-bottom:4pt; line-height:1.25; }
+  .screen-card .desc p.body{ font-size:9.5pt; color:var(--ink-2); line-height:1.55; margin:0 0 8pt; }
+  .screen-card .desc .label{ font-family:'Manrope',sans-serif; font-size:7.5pt; font-weight:700; color:var(--navy); text-transform:uppercase; letter-spacing:0.08em; margin-top:7pt; margin-bottom:2pt; }
+  .screen-card .desc ul{ margin:2pt 0 6pt; padding-left:14pt; }
+  .screen-card .desc ul li{ font-size:9pt; color:var(--ink-2); line-height:1.5; }
+  .screen-card .desc ul li::marker{ color:var(--gold); }
+  .screen-card.citizen{ border-color:#A5F3FC; background:linear-gradient(180deg, var(--teal-soft), #fff); }
+  .screen-card.citizen .desc .cap{ background:var(--teal-bg); color:var(--teal); border-color:#A5F3FC; }
+  .group-title{ font-family:'Manrope',sans-serif; font-size:10pt; font-weight:700; color:var(--navy); text-transform:uppercase; letter-spacing:0.1em; margin:10pt 0 8pt; padding-left:8pt; border-left:3px solid var(--gold); }
+  svg .lbl{ font-family:'Inter',sans-serif; font-size:8.5pt; fill:var(--ink-2); font-weight:500; }
+  svg .lbl-sm{ font-family:'Inter',sans-serif; font-size:7.5pt; fill:var(--ink-3); }
+  svg .lbl-strong{ font-family:'Manrope',sans-serif; font-size:9pt; fill:var(--navy); font-weight:700; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute;">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#94A3B8"/></marker>
+    <marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#D4A017"/></marker>
+    <linearGradient id="navyG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1C3FA3"/><stop offset="1" stop-color="#0D2461"/></linearGradient>
+    <linearGradient id="goldG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#FBE7B0"/><stop offset="1" stop-color="#F5D88A"/></linearGradient>
+    <linearGradient id="tealG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#0E7490"/><stop offset="1" stop-color="#0D2461"/></linearGradient>
+    <pattern id="qrPattern" x="0" y="0" width="6" height="6" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="3" height="3" fill="#0B1220"/>
+      <rect x="3" y="3" width="3" height="3" fill="#0B1220"/>
+    </pattern>
+    <filter id="phoneShadow" x="-20%" y="-10%" width="140%" height="120%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-opacity="0.18"/>
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-opacity="0.10"/>
+    </filter>
+    <g id="statusbar">
+      <text x="22" y="36" font-family="Inter" font-size="8.5" font-weight="700" fill="#0B1220">9:41</text>
+      <g transform="translate(220,28)">
+        <rect x="0" y="4" width="2" height="4" rx="0.5" fill="#0B1220"/>
+        <rect x="3" y="2" width="2" height="6" rx="0.5" fill="#0B1220"/>
+        <rect x="6" y="0" width="2" height="8" rx="0.5" fill="#0B1220"/>
+        <path d="M14,6 Q18,2 22,6" stroke="#0B1220" stroke-width="1" fill="none"/>
+        <rect x="28" y="2" width="18" height="7" rx="1.5" stroke="#0B1220" stroke-width="0.8" fill="none"/>
+        <rect x="30" y="3.5" width="13" height="4" rx="0.5" fill="#0B1220"/>
+      </g>
+    </g>
+  </defs>
+</svg>
+
+<!-- ================== COVER ================== -->
+<section class="cover page">
+  <div class="grid-bg"></div>
+  <div class="star"></div>
+  <span class="badge">Feature Walkthrough &middot; Citizen App &middot; §C0 &middot; first of 8</span>
+  <h1>Get Started</h1>
+  <h2>Lakshmi installs the app at 7 PM and at 7:03 PM she has a Citizen Reference Number that follows her for life.</h2>
+  <p class="sub">Citizens are not party members; they don't hold hierarchy data; the friction bar for onboarding is below the keyboard. Phone OTP only — <em>no PIN, no biometric, no eight-screen tutorial</em>. The home screen says "Hi Lakshmi" because that's the first thing she earned by giving us a phone number. Optional EPIC link unlocks scheme matching (§C4) but doesn't gate anything else; citizens without EPIC still get a Citizen Reference Number. The CRN — formatted <code style="color:#FBE7B0; background:rgba(255,255,255,0.08);">NCP-PUN-WAK-08421</code> — ties this person to a ward and to a trusted Sakhi, and survives phone changes, rep rebindings, address shifts within the constituency. Five onboarding paths converge on the same CRN: self-signup through the app, QR poster at the ward office, worker-assisted enrollment for elderly citizens, missed-call IVR for citizens unsure of the app, share-from-friend for housing-society word-of-mouth. 20 screens; mobile-only; the front door to every other Citizen feature (§C1 grievance, §C2 tracker, §C3 representatives, §C4 schemes, §C5 events, §C6 SOS, §C7 profile).</p>
+
+  <div class="cover-stat">
+    <div class="stat"><div class="num">20</div><div class="lab">screens</div></div>
+    <div class="stat"><div class="num">10</div><div class="lab">capabilities</div></div>
+    <div class="stat"><div class="num">5</div><div class="lab">onboarding paths</div></div>
+    <div class="stat"><div class="num">no PIN</div><div class="lab">phone OTP only</div></div>
+    <div class="stat"><div class="num">CRN</div><div class="lab">portable for life</div></div>
+  </div>
+
+  <div class="cover-chips">
+    <span class="chip">Citizen &middot; downloads · OTP · ward · CRN issued · home</span>
+    <span class="chip">QR poster &middot; ward office walls · health camps · mandi</span>
+    <span class="chip">Worker-assisted &middot; elderly / low-literacy via Sakhi</span>
+    <span class="chip">Missed call &middot; SMS deep-link · no airtime</span>
+    <span class="chip">Migrate &middot; old phone OTP + CRN + DOB · history follows</span>
+  </div>
+
+  <div class="meta">
+    <div>NCPConnect &middot; §C0 Citizen Get Started</div>
+    <div>v2 layout &middot; 2026-05-22 &middot; internal</div>
+  </div>
+</section>
+
+<!-- ================== SECTION 1 · SUMMARY ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 1</span><h2>Low friction by design — citizens aren't holding hierarchy data; the CRN does the rest</h2></div><div class="label">Cover &amp; summary</div></div>
+  <div class="rule"></div>
+
+  <p class="lede">The Leader App optimised for security under load — PINs, sessions, signature capture, delegation audit. The Citizen App optimises for the opposite: <em>the lowest-friction path that still produces a usable identity</em>. A citizen doesn't have an internal-elections committee chasing them about onboarding; they have a leaky tap, a missing pension, a school-admission question, or a rally they want to attend. The §C0 design bet is that <strong>phone OTP is enough security for a non-hierarchical user</strong>, and that anything more (PIN, bio, profile photo, EPIC verify upfront) drives drop-off without adding meaningful protection. EPIC verification (C0.3) is optional but rewarded — it unlocks scheme matching (§C4). Ward selection (C0.4) is auto-detected when EPIC is verified, pre-filled from QR posters, or manually picked from a fallback list. The CRN (C0.6) is the one structural artefact: a permanent identifier that ties this person to a ward and a trusted worker, survives phone changes (C0.10), and threads through every downstream feature — grievances raised in §C1 carry the CRN, scheme applications in §C4 use the CRN, rep rebindings in §C3 preserve CRN history. The CRN is to the Citizen App what assignment is to the Leader App: the spine artefact every other capability reads.</p>
+
+  <div class="grid-2" style="margin-top:6pt;">
+    <div class="card tinted">
+      <h4>How §C0 reads the spine</h4>
+      <p class="micro" style="margin-top:4pt;">Ward selection (C0.4) reads <strong>§9.10 geography master</strong> for the LGD ward list. Auto-detect via EPIC reads <strong>§10 voter master</strong> for the booth-to-ward mapping. CRN issuance reads <strong>§2 spine</strong> to bind the citizen to a Booth Cmt (the Sakhi assigned to that booth becomes the citizen's default primary worker per §1.21 + C3.7). QR-poster onboarding (C0.7) reads pre-filled ward + constituency from a §9.7-issued tenant + §9.11 constituency master. Worker-assisted (C0.8) mirrors Leader §0.16 — the worker fills basics on their Leader app under their Booth Vol assignment (§2.5) and §10.22-style attribution preserves the assist event. Missed-call IVR (C0.9) reads §9.7 tenant config for the published number and §9.11 constituency for the SMS deep-link parameters. Migration (C0.10) preserves the CRN unchanged across phone changes — the CRN is independent of the device.</p>
+    </div>
+    <div class="card gold">
+      <h4>What this enables for the citizen</h4>
+      <p class="micro" style="margin-top:4pt;"><strong>Onboarding in under 3 minutes.</strong> Phone OTP → ward pick → CRN issued. Lakshmi's first interaction with the platform is an answer to "Hi Lakshmi, how can we help?" — not a settings wizard.</p>
+      <p class="micro"><strong>The CRN is hers for life.</strong> New phone, new address within constituency, new primary worker after a rebind — the CRN stays. Grievance history, scheme history, RSVP history, rep-binding history all follow it.</p>
+      <p class="micro"><strong>No barrier for the digitally-unsure.</strong> Worker-assisted onboarding via a trusted Sakhi for elderly citizens; missed-call IVR for citizens unsure of the app store; QR poster at the ward office for walk-ups. Five paths, one CRN.</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:14pt;">Capability index — 10 capabilities</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:14%;">#</th><th style="width:24%;">Capability</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">C0.1</td><td><strong>Splash &middot; welcome</strong></td><td>Branded greeting · constituency badge auto-detected from cell tower or default. Sets language preference defaulting to OS locale.</td></tr>
+      <tr><td class="mono">C0.2</td><td><strong>Phone + OTP</strong></td><td>Phone number entry + 6-digit OTP with auto-fill from SMS. The only auth credential the citizen ever provides.</td></tr>
+      <tr><td class="mono">C0.3</td><td><strong>Verify EPIC · optional</strong></td><td>Skippable — but unlocks §C4 scheme matching. Citizens without EPIC still get a CRN; can verify EPIC later from §C7 profile.</td></tr>
+      <tr><td class="mono">C0.4</td><td><strong>Pick your ward</strong></td><td>Auto-detected from EPIC when verified · QR-poster path pre-fills · manual fallback list always available with type-ahead.</td></tr>
+      <tr><td class="mono">C0.5</td><td><strong>Home screen</strong></td><td>"Hi Lakshmi · How can we help?" — links to all 7 other features · CRN visible at top · designed for one-tap navigation.</td></tr>
+      <tr><td class="mono">C0.6</td><td><strong>CRN issued</strong></td><td>Format: <code>NCP-{constituency}-{ward}-{6-digit}</code> · shown after first onboarding · used everywhere identity is needed (grievance receipts, scheme apps, RSVPs, SMS).</td></tr>
+      <tr><td class="mono">C0.7</td><td><strong>QR-poster onboarding</strong></td><td>Scan flow — opens app with ward + constituency pre-filled. Used on ward-office walls, health camps, mandi areas.</td></tr>
+      <tr><td class="mono">C0.8</td><td><strong>Worker-assisted onboarding</strong></td><td>Mirror of Leader §0.16 — Sakhi fills basics on her Leader app · citizen takes OTP on their own phone. Custodial CRN option for citizens with no phone (transferable later via C0.10).</td></tr>
+      <tr><td class="mono">C0.9</td><td><strong>Missed-call / IVR onboarding</strong></td><td>Citizen rings a published number, call drops, SMS deep-link arrives. Tapping the link opens app pre-onboarded with constituency hint.</td></tr>
+      <tr><td class="mono">C0.10</td><td><strong>Recover / migrate on new phone</strong></td><td>Phone change → OTP on old SIM (if active) OR OTP on new + CRN + DOB → migrate. Full history follows the CRN.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note" style="margin-top:14pt;"><strong>The §C0 design bet.</strong> Many citizen-facing apps from Indian governments and parties optimise the onboarding flow for completeness — every field captured upfront, every consent screen rendered, every tutorial slide shown. §C0 inverts: <em>capture only what's necessary to issue a CRN; defer everything else to first-use of a specific feature</em>. Lakshmi gets a CRN and lands on the home screen; she doesn't see C4's scheme matching until she taps into Schemes (which then prompts EPIC verify in context). She doesn't see profile photo upload until she's in C7 settings looking at her profile. The cost is more in-feature prompts; the payoff is dramatically lower drop-off in the first 3 minutes — which is where 80% of citizen app abandonment happens.</div>
+
+  <div class="pagefoot"><span>§C0 Citizen Get Started</span><span>01 &middot; Summary</span></div>
+</section>
+
+<!-- ================== SECTION 2 · FLOW ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 2</span><h2>The flow — 5 onboarding paths converge on CRN, ward binding, default Sakhi</h2></div><div class="label">5 paths · 1 CRN · binding flow</div></div>
+  <div class="rule"></div>
+  <p class="lede">Whatever path Lakshmi takes — self-signup app, scanning a QR at the ward office, sitting with Sakhi Priya, calling a published number, or following a friend's WhatsApp link — the system converges them all on the same merged flow: phone OTP → optional EPIC verify → ward selection → CRN issuance → bind to the Sakhi of that booth → home screen. The CRN is the artefact every path produces. The merged flow is what the screens in Section 3 walk through.</p>
+
+  <svg viewBox="0 0 760 400" width="100%" style="margin-top:4pt;">
+    <!-- Lane 1 · Entry paths -->
+    <rect x="0" y="20" width="760" height="60" fill="#FFF5DC" rx="6"/>
+    <rect x="0" y="20" width="180" height="60" fill="#F5D88A" opacity="0.55" rx="6"/>
+    <text x="14" y="42" font-family="Manrope" font-size="9" font-weight="700" fill="#B58610" letter-spacing="0.06em">5 ENTRY PATHS</text>
+    <text x="14" y="58" font-family="Inter" font-size="7.5" font-weight="600" fill="#8B5A09">A · B · C · D · E</text>
+    <text x="14" y="70" font-family="Inter" font-size="7" fill="#8B5A09">all → merged flow</text>
+
+    <!-- Lane 2 · Merged auth -->
+    <rect x="0" y="90" width="760" height="60" fill="#CFFAFE" rx="6"/>
+    <rect x="0" y="90" width="180" height="60" fill="#A5F3FC" opacity="0.5" rx="6"/>
+    <text x="14" y="112" font-family="Manrope" font-size="9" font-weight="700" fill="#0E7490" letter-spacing="0.06em">MERGED AUTH</text>
+    <text x="14" y="128" font-family="Inter" font-size="7.5" font-weight="600" fill="#0E7490">phone OTP only · §C0.2</text>
+    <text x="14" y="140" font-family="Inter" font-size="7" fill="#0E7490">no PIN · no bio</text>
+
+    <!-- Lane 3 · Ward + CRN -->
+    <rect x="0" y="160" width="760" height="60" fill="#E6ECFB" rx="6"/>
+    <rect x="0" y="160" width="180" height="60" fill="#C7D3F0" opacity="0.55" rx="6"/>
+    <text x="14" y="182" font-family="Manrope" font-size="9" font-weight="700" fill="#0D2461" letter-spacing="0.06em">WARD + CRN</text>
+    <text x="14" y="198" font-family="Inter" font-size="7.5" font-weight="600" fill="#1C3FA3">§C0.4 + §C0.6</text>
+    <text x="14" y="210" font-family="Inter" font-size="7" fill="#1C3FA3">reads §9.10 + §10</text>
+
+    <!-- Lane 4 · Spine bind -->
+    <rect x="0" y="230" width="760" height="60" fill="#F0FDF4" rx="6"/>
+    <rect x="0" y="230" width="180" height="60" fill="#BBF7D0" opacity="0.45" rx="6"/>
+    <text x="14" y="252" font-family="Manrope" font-size="9" font-weight="700" fill="#15803D" letter-spacing="0.06em">SPINE BIND</text>
+    <text x="14" y="268" font-family="Inter" font-size="7.5" font-weight="600" fill="#15803D">CRN → ward → Sakhi</text>
+    <text x="14" y="280" font-family="Inter" font-size="7" fill="#15803D">default primary worker</text>
+
+    <!-- Lane 5 · Home + downstream -->
+    <rect x="0" y="300" width="760" height="60" fill="#EDE9FE" rx="6"/>
+    <rect x="0" y="300" width="180" height="60" fill="#DDD6FE" opacity="0.55" rx="6"/>
+    <text x="14" y="322" font-family="Manrope" font-size="9" font-weight="700" fill="#7C3AED" letter-spacing="0.06em">HOME · §C0.5</text>
+    <text x="14" y="338" font-family="Inter" font-size="7.5" font-weight="600" fill="#7C3AED">"Hi Lakshmi · how help?"</text>
+    <text x="14" y="350" font-family="Inter" font-size="7" fill="#7C3AED">→ §C1–§C7 all unlocked</text>
+
+    <line x1="180" y1="20" x2="180" y2="360" stroke="rgba(15,23,42,0.10)" stroke-width="1"/>
+
+    <!-- 5 entry paths (Step 1 area) - stacked compact -->
+    <g transform="translate(200,28)">
+      <rect x="0" y="0" width="100" height="20" rx="4" fill="#FBE7B0" stroke="#D4A017"/>
+      <text x="6" y="13" font-family="Manrope" font-size="7" font-weight="800" fill="#B58610">A · SELF-SIGNUP</text>
+
+      <rect x="110" y="0" width="100" height="20" rx="4" fill="#FBE7B0" stroke="#D4A017"/>
+      <text x="116" y="13" font-family="Manrope" font-size="7" font-weight="800" fill="#B58610">B · QR POSTER</text>
+
+      <rect x="220" y="0" width="106" height="20" rx="4" fill="#FBE7B0" stroke="#D4A017"/>
+      <text x="226" y="13" font-family="Manrope" font-size="7" font-weight="800" fill="#B58610">C · WORKER-ASSIST</text>
+
+      <rect x="336" y="0" width="100" height="20" rx="4" fill="#FBE7B0" stroke="#D4A017"/>
+      <text x="342" y="13" font-family="Manrope" font-size="7" font-weight="800" fill="#B58610">D · MISSED-CALL</text>
+
+      <rect x="446" y="0" width="106" height="20" rx="4" fill="#FBE7B0" stroke="#D4A017"/>
+      <text x="452" y="13" font-family="Manrope" font-size="7" font-weight="800" fill="#B58610">E · SHARE-FRIEND</text>
+
+      <!-- short descriptions -->
+      <text x="50" y="36" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#475569">phone install</text>
+      <text x="160" y="36" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#475569">scan ward QR</text>
+      <text x="273" y="36" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#475569">Sakhi adds via §0.16</text>
+      <text x="386" y="36" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#475569">ring → SMS link</text>
+      <text x="499" y="36" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#475569">WhatsApp deep-link</text>
+
+      <text x="280" y="56" text-anchor="middle" font-family="Inter" font-size="7" font-style="italic" fill="#94A3B8">→ all 5 converge on phone OTP →</text>
+    </g>
+
+    <!-- Step 2: OTP merged -->
+    <line x1="420" y1="80" x2="420" y2="104" stroke="#D4A017" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+    <circle cx="420" cy="120" r="14" fill="#0E7490"/>
+    <text x="420" y="124" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">2</text>
+    <text x="200" y="116" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">Phone OTP (§C0.2)</text>
+    <text x="200" y="128" font-family="Inter" font-size="7" fill="#475569">6-digit · auto-fill from SMS · the only auth credential ever asked</text>
+    <text x="200" y="140" font-family="Inter" font-size="7" fill="#475569">Worker-assisted (C) — citizen takes OTP on their own phone; no exception</text>
+
+    <line x1="420" y1="134" x2="420" y2="174" stroke="#D4A017" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+
+    <!-- Step 3: Optional EPIC + ward -->
+    <circle cx="420" cy="190" r="14" fill="#1C3FA3"/>
+    <text x="420" y="194" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">3</text>
+    <text x="200" y="184" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">EPIC verify (§C0.3 optional · skip allowed) + ward pick (§C0.4)</text>
+    <text x="200" y="196" font-family="Inter" font-size="7" fill="#475569">QR path (B) ward pre-filled · EPIC verify auto-detects ward via §10 voter master</text>
+    <text x="200" y="207" font-family="Inter" font-size="7" fill="#475569">manual ward picker as fallback · auto-suggest constituency via cell tower / geo-IP</text>
+
+    <line x1="420" y1="204" x2="420" y2="244" stroke="#D4A017" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+
+    <!-- Step 4: CRN + spine bind -->
+    <circle cx="420" cy="260" r="14" fill="#16A34A"/>
+    <text x="420" y="264" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">4</text>
+    <text x="200" y="254" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">CRN issued (§C0.6) · format NCP-PUN-WAK-08421</text>
+    <text x="200" y="266" font-family="Inter" font-size="7" fill="#475569">portable for life · survives phone change · CRN binds to ward node in §2 spine</text>
+    <text x="200" y="277" font-family="Inter" font-size="7" fill="#475569">default primary worker = Sakhi of Booth Cmt for that ward · §1.21 binding</text>
+
+    <line x1="420" y1="274" x2="420" y2="314" stroke="#D4A017" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+
+    <!-- Step 5: Home -->
+    <circle cx="420" cy="330" r="14" fill="#7C3AED"/>
+    <text x="420" y="334" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">5</text>
+    <text x="200" y="324" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">Home screen · "Hi Lakshmi · how can we help?" (§C0.5)</text>
+    <text x="200" y="336" font-family="Inter" font-size="7" fill="#475569">all 7 other features available · CRN visible top · 3 most-likely actions surfaced</text>
+    <text x="200" y="347" font-family="Inter" font-size="7" fill="#475569">push notification permission requested in-context when §C2 / §C6 tapped</text>
+
+    <!-- Migration path (separate) -->
+    <line x1="586" y1="330" x2="600" y2="330" stroke="#94A3B8" stroke-width="1.1" stroke-dasharray="2 2" fill="none"/>
+    <circle cx="620" cy="330" r="14" fill="#D97706"/>
+    <text x="620" y="335" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#fff">⇄</text>
+    <text x="642" y="324" font-family="Inter" font-size="8" font-weight="700" fill="#D97706">§C0.10 migrate</text>
+    <text x="642" y="336" font-family="Inter" font-size="7" fill="#475569">new phone</text>
+    <text x="642" y="347" font-family="Inter" font-size="7" fill="#475569">CRN follows</text>
+  </svg>
+
+  <div class="pagefoot"><span>§C0 Citizen Get Started</span><span>02 &middot; The flow</span></div>
+</section>
+
+<!-- ================== SECTION 3 · MOBILE · PART 1 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 1 of 4</span><h2>Splash &amp; welcome &middot; language picker + constituency auto-detect</h2></div><div class="label">§C0.1 + OS-locale defaults</div></div>
+  <div class="rule"></div>
+  <p class="lede">First screen Lakshmi sees after install. The branded greeting sets tone immediately — this is a party-affiliated app, not a government portal. Constituency badge auto-detected from cell tower or IP; if wrong, one tap to change. Language picker defaults to OS locale (Marathi for ~84% of Pune Cantonment users); the picker is visible at the top so the citizen sees the choice without going hunting for it.</p>
+
+  <div class="group-title">A · First-run experience</div>
+
+  <!-- =============== SCREEN CARD 1 · §C0.1 Splash =============== -->
+  <div class="screen-card citizen">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="url(#tealG)"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <!-- top language picker -->
+        <rect x="22" y="60" width="120" height="22" rx="11" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.3)"/>
+        <text x="82" y="74" text-anchor="middle" font-family="Manrope" font-size="8.5" font-weight="800" fill="#FBE7B0">मराठी ▾</text>
+        <text x="200" y="74" font-family="Inter" font-size="7" fill="#cdd6f4">हिंदी · English</text>
+
+        <!-- N logo (large) -->
+        <circle cx="140" cy="180" r="60" fill="#FBE7B0"/>
+        <text x="140" y="200" text-anchor="middle" font-family="Manrope" font-size="56" font-weight="800" fill="#0D2461">N</text>
+
+        <!-- title in Marathi -->
+        <text x="140" y="288" text-anchor="middle" font-family="Manrope" font-size="22" font-weight="800" fill="#fff">NCPConnect</text>
+        <text x="140" y="312" text-anchor="middle" font-family="Manrope" font-size="13" font-weight="600" fill="#FBE7B0">तुमचा आवाज · तुमच्या वार्डात</text>
+        <text x="140" y="326" text-anchor="middle" font-family="Inter" font-size="9" fill="#cdd6f4">Your voice · in your ward</text>
+
+        <!-- constituency badge -->
+        <rect x="40" y="364" width="200" height="46" rx="10" fill="rgba(212,160,23,0.2)" stroke="#D4A017"/>
+        <text x="140" y="382" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#FBE7B0" letter-spacing="0.5">तुमचा मतदारसंघ</text>
+        <text x="140" y="397" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#fff">पुणे छावणी विधानसभा</text>
+        <text x="140" y="406" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#cdd6f4">auto-detected from your location · tap to change</text>
+
+        <!-- value props -->
+        <g transform="translate(22,440)">
+          <circle cx="10" cy="10" r="9" fill="#FBE7B0"/>
+          <text x="10" y="13" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#0D2461">📢</text>
+          <text x="26" y="13" font-family="Inter" font-size="8.5" font-weight="600" fill="#fff">तक्रार नोंदवा · आढावा घ्या</text>
+
+          <circle cx="10" cy="36" r="9" fill="#FBE7B0"/>
+          <text x="10" y="39" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#0D2461">🏛</text>
+          <text x="26" y="39" font-family="Inter" font-size="8.5" font-weight="600" fill="#fff">तुमचे लोकप्रतिनिधी पहा</text>
+
+          <circle cx="10" cy="62" r="9" fill="#FBE7B0"/>
+          <text x="10" y="65" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#0D2461">📋</text>
+          <text x="26" y="65" font-family="Inter" font-size="8.5" font-weight="600" fill="#fff">योजना · आरोग्य · सहाय्य</text>
+        </g>
+
+        <!-- CTA -->
+        <rect x="22" y="522" width="236" height="36" rx="18" fill="#D4A017"/>
+        <text x="140" y="545" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#0D2461">सुरू करा · Get started</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§C0.1 · Splash · Welcome</span>
+      <h4>Branded greeting · constituency auto-detected · Marathi default · three value props</h4>
+      <p class="body">Lakshmi's first impression must answer two questions in under 5 seconds: "what does this app do for me?" and "is it relevant to where I live?" The constituency badge (gold) answers the second by auto-detecting "पुणे छावणी विधानसभा" (Pune Cantonment Vidhan Sabha) from her cell-tower location. The three value props below the badge use icons + short Marathi phrases to set expectations — file complaints, find your representatives, schemes/health/help. The Marathi tagline "तुमचा आवाज · तुमच्या वार्डात" (your voice, in your ward) is the emotional hook. Language picker visible at the top because the OS-locale default may be wrong (a citizen with English OS who prefers reading Marathi).</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Language picker (top) → switches every subsequent screen and stored preference</li>
+        <li>Constituency badge tap → manual override picker (full Maharashtra list, type-ahead)</li>
+        <li><em>Get started</em> → C0.2 phone OTP screen</li>
+        <li>Long-press logo (dev only) → about + version + license info (also accessible from §C7)</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>If geo-IP returns wrong constituency (VPN / poor cell signal) → manual override visible inline</li>
+        <li>If OS locale is en-IN → Marathi still defaulted (Pune-region convention); user can switch</li>
+        <li>Re-installed app (same phone) → splash skipped; restored via §C0.10 migration prompt</li>
+        <li>App in airplane mode → splash renders fully (cached); CTA disabled until network returns</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C0 Citizen Get Started</span><span>03 &middot; Mobile · part 1a</span></div>
+</section>
+
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 1 (cont.)</span><h2>Phone + OTP &middot; the one credential the citizen ever provides</h2></div><div class="label">§C0.2</div></div>
+  <div class="rule"></div>
+
+  <!-- =============== SCREEN CARD 2 · §C0.2 Phone + OTP =============== -->
+  <div class="screen-card citizen">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#F8FAFC"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#0E7490">‹  मागे</text>
+        <text x="248" y="76" text-anchor="end" font-family="Manrope" font-size="9" font-weight="700" fill="#0E7490">मराठी ▾</text>
+
+        <!-- progress dots -->
+        <g transform="translate(22,92)">
+          <circle cx="6" cy="6" r="5" fill="#16A34A"/>
+          <text x="6" y="9" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#fff">✓</text>
+          <line x1="14" y1="6" x2="84" y2="6" stroke="#16A34A" stroke-width="1"/>
+          <circle cx="92" cy="6" r="5" fill="#D4A017"/>
+          <text x="92" y="9" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#0D2461">2</text>
+          <line x1="100" y1="6" x2="170" y2="6" stroke="#CBD5E1" stroke-width="1"/>
+          <circle cx="178" cy="6" r="5" fill="#fff" stroke="#CBD5E1"/>
+          <text x="178" y="9" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="700" fill="#94A3B8">3</text>
+          <line x1="186" y1="6" x2="232" y2="6" stroke="#CBD5E1" stroke-width="1"/>
+          <circle cx="240" cy="6" r="5" fill="#fff" stroke="#CBD5E1"/>
+          <text x="240" y="9" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="700" fill="#94A3B8">4</text>
+          <text x="6" y="22" font-family="Inter" font-size="6.5" fill="#15803D">सुरुवात</text>
+          <text x="92" y="22" text-anchor="middle" font-family="Inter" font-size="6.5" font-weight="700" fill="#B58610">फोन</text>
+          <text x="178" y="22" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#94A3B8">वॉर्ड</text>
+          <text x="240" y="22" text-anchor="end" font-family="Inter" font-size="6.5" fill="#94A3B8">तयार</text>
+        </g>
+
+        <!-- title -->
+        <text x="22" y="140" font-family="Manrope" font-size="18" font-weight="800" fill="#0D2461">तुमचा फोन नंबर</text>
+        <text x="22" y="156" font-family="Inter" font-size="9" fill="#475569">OTP पाठवण्यासाठी · तुमचा एकमेव पासवर्ड हाच</text>
+
+        <!-- phone input -->
+        <rect x="22" y="174" width="236" height="48" rx="10" fill="#fff" stroke="#0E7490" stroke-width="1.5"/>
+        <rect x="32" y="186" width="46" height="24" rx="6" fill="#F8FAFC"/>
+        <text x="55" y="202" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="700" fill="#0D2461">+91</text>
+        <text x="88" y="204" font-family="Manrope" font-size="16" font-weight="800" fill="#0D2461">98223 45678</text>
+
+        <!-- trust note -->
+        <rect x="22" y="232" width="236" height="42" rx="8" fill="#DCFCE7" stroke="#BBF7D0"/>
+        <text x="32" y="248" font-family="Manrope" font-size="6.5" font-weight="800" fill="#15803D" letter-spacing="0.5">🔒 खाजगी आणि सुरक्षित</text>
+        <text x="32" y="260" font-family="Inter" font-size="8" font-weight="600" fill="#0D2461">तुमचा नंबर तुमच्या पक्षाच्या डेटाबेसमध्येच राहील</text>
+        <text x="32" y="270" font-family="Inter" font-size="7" fill="#15803D">कोणत्याही जाहिरातदार किंवा बाहेरील पक्षाला दिला जाणार नाही</text>
+
+        <!-- T&C -->
+        <text x="22" y="296" font-family="Inter" font-size="8" fill="#475569">पुढे जाऊन तुम्ही <tspan fill="#1C3FA3" font-weight="700">अटी व नियम</tspan> स्वीकारता.</text>
+
+        <!-- send OTP CTA -->
+        <rect x="22" y="312" width="236" height="40" rx="20" fill="#0D2461"/>
+        <text x="140" y="336" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#FBE7B0">OTP पाठवा · Send OTP</text>
+
+        <!-- alternative paths -->
+        <text x="140" y="376" text-anchor="middle" font-family="Inter" font-size="7.5" font-weight="700" fill="#475569" letter-spacing="0.2">किंवा</text>
+
+        <g transform="translate(22,388)">
+          <rect x="0" y="0" width="236" height="40" rx="10" fill="#fff" stroke="#CBD5E1"/>
+          <text x="14" y="22" font-family="Manrope" font-size="13" fill="#0E7490">⊞</text>
+          <text x="38" y="20" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">QR स्कॅन करा · §C0.7</text>
+          <text x="38" y="30" font-family="Inter" font-size="6.5" fill="#475569">ward office posters · health camps</text>
+
+          <rect x="0" y="46" width="236" height="40" rx="10" fill="#fff" stroke="#CBD5E1"/>
+          <text x="14" y="68" font-family="Manrope" font-size="13" fill="#0E7490">☎</text>
+          <text x="38" y="66" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">मिस-कॉल लावा · §C0.9</text>
+          <text x="38" y="76" font-family="Inter" font-size="6.5" fill="#475569">020-XXXX-1234 · ring + drop · SMS arrives</text>
+
+          <rect x="0" y="92" width="236" height="40" rx="10" fill="#fff" stroke="#CBD5E1"/>
+          <text x="14" y="114" font-family="Manrope" font-size="13" fill="#0E7490">⇄</text>
+          <text x="38" y="112" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">मला आधीच CRN आहे · §C0.10</text>
+          <text x="38" y="122" font-family="Inter" font-size="6.5" fill="#475569">restore from old phone · migrate device</text>
+        </g>
+
+        <text x="140" y="544" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#94A3B8">कोणताही पिन नाही · कोणतीही बायोमेट्रिक नाही · फक्त OTP</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§C0.2 · Phone + OTP · the only credential</span>
+      <h4>Single phone input · trust banner · 3 alternative onboarding paths · no PIN ever</h4>
+      <p class="body">The friction-design centrepiece. One input field; one CTA. The 4-step progress dots at the top give Lakshmi a sense of how long this will take ("phone → ward → ready" is just 3 more taps). The trust banner in green is non-negotiable for Indian citizen apps where data-privacy distrust is the #1 reason for abandonment — explicit promise that her phone number stays in the party's database, not sold to advertisers. Below the primary OTP CTA, three alternative paths visible at the same level: QR scan (§C0.7) for citizens standing in front of a ward-office poster, missed-call (§C0.9) for citizens unsure of the app, restore-CRN (§C0.10) for users on a new phone with an existing account. The "no PIN, no biometric" footer is the second trust signal — citizens explicitly don't have to remember anything.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Phone field auto-formats with spaces (98223 45678); only digits accepted; +91 fixed</li>
+        <li><em>Send OTP</em> → 6-digit code via SMS; next screen has auto-fill from SMS via Android API + iOS autofill; resend after 30s countdown</li>
+        <li><em>QR scan</em> → camera permission then code scanner; opens directly to §C0.7 with ward pre-filled</li>
+        <li><em>मिस-कॉल लावा</em> → tap reveals the published number; user dials, call drops, SMS deep-link arrives</li>
+        <li><em>मला आधीच CRN आहे</em> → §C0.10 migration flow with old phone OTP OR CRN+DOB option</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>Invalid Indian mobile (non-6/7/8/9 starting) → inline red error before send</li>
+        <li>OTP throttle (3 sends per 10 min per number) → cool-off countdown shown</li>
+        <li>Number already exists with CRN → quietly migrates to §C0.10 path with "looks like you have an account"</li>
+        <li>SMS auto-fill blocked by OS → manual 6-digit entry keypad with paste-from-clipboard</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C0 Citizen Get Started</span><span>04 &middot; Mobile · part 1b</span></div>
+</section>
+
+<!-- ================== SECTION 3 · MOBILE · PART 2 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 2 of 4</span><h2>EPIC verify (optional) &amp; ward pick &middot; auto-detected when possible</h2></div><div class="label">§C0.3 + §C0.4</div></div>
+  <div class="rule"></div>
+  <p class="lede">After OTP, Lakshmi reaches the ward + EPIC screen. EPIC verification is optional but rewarded — citizens who verify unlock §C4 scheme matching and get their ward auto-detected from the voter master. Citizens who skip still get a CRN; ward is picked manually. The screen design makes the skip easy and the verify path frictionless when the user chooses it.</p>
+
+  <div class="group-title">B · Identity + ward binding</div>
+
+  <!-- =============== SCREEN CARD 3 · §C0.3 + §C0.4 EPIC + Ward =============== -->
+  <div class="screen-card citizen">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#F8FAFC"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#0E7490">‹  मागे</text>
+        <text x="248" y="76" text-anchor="end" font-family="Manrope" font-size="9" font-weight="700" fill="#0E7490">मराठी ▾</text>
+
+        <!-- progress dots -->
+        <g transform="translate(22,92)">
+          <circle cx="6" cy="6" r="5" fill="#16A34A"/>
+          <text x="6" y="9" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#fff">✓</text>
+          <line x1="14" y1="6" x2="84" y2="6" stroke="#16A34A" stroke-width="1"/>
+          <circle cx="92" cy="6" r="5" fill="#16A34A"/>
+          <text x="92" y="9" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#fff">✓</text>
+          <line x1="100" y1="6" x2="170" y2="6" stroke="#16A34A" stroke-width="1"/>
+          <circle cx="178" cy="6" r="5" fill="#D4A017"/>
+          <text x="178" y="9" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#0D2461">3</text>
+          <line x1="186" y1="6" x2="232" y2="6" stroke="#CBD5E1" stroke-width="1"/>
+          <circle cx="240" cy="6" r="5" fill="#fff" stroke="#CBD5E1"/>
+          <text x="240" y="9" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="700" fill="#94A3B8">4</text>
+        </g>
+
+        <!-- title -->
+        <text x="22" y="140" font-family="Manrope" font-size="18" font-weight="800" fill="#0D2461">तुमचा वॉर्ड</text>
+        <text x="22" y="156" font-family="Inter" font-size="9" fill="#475569">शोधण्यासाठी EPIC व्हेरिफाय करा · किंवा थेट निवडा</text>
+
+        <!-- EPIC verify card (top, gold) -->
+        <rect x="22" y="174" width="236" height="92" rx="10" fill="#FFF5DC" stroke="#FBE7B0"/>
+        <rect x="22" y="174" width="60" height="14" rx="7" fill="#D4A017"/>
+        <text x="52" y="184" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#0D2461">शिफारस</text>
+
+        <text x="22" y="208" font-family="Manrope" font-size="12" font-weight="800" fill="#0D2461">EPIC व्हेरिफाय करा</text>
+        <text x="22" y="222" font-family="Inter" font-size="8" fill="#475569">वॉर्ड आपोआप शोधला जाईल · योजना अनलॉक होतील</text>
+
+        <rect x="22" y="232" width="180" height="26" rx="6" fill="#fff" stroke="#0D2461"/>
+        <text x="32" y="248" font-family="JetBrains Mono" font-size="9" font-weight="700" fill="#0D2461">ABC1234567</text>
+        <text x="200" y="248" font-family="Inter" font-size="13" fill="#475569">✎</text>
+
+        <rect x="210" y="232" width="48" height="26" rx="6" fill="#16A34A"/>
+        <text x="234" y="248" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="800" fill="#fff">तपासा</text>
+
+        <!-- success line -->
+        <text x="22" y="280" font-family="Inter" font-size="6.5" fill="#15803D">✓ Lakshmi Bhonsle · वॉर्ड 47 · वाकड · सापडले</text>
+
+        <!-- OR divider -->
+        <line x1="22" y1="296" x2="116" y2="296" stroke="#CBD5E1"/>
+        <text x="140" y="299" text-anchor="middle" font-family="Inter" font-size="7.5" font-weight="700" fill="#475569" letter-spacing="0.2">किंवा</text>
+        <line x1="164" y1="296" x2="258" y2="296" stroke="#CBD5E1"/>
+
+        <!-- manual ward picker -->
+        <text x="22" y="320" font-family="Manrope" font-size="12" font-weight="800" fill="#0D2461">थेट वॉर्ड निवडा</text>
+        <text x="22" y="334" font-family="Inter" font-size="8" fill="#475569">EPIC नसेल तरी सीआरएन मिळेल · योजना नंतर अनलॉक होतील</text>
+
+        <!-- search -->
+        <rect x="22" y="344" width="236" height="32" rx="8" fill="#fff" stroke="#CBD5E1"/>
+        <text x="32" y="364" font-family="Inter" font-size="9" fill="#94A3B8">⌕  वार्ड शोधा · search ward</text>
+
+        <!-- ward suggestion list -->
+        <g transform="translate(22,384)">
+          <rect x="0" y="0" width="236" height="22" rx="4" fill="#DCFCE7"/>
+          <text x="10" y="14" font-family="Inter" font-size="8" font-weight="700" fill="#15803D">📍 तुमच्या जवळ</text>
+          <text x="80" y="14" font-family="Inter" font-size="8" font-weight="800" fill="#0D2461">वाकड वॉर्ड 47</text>
+
+          <rect x="0" y="26" width="236" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+          <text x="10" y="40" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">वाकड वॉर्ड 48 (शेजारी)</text>
+
+          <rect x="0" y="52" width="236" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+          <text x="10" y="66" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">वाकड वॉर्ड 52 (शेजारी)</text>
+
+          <rect x="0" y="78" width="236" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+          <text x="10" y="92" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">वाकड वॉर्ड 55 (पुणावळे)</text>
+        </g>
+
+        <!-- CTA -->
+        <rect x="22" y="498" width="120" height="36" rx="18" fill="#fff" stroke="#CBD5E1"/>
+        <text x="82" y="521" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="700" fill="#475569">वगळा · Skip</text>
+
+        <rect x="148" y="498" width="110" height="36" rx="18" fill="#D4A017"/>
+        <text x="203" y="521" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#0D2461">पुढे · Continue</text>
+
+        <text x="140" y="552" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#94A3B8">EPIC नंतर §C7 प्रोफाइलमध्ये जोडता येईल</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§C0.3 · EPIC optional &nbsp;+&nbsp; §C0.4 · Ward picker</span>
+      <h4>Gold EPIC verify card on top · manual ward picker below with auto-suggested nearest ward</h4>
+      <p class="body">The screen is laid out as a soft recommendation: the gold-bordered EPIC verify section is the preferred path (auto-detects ward, unlocks §C4 schemes), but the manual ward picker below is equally legible and the <em>Skip</em> button is not hidden. The success line under EPIC verify confirms in green what the verify revealed — name, ward, area — so Lakshmi sees the system found her correctly before proceeding. The manual picker auto-suggests the nearest ward (from geo-IP / cell tower) at the top with a green badge, then lists neighbouring wards for one-tap selection. Type-ahead in the search bar handles the long tail. The footer reassurance that EPIC can be added later from §C7 profile reduces pressure to verify upfront if the citizen doesn't have their voter card handy.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>EPIC field validates against ECI format (3 letters + 7 digits); inline red error on bad format</li>
+        <li><em>तपासा / Check</em> → calls ECI lookup; on success shows the green confirmation line; on failure shows fallback message</li>
+        <li>Ward search type-ahead → autocompletes from §9.10 LGD master with fuzzy match for Marathi/English/Devanagari mix</li>
+        <li><em>वगळा / Skip</em> → proceeds with selected ward only; EPIC marked "not verified" in profile; can verify later from §C7</li>
+        <li><em>पुढे / Continue</em> → §C0.6 CRN issued screen (next page)</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>EPIC verified but ward returned is outside this tenant's constituency → "your registered ward is in [VS X] · this app serves [VS Y]" + offer to switch tenant or proceed with manual ward</li>
+        <li>EPIC verification temporarily down (ECI API outage) → degrade to manual picker with banner; auto-verify queued for first login post-recovery</li>
+        <li>Multiple matches for fuzzy ward search (e.g., "वाकड" matches 8 sub-wards) → ranked list with neighbourhood-name disambiguation</li>
+        <li>Citizen in a ward newly created post-delimitation → still listed; coverage may be sparse but ward valid</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C0 Citizen Get Started</span><span>05 &middot; Mobile · part 2a</span></div>
+</section>
+
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 2 (cont.)</span><h2>CRN issued &middot; the magic-number celebration</h2></div><div class="label">§C0.6 · the structural artefact</div></div>
+  <div class="rule"></div>
+
+  <!-- =============== SCREEN CARD 4 · §C0.6 CRN issued =============== -->
+  <div class="screen-card citizen">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="url(#tealG)"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <!-- progress dots complete -->
+        <g transform="translate(22,68)">
+          <circle cx="6" cy="6" r="5" fill="#FBE7B0"/>
+          <text x="6" y="9" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#0D2461">✓</text>
+          <line x1="14" y1="6" x2="84" y2="6" stroke="#FBE7B0" stroke-width="1"/>
+          <circle cx="92" cy="6" r="5" fill="#FBE7B0"/>
+          <text x="92" y="9" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#0D2461">✓</text>
+          <line x1="100" y1="6" x2="170" y2="6" stroke="#FBE7B0" stroke-width="1"/>
+          <circle cx="178" cy="6" r="5" fill="#FBE7B0"/>
+          <text x="178" y="9" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#0D2461">✓</text>
+          <line x1="186" y1="6" x2="232" y2="6" stroke="#FBE7B0" stroke-width="1"/>
+          <circle cx="240" cy="6" r="5" fill="#FBE7B0"/>
+          <text x="240" y="9" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#0D2461">✓</text>
+        </g>
+
+        <!-- celebratory animation placeholder · subtle confetti -->
+        <g opacity="0.5">
+          <circle cx="50" cy="120" r="3" fill="#FBE7B0"/>
+          <circle cx="230" cy="140" r="3" fill="#FBE7B0"/>
+          <circle cx="80" cy="160" r="2" fill="#fff"/>
+          <circle cx="200" cy="100" r="2" fill="#fff"/>
+          <rect x="240" y="110" width="3" height="3" fill="#FBE7B0" transform="rotate(45 241.5 111.5)"/>
+          <rect x="40" y="180" width="3" height="3" fill="#fff" transform="rotate(45 41.5 181.5)"/>
+        </g>
+
+        <!-- big checkmark -->
+        <circle cx="140" cy="148" r="40" fill="rgba(212,160,23,0.18)" stroke="#FBE7B0" stroke-width="2"/>
+        <text x="140" y="166" text-anchor="middle" font-family="Manrope" font-size="38" font-weight="800" fill="#FBE7B0">✓</text>
+
+        <!-- title -->
+        <text x="140" y="220" text-anchor="middle" font-family="Manrope" font-size="20" font-weight="800" fill="#fff">तुमचे स्वागत आहे, लक्ष्मी</text>
+        <text x="140" y="238" text-anchor="middle" font-family="Manrope" font-size="12" font-weight="600" fill="#FBE7B0">Welcome, Lakshmi</text>
+
+        <!-- CRN card · the hero artefact -->
+        <rect x="22" y="262" width="236" height="84" rx="12" fill="rgba(255,255,255,0.12)" stroke="#FBE7B0" stroke-width="1.5"/>
+        <text x="32" y="282" font-family="Manrope" font-size="6.5" font-weight="800" fill="#FBE7B0" letter-spacing="0.6">तुमचा नागरिक संदर्भ क्रमांक · CRN</text>
+        <text x="140" y="318" text-anchor="middle" font-family="JetBrains Mono" font-size="20" font-weight="800" fill="#fff">NCP-PUN-WAK-08421</text>
+        <text x="140" y="334" text-anchor="middle" font-family="Inter" font-size="7.5" fill="#cdd6f4">हा क्रमांक आजीवन तुमचा आहे · कुठेही वापरा</text>
+
+        <!-- copy / share row -->
+        <g transform="translate(22,356)">
+          <rect x="0" y="0" width="76" height="30" rx="15" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.3)"/>
+          <text x="38" y="20" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="700" fill="#fff">📋 कॉपी</text>
+
+          <rect x="82" y="0" width="76" height="30" rx="15" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.3)"/>
+          <text x="120" y="20" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="700" fill="#fff">📲 शेअर</text>
+
+          <rect x="164" y="0" width="72" height="30" rx="15" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.3)"/>
+          <text x="200" y="20" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="700" fill="#fff">📷 QR</text>
+        </g>
+
+        <!-- spine binding info -->
+        <rect x="22" y="404" width="236" height="78" rx="10" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.2)"/>
+        <text x="32" y="420" font-family="Manrope" font-size="6.5" font-weight="800" fill="#FBE7B0" letter-spacing="0.5">तुमची सखी</text>
+
+        <circle cx="46" cy="448" r="14" fill="#FBE7B0"/>
+        <text x="46" y="453" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#0D2461">P</text>
+
+        <text x="68" y="442" font-family="Inter" font-size="10" font-weight="800" fill="#fff">सखी प्रिया</text>
+        <text x="68" y="454" font-family="Inter" font-size="7.5" fill="#cdd6f4">Booth Volunteer · वाकड वॉर्ड 47</text>
+        <text x="68" y="464" font-family="Inter" font-size="6.5" fill="#FBE7B0">तक्रारी, योजना, मदत — पहिला संपर्क</text>
+        <text x="68" y="474" font-family="Inter" font-size="6.5" fill="#cdd6f4">§C3 मध्ये बदलू शकता · रीबाइंड</text>
+
+        <!-- continue -->
+        <rect x="22" y="498" width="236" height="40" rx="20" fill="#D4A017"/>
+        <text x="140" y="522" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#0D2461">घरी जा · Go to home</text>
+
+        <text x="140" y="552" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#cdd6f4">हा CRN तुमच्या SMS मध्ये पाठवला आहे</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§C0.6 · CRN issued · the magic-number celebration</span>
+      <h4>Hero CRN card · default Sakhi binding · copy/share/QR · SMS backup · congratulatory tone</h4>
+      <p class="body">The most-screenshot-shared moment in the Citizen App. The 4-step progress checkmarks turn gold to signal completion. The big ✓ inside a soft circle is the visual celebration. The CRN — <code>NCP-PUN-WAK-08421</code> — is rendered large in JetBrains Mono so the digits read clearly when Lakshmi shares it with family. Copy/Share/QR row lets her save the number anywhere — paste into WhatsApp, share with husband, generate a QR she can save to gallery. Below: the §C0.6 spine binding made visible — "your Sakhi" is Priya, the Booth Volunteer for Wakad Ward 47, the default primary worker per §1.21. The note that this binding can be changed later via §C3 rebind sets expectations without forcing the choice upfront. SMS backup ("हा CRN तुमच्या SMS मध्ये पाठवला आहे") ensures she has the number even if the app is uninstalled.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li><em>📋 कॉपी</em> → copies CRN to clipboard with toast confirmation</li>
+        <li><em>📲 शेअर</em> → OS share sheet (WhatsApp, SMS, mail, etc.) with pre-formatted message including CRN + link to install</li>
+        <li><em>📷 QR</em> → generates a QR encoding the CRN; save to gallery; useful for ward-office walk-ins</li>
+        <li>Sakhi card tap → preview §C3 representative profile + rebind option (not the active flow yet — read-only here)</li>
+        <li><em>घरी जा / Go to home</em> → §C0.5 home screen (next page)</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>Sakhi vacant for ward (§10.26) → "your ward's Sakhi position is being filled · default contact: Block Lead Sunita Joshi" with §C3 link to update later</li>
+        <li>CRN collision (extremely rare) → silent regenerate with a different 6-digit suffix; user never sees it</li>
+        <li>SMS backup fails (carrier issue) → in-app banner "save your CRN — SMS delivery was delayed" prompting screenshot</li>
+        <li>Worker-assisted onboarding (§C0.8) — celebration is shown on the worker's phone briefly then on the citizen's once they install; same CRN both places</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C0 Citizen Get Started</span><span>06 &middot; Mobile · part 2b</span></div>
+</section>
+
+<!-- ================== SECTION 3 · MOBILE · PART 3 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 3 of 4</span><h2>Home screen &middot; "Hi Lakshmi · how can we help?"</h2></div><div class="label">§C0.5 · the front door to §C1–§C7</span></div></div>
+  <div class="rule"></div>
+  <p class="lede">The screen Lakshmi sees every time she opens the app. The "Hi Lakshmi" header earns immediate familiarity; the CRN visible at the top is the identity anchor; three large primary actions surface the most-likely tasks (raise grievance, see reps, check schemes); a quick-status strip surfaces her in-flight grievances; the 7-feature grid below covers everything else. Designed for one-tap navigation — every primary task is reachable in one tap from this screen.</p>
+
+  <div class="group-title">C · The home screen — front door to everything</div>
+
+  <!-- =============== SCREEN CARD 5 · §C0.5 Home =============== -->
+  <div class="screen-card citizen">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#F8FAFC"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <!-- Hero header with greeting -->
+        <rect x="0" y="50" width="280" height="120" fill="url(#tealG)"/>
+        <text x="22" y="78" font-family="Manrope" font-size="6.5" font-weight="800" fill="#FBE7B0" letter-spacing="0.5">NCPConnect · पुणे छावणी</text>
+
+        <text x="22" y="108" font-family="Manrope" font-size="22" font-weight="800" fill="#fff">नमस्कार, लक्ष्मी 🙏</text>
+        <text x="22" y="125" font-family="Inter" font-size="9" fill="#FBE7B0">कशी मदत करू शकतो?</text>
+
+        <!-- CRN strip -->
+        <rect x="22" y="138" width="236" height="22" rx="11" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.3)"/>
+        <text x="32" y="152" font-family="Manrope" font-size="6.5" font-weight="800" fill="#FBE7B0" letter-spacing="0.4">तुमचा CRN</text>
+        <text x="82" y="152" font-family="JetBrains Mono" font-size="9" font-weight="700" fill="#fff">NCP-PUN-WAK-08421</text>
+        <text x="248" y="152" text-anchor="end" font-family="Inter" font-size="10" fill="#fff">📋</text>
+
+        <!-- 3 primary actions · big tiles -->
+        <g transform="translate(22,184)">
+          <rect x="0" y="0" width="74" height="68" rx="10" fill="#FEE2E2" stroke="#FECACA"/>
+          <text x="37" y="28" text-anchor="middle" font-family="Manrope" font-size="22" fill="#DC2626">📢</text>
+          <text x="37" y="48" text-anchor="middle" font-family="Manrope" font-size="8.5" font-weight="800" fill="#0D2461">तक्रार नोंदवा</text>
+          <text x="37" y="58" text-anchor="middle" font-family="Inter" font-size="6" fill="#DC2626">§C1</text>
+
+          <rect x="81" y="0" width="74" height="68" rx="10" fill="#E6ECFB" stroke="#C7D3F0"/>
+          <text x="118" y="28" text-anchor="middle" font-family="Manrope" font-size="22" fill="#0D2461">🏛</text>
+          <text x="118" y="48" text-anchor="middle" font-family="Manrope" font-size="8.5" font-weight="800" fill="#0D2461">माझे प्रतिनिधी</text>
+          <text x="118" y="58" text-anchor="middle" font-family="Inter" font-size="6" fill="#1C3FA3">§C3</text>
+
+          <rect x="162" y="0" width="74" height="68" rx="10" fill="#DCFCE7" stroke="#BBF7D0"/>
+          <text x="199" y="28" text-anchor="middle" font-family="Manrope" font-size="22" fill="#15803D">📋</text>
+          <text x="199" y="48" text-anchor="middle" font-family="Manrope" font-size="8.5" font-weight="800" fill="#0D2461">योजना</text>
+          <text x="199" y="58" text-anchor="middle" font-family="Inter" font-size="6" fill="#15803D">§C4</text>
+        </g>
+
+        <!-- in-flight grievance strip -->
+        <text x="22" y="272" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">तुमची सुरू तक्रार · 1</text>
+
+        <rect x="22" y="280" width="236" height="50" rx="8" fill="#fff" stroke="#FDE68A"/>
+        <rect x="22" y="280" width="3" height="50" fill="#D97706"/>
+        <text x="32" y="294" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#B45309">T-5103 · IN PROGRESS</text>
+        <rect x="100" y="286" width="60" height="14" rx="7" fill="#FEF3C7"/>
+        <text x="130" y="296" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#B45309">२ दिवस</text>
+        <text x="32" y="310" font-family="Inter" font-size="9" font-weight="700" fill="#0D2461">पाण्याच्या टाकीची दुरुस्ती</text>
+        <text x="32" y="322" font-family="Inter" font-size="7" fill="#475569">सखी प्रिया हाताळत आहे · ETA उद्या</text>
+
+        <!-- secondary feature grid -->
+        <text x="22" y="350" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">अधिक</text>
+
+        <g transform="translate(22,358)">
+          <rect x="0" y="0" width="74" height="56" rx="8" fill="#fff" stroke="#E2E8F0"/>
+          <text x="37" y="22" text-anchor="middle" font-family="Manrope" font-size="16" fill="#0E7490">📥</text>
+          <text x="37" y="40" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="700" fill="#0D2461">माझ्या तक्रारी</text>
+          <text x="37" y="49" text-anchor="middle" font-family="Inter" font-size="6" fill="#475569">§C2 · 1 सुरू</text>
+
+          <rect x="81" y="0" width="74" height="56" rx="8" fill="#fff" stroke="#E2E8F0"/>
+          <text x="118" y="22" text-anchor="middle" font-family="Manrope" font-size="16" fill="#0E7490">📅</text>
+          <text x="118" y="40" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="700" fill="#0D2461">कार्यक्रम</text>
+          <text x="118" y="49" text-anchor="middle" font-family="Inter" font-size="6" fill="#475569">§C5 · 2 नवीन</text>
+
+          <rect x="162" y="0" width="74" height="56" rx="8" fill="#fff" stroke="#E2E8F0"/>
+          <text x="199" y="22" text-anchor="middle" font-family="Manrope" font-size="16" fill="#DC2626">🆘</text>
+          <text x="199" y="40" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="700" fill="#0D2461">मदत · SOS</text>
+          <text x="199" y="49" text-anchor="middle" font-family="Inter" font-size="6" fill="#DC2626">§C6</text>
+        </g>
+
+        <!-- News + RSVP teaser -->
+        <rect x="22" y="430" width="236" height="60" rx="10" fill="#FFF5DC" stroke="#FBE7B0"/>
+        <rect x="22" y="430" width="60" height="14" rx="7" fill="#D4A017"/>
+        <text x="52" y="440" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#0D2461">कार्यक्रम</text>
+        <text x="32" y="462" font-family="Inter" font-size="9.5" font-weight="800" fill="#0D2461">अंदोह मैदान रॅली · 1 जून</text>
+        <text x="32" y="476" font-family="Inter" font-size="7" fill="#475569">MLA किरण राव · संध्या 5 वा · RSVP खुले</text>
+        <text x="248" y="476" text-anchor="end" font-family="Inter" font-size="12" fill="#1C3FA3">›</text>
+
+        <!-- bottom nav -->
+        <rect x="0" y="502" width="280" height="58" fill="#fff" stroke="#E2E8F0"/>
+        <g transform="translate(22,514)">
+          <text x="20" y="14" text-anchor="middle" font-family="Manrope" font-size="14" fill="#0D2461">🏠</text>
+          <text x="20" y="32" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#0D2461">घर</text>
+
+          <text x="80" y="14" text-anchor="middle" font-family="Manrope" font-size="14" fill="#94A3B8">📢</text>
+          <text x="80" y="32" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="700" fill="#94A3B8">तक्रार</text>
+
+          <text x="140" y="14" text-anchor="middle" font-family="Manrope" font-size="14" fill="#94A3B8">🏛</text>
+          <text x="140" y="32" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="700" fill="#94A3B8">प्रतिनिधी</text>
+
+          <text x="200" y="14" text-anchor="middle" font-family="Manrope" font-size="14" fill="#94A3B8">👤</text>
+          <text x="200" y="32" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="700" fill="#94A3B8">प्रोफाइल</text>
+        </g>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§C0.5 · Home screen · front door to §C1–§C7</span>
+      <h4>Greeting + CRN strip + 3 primary actions + in-flight grievance + secondary grid + bottom nav</h4>
+      <p class="body">The screen Lakshmi opens every visit. The teal hero band makes the greeting feel personal — "नमस्कार, लक्ष्मी 🙏" with the constituency badge above. The CRN strip below is functional — it's the identity she shares with anyone who asks (ward office, scheme application, SMS confirmation reference). The 3 primary actions (red Grievance, navy Representatives, green Schemes) are oversized so even an unfamiliar user lands on the right tap; the colour-coding matches the same colour used inside each feature for visual continuity. In-flight grievance strip surfaces T-5103 (water tank repair) with status pill in Marathi — Lakshmi can tap straight to §C2 timeline. Below: secondary grid for §C2 (My grievances), §C5 (Events), §C6 (SOS). News card teases the 1 June rally with one-tap RSVP. Bottom nav covers Home, Grievance, Representatives, Profile — the 4 most-used destinations.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>3 primary action tiles → direct deep-link to §C1 / §C3 / §C4</li>
+        <li>CRN strip 📋 → copy to clipboard; long-press shows QR overlay</li>
+        <li>In-flight grievance card → §C2 timeline for T-5103</li>
+        <li>Event card → §C5 event detail with RSVP CTA</li>
+        <li>Bottom nav → standard tab switcher; preserves state per tab</li>
+        <li>Pull-to-refresh → re-fetches in-flight grievance status + new event/news cards</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>No active grievances → that strip is replaced with a soft suggestion "अजून तक्रार नाही · नवीन नोंदवा" linking to §C1</li>
+        <li>Sakhi vacancy (§10.26) → top of secondary grid shows a "तुमचा प्राथमिक संपर्क बदलला" notice with §C3 deep-link</li>
+        <li>MCC active during election cycle → certain news/event cards may suppress per §6.26; explainer banner</li>
+        <li>Low-connectivity mode → 3 primary tiles cached for offline launch; CRN always visible from local storage</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C0 Citizen Get Started</span><span>07 &middot; Mobile · part 3a</span></div>
+</section>
+
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 3 (cont.)</span><h2>Migrate to new phone &middot; CRN follows the citizen, not the device</h2></div><div class="label">§C0.10 · CRN portability</div></div>
+  <div class="rule"></div>
+
+  <!-- =============== SCREEN CARD 6 · §C0.10 Migrate =============== -->
+  <div class="screen-card citizen">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#F8FAFC"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#0E7490">‹  मागे</text>
+        <text x="248" y="76" text-anchor="end" font-family="Manrope" font-size="9" font-weight="700" fill="#0E7490">मराठी ▾</text>
+
+        <text x="22" y="106" font-family="Manrope" font-size="18" font-weight="800" fill="#0D2461">नवीन फोनवर पुनर्स्थापित करा</text>
+        <text x="22" y="122" font-family="Inter" font-size="9" fill="#475569">तुमचा CRN फॉलो होईल · संपूर्ण इतिहास परत मिळेल</text>
+
+        <!-- preserved-history banner -->
+        <rect x="22" y="138" width="236" height="56" rx="10" fill="#FFF5DC" stroke="#FBE7B0"/>
+        <text x="32" y="154" font-family="Manrope" font-size="6.5" font-weight="800" fill="#B58610" letter-spacing="0.5">तुमच्यासोबत येणारी माहिती</text>
+        <text x="32" y="168" font-family="Inter" font-size="8" fill="#0D2461">✓ सर्व पूर्वीच्या तक्रारी (§C2)</text>
+        <text x="32" y="178" font-family="Inter" font-size="8" fill="#0D2461">✓ तुमच्या योजना अर्ज (§C4)</text>
+        <text x="32" y="188" font-family="Inter" font-size="8" fill="#0D2461">✓ रीप कनेक्शन्स आणि RSVP इतिहास</text>
+
+        <!-- method 1 -->
+        <text x="22" y="216" font-family="Manrope" font-size="7" font-weight="800" fill="#475569" letter-spacing="0.5">पद्धत 1 · जुना फोन सक्रिय असेल तर</text>
+
+        <rect x="22" y="224" width="236" height="62" rx="10" fill="#fff" stroke="#0E7490" stroke-width="1.5"/>
+        <text x="32" y="240" font-family="Manrope" font-size="9.5" font-weight="800" fill="#0D2461">जुन्या नंबरवर OTP मागवा</text>
+        <text x="32" y="252" font-family="Inter" font-size="7.5" fill="#475569">सर्वात सोपी पद्धत · 30 सेकंदात होते</text>
+        <rect x="32" y="260" width="196" height="20" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+        <text x="42" y="273" font-family="Manrope" font-size="9" font-weight="700" fill="#0D2461">+91 98223 45678</text>
+        <text x="220" y="273" text-anchor="end" font-family="Inter" font-size="11" fill="#94A3B8">✎</text>
+
+        <!-- method 2 -->
+        <text x="22" y="306" font-family="Manrope" font-size="7" font-weight="800" fill="#475569" letter-spacing="0.5">पद्धत 2 · जुना फोन बंद / हरवला तर</text>
+
+        <rect x="22" y="314" width="236" height="120" rx="10" fill="#fff" stroke="#E2E8F0"/>
+        <text x="32" y="330" font-family="Manrope" font-size="9.5" font-weight="800" fill="#0D2461">CRN + जन्मतारीख वापरा</text>
+        <text x="32" y="342" font-family="Inter" font-size="7.5" fill="#475569">तुमचा CRN आणि जन्मतारीख टाका</text>
+
+        <text x="32" y="362" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">CRN</text>
+        <rect x="32" y="368" width="216" height="22" rx="6" fill="#fff" stroke="#CBD5E1"/>
+        <text x="42" y="383" font-family="JetBrains Mono" font-size="9" font-weight="700" fill="#0D2461">NCP-PUN-WAK-08421</text>
+
+        <text x="32" y="402" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">जन्मतारीख</text>
+        <rect x="32" y="408" width="100" height="22" rx="6" fill="#fff" stroke="#CBD5E1"/>
+        <text x="42" y="423" font-family="Inter" font-size="9" font-weight="700" fill="#0D2461">14 / 08 / 1984</text>
+
+        <text x="146" y="423" font-family="Inter" font-size="7" fill="#475569">+ नवीन फोनवर OTP</text>
+
+        <!-- custodial transfer note -->
+        <rect x="22" y="450" width="236" height="40" rx="8" fill="#EDE9FE" stroke="#DDD6FE"/>
+        <text x="32" y="464" font-family="Manrope" font-size="6.5" font-weight="800" fill="#7C3AED" letter-spacing="0.5">कस्टोडियल CRN ट्रान्सफर · §C0.8</text>
+        <text x="32" y="476" font-family="Inter" font-size="7.5" fill="#0D2461">कुटुंबाने तुमच्यासाठी सीआरएन काढला होता का?</text>
+        <text x="32" y="486" font-family="Inter" font-size="6.5" fill="#7C3AED">→ तुमच्या नावावर ट्रान्सफर करा · सखी मदत करेल</text>
+
+        <!-- recover CTA -->
+        <rect x="22" y="498" width="236" height="40" rx="20" fill="#0D2461"/>
+        <text x="140" y="522" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#FBE7B0">पुनर्स्थापित करा · Restore</text>
+
+        <text x="140" y="552" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#94A3B8">हे फॉर्म §9.8 ऑडिटमध्ये नोंदवले जाते</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§C0.10 · Recover / migrate on new phone &nbsp;+&nbsp; §C0.8 custodial transfer</span>
+      <h4>Two restore methods · old-SIM OTP (preferred) · CRN+DOB fallback · custodial transfer note</h4>
+      <p class="body">The migration surface for citizens on a new phone — same person, new device, same CRN. The preserved-history banner reassures up front that grievances, scheme applications, RSVPs, and rep bindings all follow the CRN. Two methods offered: the easy path is OTP on the old SIM (if still active — works when she upgrades phones but keeps the same number); the fallback is CRN + date of birth + OTP on the new number (for citizens whose old phone is lost or whose number changed). The custodial-CRN transfer note covers the §C0.8 edge case — when Sakhi created a custodial CRN for an elderly citizen via worker-assisted onboarding, and the citizen later wants to claim it on their own phone. The audit-trail footer note is the trust signal — migrations are logged (§9.8) so any fraudulent attempt has a trail.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Method 1 phone field → triggers OTP to old number; verify code; CRN auto-attached to new device</li>
+        <li>Method 2 CRN + DOB → server verifies CRN + DOB hash match; OTP to new number; migrates on success</li>
+        <li>Custodial transfer link → opens an in-app flow that requires Sakhi confirmation (mirrors Leader §0.16 path)</li>
+        <li><em>Restore</em> → completes migration; old device's session auto-revoked; user lands on §C0.5 home with full history loaded</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>CRN not found → "we don't have this CRN — would you like to start fresh?" with §C0.2 link</li>
+        <li>DOB mismatch (3 attempts) → 30-min cool-off + Sakhi-assisted route surfaces</li>
+        <li>Old SIM long inactive (no OTP delivery) → automatic fallback to Method 2 with banner explaining</li>
+        <li>Suspected fraudulent migration (e.g., CRN + DOB used from different geo) → Compliance review queue; migration deferred until manual approval</li>
+        <li>Multiple custodial CRNs under one family head → list view to pick which one to claim</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C0 Citizen Get Started</span><span>08 &middot; Mobile · part 3b</span></div>
+</section>
+
+<!-- ================== SECTION 3 · MOBILE · PART 4 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 4 of 4</span><h2>Worker-assisted onboarding &middot; Sakhi helps Mrs Kulkarni get a CRN</h2></div><div class="label">§C0.8 · mirror of Leader §0.16</div></div>
+  <div class="rule"></div>
+  <p class="lede">Sakhi Priya is at Mrs Kulkarni's door in Wakad B-47. Mrs Kulkarni is 73, low-literacy, doesn't have the Citizen App installed and isn't sure she ever will. Sakhi opens "Add a citizen" on her Leader app (§0.16 mirror) — fills Mrs Kulkarni's name, ward (auto-Wakad 47), gets her phone number, and hands the phone to Mrs Kulkarni for the OTP step. The OTP is the one credential Mrs Kulkarni provides herself — even worker-assisted onboarding requires it. A CRN is issued; SMS confirmation lands on Mrs Kulkarni's phone. Custodial-CRN option for citizens with no phone at all (then C0.10 transfer later).</p>
+
+  <div class="group-title">D · Worker-assisted onboarding — Sakhi's perspective</div>
+
+  <!-- =============== SCREEN CARD 7 · §C0.8 Worker-assisted =============== -->
+  <div class="screen-card">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#F8FAFC"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#1C3FA3">‹  सदस्य व्यवस्थापन</text>
+        <rect x="190" y="64" width="64" height="18" rx="9" fill="#0E7490"/>
+        <text x="222" y="76" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#fff">LEADER APP</text>
+
+        <text x="22" y="100" font-family="Manrope" font-size="14" font-weight="800" fill="#0D2461">नागरिक जोडा · Add a citizen</text>
+        <text x="22" y="114" font-family="Inter" font-size="8.5" fill="#475569">सखी प्रिया · Booth Vol · वाकड B-47 · §C0.8 mirror of §0.16</text>
+
+        <!-- step strip -->
+        <g transform="translate(22,128)">
+          <circle cx="6" cy="6" r="5" fill="#16A34A"/>
+          <text x="6" y="9" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#fff">✓</text>
+          <line x1="14" y1="6" x2="84" y2="6" stroke="#16A34A" stroke-width="1"/>
+          <circle cx="92" cy="6" r="5" fill="#16A34A"/>
+          <text x="92" y="9" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#fff">✓</text>
+          <line x1="100" y1="6" x2="170" y2="6" stroke="#D4A017" stroke-width="1"/>
+          <circle cx="178" cy="6" r="5" fill="#D4A017"/>
+          <text x="178" y="9" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#0D2461">3</text>
+          <text x="6" y="22" font-family="Inter" font-size="6.5" fill="#15803D">नाव</text>
+          <text x="92" y="22" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#15803D">वॉर्ड</text>
+          <text x="178" y="22" text-anchor="middle" font-family="Inter" font-size="6.5" font-weight="700" fill="#B58610">फोन + OTP</text>
+        </g>
+
+        <!-- citizen card · Sakhi's filled info -->
+        <rect x="22" y="160" width="236" height="78" rx="10" fill="#fff" stroke="#E2E8F0"/>
+        <circle cx="42" cy="190" r="14" fill="#0E7490"/>
+        <text x="42" y="195" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#fff">K</text>
+        <text x="64" y="184" font-family="Inter" font-size="10" font-weight="800" fill="#0D2461">श्रीमती कुलकर्णी</text>
+        <text x="64" y="196" font-family="Inter" font-size="7.5" fill="#475569">वय 73 · महिला · वाकड वॉर्ड 47</text>
+        <text x="64" y="206" font-family="JetBrains Mono" font-size="6.5" fill="#B58610">घर 52 · लेन 3 · senior tag</text>
+
+        <line x1="22" y1="216" x2="258" y2="216" stroke="#E2E8F0"/>
+        <text x="32" y="230" font-family="Inter" font-size="7" fill="#475569">सखीने भरले: नाव · वय · वॉर्ड · घर पत्ता</text>
+
+        <!-- handoff banner -->
+        <rect x="22" y="250" width="236" height="62" rx="10" fill="#FFF5DC" stroke="#FBE7B0" stroke-width="1.5"/>
+        <text x="32" y="266" font-family="Manrope" font-size="6.5" font-weight="800" fill="#B58610" letter-spacing="0.5">आता त्यांच्या हातात द्या · HAND PHONE NOW</text>
+        <text x="32" y="282" font-family="Inter" font-size="9.5" font-weight="700" fill="#0D2461">श्रीमती कुलकर्णींना फोन द्या OTP टाकण्यासाठी</text>
+        <text x="32" y="294" font-family="Inter" font-size="7.5" fill="#475569">OTP त्यांच्याच फोनवर जाईल · सखीच्या नव्हे</text>
+        <text x="32" y="304" font-family="Inter" font-size="6.5" fill="#B58610">⚠ PIN आणि सेटिंग्ज सखी कधीही टाकू शकत नाही</text>
+
+        <!-- phone input -->
+        <text x="32" y="328" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">त्यांचा फोन नंबर</text>
+        <rect x="22" y="334" width="236" height="40" rx="8" fill="#fff" stroke="#0E7490" stroke-width="1.5"/>
+        <rect x="32" y="344" width="40" height="20" rx="5" fill="#F8FAFC"/>
+        <text x="52" y="358" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="700" fill="#0D2461">+91</text>
+        <text x="82" y="360" font-family="Manrope" font-size="13" font-weight="800" fill="#0D2461">98765 43210</text>
+
+        <!-- custodial option -->
+        <rect x="22" y="384" width="236" height="44" rx="10" fill="#EDE9FE" stroke="#DDD6FE"/>
+        <text x="32" y="400" font-family="Manrope" font-size="6.5" font-weight="800" fill="#7C3AED" letter-spacing="0.5">फोन नाही? कस्टोडियल CRN</text>
+        <text x="32" y="412" font-family="Inter" font-size="7.5" fill="#0D2461">कुटुंबाच्या / सखीच्या नावावर बनवा · नंतर ट्रान्सफर करा</text>
+        <text x="32" y="422" font-family="Inter" font-size="6.5" fill="#7C3AED">§C0.10 मधून त्यांना नंतर हस्तांतर करता येईल</text>
+
+        <!-- send OTP CTA -->
+        <rect x="22" y="438" width="236" height="40" rx="20" fill="#0D2461"/>
+        <text x="140" y="462" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#FBE7B0">OTP पाठवा · त्यांच्या फोनवर</text>
+
+        <!-- attribution audit -->
+        <rect x="22" y="488" width="236" height="34" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+        <text x="32" y="502" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">सहाय्य ऑडिट · §1.34 + §10.22</text>
+        <text x="32" y="514" font-family="Inter" font-size="7" fill="#0D2461">सखी प्रिया · Booth Vol · Wakad B-47 · 22 May 2:45 PM</text>
+
+        <text x="140" y="544" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#94A3B8">मीडिया फोटो परवानगीने काढता येईल</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§C0.8 · Worker-assisted onboarding · Sakhi's Leader-app view</span>
+      <h4>Sakhi fills basics · hands phone for OTP · custodial CRN fallback · §1.34 aide-of audit</h4>
+      <p class="body">The screen Sakhi opens on her Leader app at Mrs Kulkarni's doorstep. This is the §C0.8 mirror of Leader §0.16 worker-assisted onboarding. Sakhi fills the basics — name, age, ward (auto-Wakad 47 from her own assignment scope), house address, optional senior tag. The gold "Hand phone now" banner is the critical UX moment: the OTP step MUST be done on Mrs Kulkarni's own phone, not Sakhi's. The system enforces this — OTP goes to Mrs Kulkarni's phone number, not Sakhi's. The warning beneath ("⚠ PIN आणि सेटिंग्ज सखी कधीही टाकू शकत नाही") makes explicit that even with Sakhi-assisted onboarding, the citizen's PIN and settings remain theirs alone (and citizens don't have PINs anyway — phone OTP only). The purple custodial-CRN block handles citizens with no phone at all — Sakhi creates a CRN under a family member or her own custodianship, transferable later via §C0.10. The footer audit row (§1.34 + §10.22) preserves "assisted by Sakhi" honestly so future analytics know which CRNs were worker-assisted.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Step strip top: Sakhi has completed Name + Ward steps; Phone+OTP is the current handoff step</li>
+        <li>Phone field → SMS goes to that number; Mrs Kulkarni opens her phone to read the OTP and type it in (on Sakhi's device)</li>
+        <li>Custodial CRN link → flow to issue CRN under Sakhi's custodianship (rare, audit-bumped, transfer later required)</li>
+        <li>Optional media: photo of Mrs Kulkarni at the doorstep with consent — attaches to onboarding record for verification</li>
+        <li>After CRN issued: SMS to Mrs Kulkarni with the CRN; Sakhi can also share via WhatsApp on the spot</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>Mrs Kulkarni's phone is too low on battery to receive SMS → custodial path with explicit transfer note in 7 days</li>
+        <li>Mrs Kulkarni's number already has CRN → quietly migrates to §C0.10 path; Sakhi guides through restore instead of new onboarding</li>
+        <li>Family-shared phone (e.g., husband holds the only phone) → CRN tied to her name with phone-shared flag; SMS to that phone explicitly identifies who the CRN is for</li>
+        <li>Custodial CRN aging without transfer → Sakhi gets reminder at 30 days, escalation to Block Lead at 60 days</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C0 Citizen Get Started</span><span>09 &middot; Mobile · part 4</span></div>
+</section>
+
+<!-- ================== SECTION 5 · CAPABILITY CATALOG ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 5</span><h2>Capability catalog</h2></div><div class="label">All 10 §C0 capabilities</div></div>
+  <div class="rule"></div>
+  <p class="lede">Every §C0 capability mapped to the screen in this file. Ten capabilities cover the splash → OTP → ward + EPIC → CRN → home arc, plus the alternative onboarding paths (QR, worker-assisted, IVR) and the migration flow.</p>
+
+  <h3 style="margin-top:8pt;">Core onboarding · C0.1 – C0.6</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:5%;">#</th><th style="width:22%;">Capability</th><th>Detail</th><th style="width:22%;">Screen in this file</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">C0.1</td><td><strong>Splash · welcome</strong></td><td>Branded greeting · constituency badge auto-detected · language picker (Marathi default · Hindi · English) · 3 value props.</td><td>S3 · Part 1a · splash</td></tr>
+      <tr><td class="mono">C0.2</td><td><strong>Phone + OTP</strong></td><td>Phone number entry + 6-digit OTP with auto-fill from SMS · only auth credential ever asked · 3 alternative onboarding paths surfaced.</td><td>S3 · Part 1b · phone OTP</td></tr>
+      <tr><td class="mono">C0.3</td><td><strong>Verify EPIC · optional</strong></td><td>Skippable — but unlocks §C4 scheme matching. Auto-detects ward via §10 voter master. Can verify later from §C7.</td><td>S3 · Part 2a · EPIC gold card</td></tr>
+      <tr><td class="mono">C0.4</td><td><strong>Pick your ward</strong></td><td>Auto-detected from EPIC · QR-poster path pre-fills · manual fallback list with type-ahead and nearest-ward suggestion.</td><td>S3 · Part 2a · ward picker</td></tr>
+      <tr><td class="mono">C0.5</td><td><strong>Home screen</strong></td><td>"Hi Lakshmi · how can we help?" · CRN at top · 3 primary actions · in-flight grievance strip · secondary grid · bottom nav.</td><td>S3 · Part 3a · home</td></tr>
+      <tr><td class="mono">C0.6</td><td><strong>CRN issued</strong></td><td>Format: <code>NCP-{constituency}-{ward}-{6-digit}</code> · used everywhere identity is needed · default Sakhi binding visible.</td><td>S3 · Part 2b · CRN celebration</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">Alternative onboarding paths · C0.7 – C0.9</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:5%;">#</th><th style="width:22%;">Capability</th><th>Detail</th><th style="width:22%;">Screen in this file</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">C0.7</td><td><strong>QR-poster onboarding</strong></td><td>Scan flow — opens app with ward + constituency pre-filled. Used on ward-office walls, health camps, mandi areas.</td><td>S3 · Part 1b · QR scan link · S2 flow path B</td></tr>
+      <tr><td class="mono">C0.8</td><td><strong>Worker-assisted onboarding</strong></td><td>Mirror of Leader §0.16 · Sakhi fills basics on Leader app · citizen takes OTP on own phone · custodial CRN option for citizens with no phone.</td><td>S3 · Part 4 · Sakhi's view</td></tr>
+      <tr><td class="mono">C0.9</td><td><strong>Missed-call / IVR onboarding</strong></td><td>Citizen rings a published number · call drops · SMS deep-link arrives · tap link opens app pre-onboarded with constituency hint.</td><td>S3 · Part 1b · missed-call alt path · S2 flow path D</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">Recovery &amp; migration · C0.10</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:5%;">#</th><th style="width:22%;">Capability</th><th>Detail</th><th style="width:22%;">Screen in this file</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">C0.10</td><td><strong>Recover / migrate on new phone</strong></td><td>Phone change → OTP on old SIM (if active) OR OTP on new + CRN + DOB → migrate · full history follows CRN · §C0.8 custodial transfer.</td><td>S3 · Part 3b · migrate flow</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note" style="margin-top:14pt;"><strong>The CRN is what every §C0 capability ultimately produces.</strong> All 5 onboarding paths converge on it; migration preserves it; worker-assisted custodial flows transfer it. Every downstream Citizen feature (§C1 grievance, §C2 tracker, §C3 reps, §C4 schemes, §C5 events, §C6 SOS, §C7 profile) reads the CRN as its primary identity key. The CRN ties to the §2 spine via ward binding, which surfaces the citizen's default primary worker, the eligible schemes (§C4), the relevant representatives (§C3), the constituency's events (§C5). Without a CRN, the Citizen App is decorative; with one, every other feature opens up.</div>
+
+  <div class="pagefoot"><span>§C0 Citizen Get Started</span><span>10 &middot; Capability catalog</span></div>
+</section>
+
+<!-- ================== SECTION 6 · PERMISSION MATRIX ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 6</span><h2>Permission matrix</h2></div><div class="label">Persona × §C0 action</div></div>
+  <div class="rule"></div>
+  <p class="lede">Citizens own all self-care actions on their CRN. Sakhis can assist onboarding but cannot take OTP on a citizen's behalf — the citizen must hold their own phone for the OTP step. Top Leader configures the published IVR number, the QR-poster generator, the custodial-CRN policy. Compliance reviews migration anomalies and custodial-CRN aging.</p>
+
+  <h3 style="margin-top:8pt;">Onboarding &amp; CRN actions</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:30%;">Action</th><th class="center" style="width:13%;">Citizen</th><th class="center" style="width:13%;">Sakhi (assist)</th><th class="center" style="width:13%;">Lead</th><th class="center" style="width:13%;">Top Leader</th><th class="center" style="width:14%;">Compliance / IT</th></tr></thead>
+    <tbody>
+      <tr><td>Self-signup via app (§C0.1+§C0.2)</td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Scan QR poster (§C0.7)</td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Take OTP on citizen's phone (§C0.2)</td><td class="center"><span class="pill ok">✓ self</span></td><td class="center"><span class="pill bad">— never</span></td><td class="center"><span class="pill bad">— never</span></td><td class="center"><span class="pill bad">— never</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Initiate worker-assisted onboarding (§C0.8)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">own booth scope</span></td><td class="center"><span class="pill ok">sub-tree</span></td><td class="center"><span class="pill ok">org</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Issue custodial CRN (§C0.8 special)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill warn">audit-bumped · transfer required ≤90d</span></td><td class="center"><span class="pill warn">audit-bumped</span></td><td class="center"><span class="pill warn">audit-bumped</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Verify EPIC (§C0.3)</td><td class="center"><span class="pill ok">own EPIC</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Pick own ward (§C0.4)</td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Migrate to new phone (§C0.10)</td><td class="center"><span class="pill ok">own CRN</span></td><td class="center"><span class="pill warn">assist only · audit</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill warn">review suspected fraud</span></td></tr>
+      <tr><td>Transfer custodial CRN to citizen</td><td class="center"><span class="pill ok">claim it</span></td><td class="center"><span class="pill ok">confirm release</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill warn">review escalations</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">Configuration &amp; policy</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:30%;">Action</th><th class="center" style="width:13%;">Citizen</th><th class="center" style="width:13%;">Sakhi</th><th class="center" style="width:13%;">Lead</th><th class="center" style="width:13%;">Top Leader</th><th class="center" style="width:14%;">Compliance / IT</th></tr></thead>
+    <tbody>
+      <tr><td>Configure IVR / missed-call number (§C0.9)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Generate QR posters for ward office (§C0.7)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill warn">use printed</span></td><td class="center"><span class="pill ok">sub-tree</span></td><td class="center"><span class="pill ok">org</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Custodial-CRN policy (max term, transfer SLA)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill warn">advise</span></td></tr>
+      <tr><td>View onboarding analytics (§9.7)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill warn">own assists</span></td><td class="center"><span class="pill ok">sub-tree</span></td><td class="center"><span class="pill ok">org</span></td><td class="center"><span class="pill ok">org · forensic</span></td></tr>
+      <tr><td>Migration audit + fraud review (§9.8)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">org · primary</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="pagefoot"><span>§C0 Citizen Get Started</span><span>11 &middot; Permission matrix</span></div>
+</section>
+
+<!-- ================== SECTION 7 · HOW CONNECTS ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 7</span><h2>How §C0 connects to the rest of the platform</h2></div><div class="label">Reads · writes · worked examples</div></div>
+  <div class="rule"></div>
+  <p class="lede">§C0 reads the §9 geography + §10 voter master to bind citizens to wards, reads §1 Sakhi assignments to surface the default primary worker, and writes a CRN to the spine that every other Citizen feature (and many Leader features) reads from forever.</p>
+
+  <div class="grid-2" style="margin-top:6pt;">
+    <div class="card tinted" style="padding:14pt 16pt;">
+      <h3 style="color:var(--gold-2); font-size:11pt;">§C0 reads from…</h3>
+      <table style="margin-top:6pt;">
+        <thead><tr><th style="width:24%;">Source</th><th>What §C0 needs</th></tr></thead>
+        <tbody>
+          <tr><td><strong>§9 Settings</strong></td><td>· §9.7 tenant config (IVR number, QR-poster template)<br/>· §9.10 LGD geography master (ward list)<br/>· §9.11 ECI constituency master (constituency badge)<br/>· §9.23 custodial-CRN policy defaults</td></tr>
+          <tr><td><strong>§10 Voter ops</strong></td><td>· EPIC voter master (auto-detect ward via §C0.3 EPIC verify)<br/>· Booth-to-ward mapping for CRN→Sakhi binding</td></tr>
+          <tr><td><strong>§2 Spine</strong></td><td>· Booth Cmt assignments (which Sakhi is the default primary worker for the ward)<br/>· Wing assignments (for §C0.4 segment hints)</td></tr>
+          <tr><td><strong>§1 Members</strong></td><td>· Sakhi profile (name, photo, phone) shown to citizen on CRN screen<br/>· Worker-assisted onboarding requires Sakhi to be authenticated in §1</td></tr>
+          <tr><td><strong>External</strong></td><td>· SMS gateway for OTP delivery + CRN backup<br/>· ECI EPIC verification API (§C0.3)<br/>· Cell-tower / geo-IP for constituency auto-detect</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card gold" style="padding:14pt 16pt;">
+      <h3 style="color:var(--navy); font-size:11pt;">§C0 writes to…</h3>
+      <table style="margin-top:6pt;">
+        <thead><tr><th style="width:24%;">Destination</th><th>What §C0 produces</th></tr></thead>
+        <tbody>
+          <tr><td><strong>§2 Spine</strong></td><td>· CRN row in the citizen table bound to a ward node<br/>· Default primary-worker binding (Sakhi assigned to that booth)</td></tr>
+          <tr><td><strong>§C1–§C7</strong></td><td>· CRN as primary identity key for every Citizen feature<br/>· Ward binding drives §C3 representatives, §C4 schemes, §C5 events</td></tr>
+          <tr><td><strong>§3 Grievance</strong></td><td>· Citizen-side identity for grievance raising — CRN attached to every §C1 ticket<br/>· Default routing target = ward's Sakhi</td></tr>
+          <tr><td><strong>§1 Members</strong></td><td>· "Direct citizens" inbox surfaces citizens whose CRN was created under a Sakhi's worker-assisted path<br/>· Sakhi's citizen-handling scorecard reflects worker-assisted onboarding count</td></tr>
+          <tr><td><strong>§9 Audit</strong></td><td>· Every CRN issuance + every migration + every custodial transfer<br/>· §1.34-style aide-of attribution for worker-assisted onboardings<br/>· DPDP-compliant retention; deletion request honoured per §9.9</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h3 style="margin-top:14pt;">Two worked examples</h3>
+  <div class="rule"></div>
+  <div class="card" style="padding:12pt 14pt; margin-top:6pt;">
+    <h4>Example 1 — Lakshmi self-signs up at 7 PM: 3 minutes from install to CRN to first grievance raised at 7:11 PM</h4>
+    <p class="micro" style="margin-top:4pt;">7:00 PM, Lakshmi installs the app from Play Store after seeing a QR poster at the ward office two days earlier. Splash (§C0.1) renders in Marathi (her OS locale); constituency "पुणे छावणी" auto-detected from her cell tower. 7:01 PM, she taps Get started, enters her phone, receives OTP via SMS (§C0.2), auto-filled. 7:02 PM, she's on the EPIC + ward screen (§C0.3 + §C0.4); she has her EPIC card in her purse, types ABC1234567, hits तपासा — system confirms "Lakshmi Bhonsle · वॉर्ड 47 · वाकड · सापडले" via §10 voter master lookup. Ward 47 auto-set; she taps Continue. 7:03 PM, CRN celebration screen (§C0.6) renders the CRN <code>NCP-PUN-WAK-08421</code>, shows Sakhi Priya as her default primary worker (read from §2 spine — Priya is the Booth Vol assigned to Wakad B-47). SMS arrives with the CRN as backup. 7:04 PM, home screen (§C0.5) — "नमस्कार, लक्ष्मी 🙏"; she sees the leaky-tap problem outside her house, taps the red Grievance tile, files §C1 ticket T-5103 with photo + voice note. Tracking ID surfaces; SMS confirms; the ticket lands in Sakhi Priya's §3 queue within 8 seconds. Sakhi's phone pings; she's at the door by 9 AM the next morning. <strong>Touch-points:</strong> §C0.1 → §C0.2 → §C0.3 → §C0.4 → §C0.6 → §2 binding → §C0.5 → §C1 → §3 routing → §1.21 Sakhi inbox. <strong>Total elapsed:</strong> 4 minutes install-to-CRN; 11 minutes install-to-grievance-filed.</p>
+  </div>
+  <div class="card" style="padding:12pt 14pt; margin-top:10pt;">
+    <h4>Example 2 — Mrs Kulkarni gets onboarded by Sakhi at her door · 90 days later upgrades her phone · CRN follows seamlessly</h4>
+    <p class="micro" style="margin-top:4pt;">15 March: Sakhi Priya is doing D2D in Wakad B-47 and reaches Mrs Kulkarni (73, low-literacy). Mrs Kulkarni has a basic feature phone with SMS. Sakhi opens "Add a citizen" on her Leader app (§C0.8 mirror of §0.16). Fills Mrs Kulkarni's name, age, ward (Wakad 47 from Sakhi's own assignment), house 52 lane 3, senior tag. Hands the phone to Mrs Kulkarni. Mrs Kulkarni reads the OTP from her SMS (delivered to her feature-phone number) and types it into Sakhi's phone. CRN <code>NCP-PUN-WAK-08423</code> issued. SMS backup lands on Mrs Kulkarni's phone. Sakhi's worker-assist count increments in her §1 scorecard with §1.34-style attribution. 23 May: Mrs Kulkarni's son buys her a smartphone for her birthday. He installs the Citizen App and opens it. Splash renders in Marathi. He taps Get started → phone OTP screen. He scrolls down and taps "मला आधीच CRN आहे" (I already have a CRN) → §C0.10 migration. Picks Method 1 (old SIM still active, same number). OTP to old number, types it in, hit Restore. Full migration: CRN preserved, ward binding preserved, default Sakhi (Priya) preserved, the §10.6 ride-request history (Mrs Kulkarni used the platform for one prior election) preserved. Mrs Kulkarni opens her new smartphone, sees "नमस्कार" with her own name, and asks her son "is this the same as before?" — yes, exactly. <strong>Touch-points:</strong> §C0.8 (Sakhi-assisted) → §1 Sakhi scorecard → §9.8 audit (worker-assist row) → §C0.10 (migration) → §9.8 audit (migration row). <strong>Critical property:</strong> the CRN is hers regardless of device. Worker assistance is honest in audit. Migration preserves everything; the citizen's experience is continuous.</p>
+  </div>
+
+  <div class="note" style="margin-top:14pt;"><strong>The §C0 connective property.</strong> §C0 is the feature that <em>creates the citizen-side of the spine</em>. Before §C0 issues a CRN, the Citizen App is just an empty shell; after, every other Citizen feature reads from that CRN. The Leader-side spine (§2) is built by org admins via §9.27 master-data workbench; the Citizen-side spine is built one CRN at a time as citizens onboard. Together they make the platform — leaders organising themselves through assignments + units, citizens addressing them through CRN-anchored identity. Worker-assisted onboarding is the bridge between the two: a Sakhi (Leader-side spine) creates a CRN (Citizen-side spine) for someone who otherwise might never have made it onto the platform. The §1.34 audit-honest attribution preserves the bridge.</div>
+
+  <div class="pagefoot"><span>§C0 Citizen Get Started</span><span>12 &middot; How this connects</span></div>
+</section>
+
+<!-- ================== SECTION 8 · EDGE CASES &amp; SCENARIOS ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 8</span><h2>Edge cases &amp; scenarios</h2></div><div class="label">Audit against themes A–F · Citizen-side</div></div>
+  <div class="rule"></div>
+  <p class="lede">Scenarios pulled from <code>NCPConnect_Hierarchy_Scenarios.html</code> plus operational edges raised during the §C0 spec pass. <span class="pill ok">✓ covered</span> · <span class="pill warn">◐ partial</span> · <span class="pill bad">✗ gap</span>.</p>
+
+  <h3 style="margin-top:12pt;">A · Citizen lifecycle</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §C0 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">A.20</td><td>Citizen changes phone number (not just device)</td><td>§C0.10 Method 2 (CRN + DOB on new number); OTP to new number; old number invalidated; SMS confirmation of change.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">A.21</td><td>Citizen passes away</td><td>Family member or Sakhi requests CRN deactivation; §9.9 DPDP retention applies to historical records; new requests against that CRN blocked.</td><td class="center"><span class="pill warn">◐ death-cert UX pending</span></td></tr>
+      <tr><td class="mono">A.22</td><td>Custodial CRN never claimed by intended citizen</td><td>Sakhi reminded at 30d, escalation at 60d, auto-archive at 180d if no claim; custodian can no longer act on it after 90d per §C0.8 policy.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">A.23</td><td>Citizen wants to be promoted to member (joins party)</td><td>§1.18 citizen-to-member promotion preserves CRN; new party-role assignment added; CRN history follows into membership.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">D · Geography &amp; ward changes</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §C0 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">D.1</td><td>Ward delimitation moves Lakshmi's ward number</td><td>§9.10 LGD refresh ripples; her CRN's ward part updates per §C0.6 (the human-readable suffix may change while the underlying CRN ID is stable); her Sakhi may change per §2 re-binding; in-app notification explains.</td><td class="center"><span class="pill warn">◐ CRN-suffix-rename UX pending</span></td></tr>
+      <tr><td class="mono">D.2</td><td>Citizen moves to a different ward within constituency</td><td>§C7 profile update lets her change ward; CRN preserved; new default Sakhi binds; old grievance history stays with the assignment that handled it (per §3.24 as-of-date).</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">D.3</td><td>Citizen moves to a different constituency</td><td>CRN-suffix changes; constituency badge updates; full history preserved cross-constituency; some §C4 schemes may need re-evaluation against new constituency rules.</td><td class="center"><span class="pill warn">◐ cross-VS migration UX pending</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">E + F · Operational &amp; integrity</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §C0 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">E.6</td><td>DPDP data-subject request (export or delete)</td><td>§9.9 + §C7 profile · 30-day SLA · notarised export bundle includes all §C1–§C7 history tied to CRN.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">E.7</td><td>Citizen wants only partial deletion (e.g., remove old grievances, keep CRN)</td><td>§9.9 partial-deletion path under DPDP; structural records (CRN, ward binding) retained; per-feature data deleted on request.</td><td class="center"><span class="pill warn">◐ partial-deletion UX pending</span></td></tr>
+      <tr><td class="mono">F.1</td><td>Compromised citizen phone → fraudulent migration attempt</td><td>§C0.10 Method 2 (CRN+DOB) triple-wrong → 30-min cool-off; suspicious geo (e.g., CRN issued in Pune, migration attempt from Mumbai) → Compliance review queue; legitimate user uses Sakhi-assisted path.</td><td class="center"><span class="pill warn">◐ anomaly detector v2 pending</span></td></tr>
+      <tr><td class="mono">F.2</td><td>SMS gateway compromise → fake OTP issued to attacker</td><td>OTP rate-limit (3 sends per 10 min per number); device fingerprint check; legitimate user re-prompted with explicit "did you request this?" on next attempt.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">F.3</td><td>Fake QR poster (rival party prints fake QR pointing to phishing)</td><td>QR-poster URLs whitelisted to <code>verify.ncpconnect.in</code> domain; any other domain blocked by app; visual cue in-app confirms source.</td><td class="center"><span class="pill warn">◐ QR-source verify UX pending</span></td></tr>
+      <tr><td class="mono">F.4</td><td>Mass CRN harvesting attempt (bot creates thousands of CRNs)</td><td>OTP per phone number + IP rate-limit + ML-based device fingerprint scoring; abnormal patterns auto-pause IP block; Compliance review.</td><td class="center"><span class="pill warn">◐ ML scoring v2 pending</span></td></tr>
+      <tr><td class="mono">F.5</td><td>Citizen complains they never got the CRN they were promised</td><td>SMS backup is the receipt; §9.8 audit row preserves issuance timestamp; Sakhi can re-send CRN via §1 direct messaging if worker-assisted.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">F.6</td><td>Sakhi creates custodial CRNs in volume without intention to transfer (fake-onboarding fraud)</td><td>§C0.8 + §1.34 attribution audit-bumped; volume cap per Sakhi per week; Block Lead alerted at threshold; Compliance review for sustained pattern.</td><td class="center"><span class="pill warn">◐ Sakhi-volume anomaly UX pending</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="grid-3" style="margin-top:14pt;">
+    <div class="card green">
+      <h4>Coverage summary</h4>
+      <p class="micro" style="margin-top:4pt;"><strong>7 covered</strong> · <strong>7 partial</strong> · <strong>0 policy gaps</strong>. Citizen App is less affected by the stealth-observation gap that runs through §5/§6/§7/§8/§9/§10 because citizens have no observation surface.</p>
+    </div>
+    <div class="card amber">
+      <h4>Must-decide items</h4>
+      <p class="micro" style="margin-top:4pt;">1) Death-cert UX for citizen passing (A.21). &nbsp; 2) CRN-suffix-rename notification UX (D.1). &nbsp; 3) Cross-VS migration when citizen moves to new constituency (D.3). &nbsp; 4) Partial-deletion DPDP UX (E.7). &nbsp; 5) Sakhi-volume fake-onboarding detection (F.6). &nbsp; 6) QR-source verification (F.3). &nbsp; 7) Mass-harvesting ML scoring (F.4).</p>
+    </div>
+    <div class="card red">
+      <h4>Cross-feature dependencies</h4>
+      <p class="micro" style="margin-top:4pt;">§C0 partials depend on: §1 anomaly-detection v2 (Sakhi-volume fake-onboarding), §9.10 ripple UX (CRN-suffix rename on ward delimitation), §C7 profile-side DPDP partial-deletion, external trust infrastructure (QR-source verify, SMS-gateway tamper-evidence).</p>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C0 Citizen Get Started</span><span>13 &middot; Edge cases &amp; scenarios</span></div>
+</section>
+
+<!-- ================== APPENDIX · END NOTE ================== -->
+<section class="page pad" style="background:#0D2461; color:#fff; min-height:265mm;">
+  <div style="padding:14mm 8mm 0;">
+  <span class="eyebrow" style="color:var(--gold-bg);">End of §C0 · Citizen App begins</span>
+  <h2 style="color:#fff; font-size:24pt; margin-top:6pt; max-width:170mm;">3 minutes to a CRN. A lifetime of identity.</h2>
+  <h2 style="color:var(--gold-bg); font-size:18pt; margin-top:4pt; max-width:170mm; font-weight:600;">The citizen-side spine begins here — one CRN at a time.</h2>
+  <div class="rule" style="background:var(--gold); margin-top:10pt;"></div>
+  <p style="font-size:11pt; line-height:1.6; color:#E6ECFB; max-width:170mm; margin-top:14pt;">
+    The Leader App built the structural spine — assignments, units, roles, wings, ad-hoc lifecycle. The Citizen App now builds its complement — one CRN per citizen, each bound to a ward node in the spine, each defaulting to a Sakhi who can be rebound by §C3 later. §C0 is where that binding happens, in under three minutes, using phone OTP only — no PIN to forget, no biometric to fail, no hierarchy data to protect. Five onboarding paths converge on the same CRN: self-signup, QR-poster, worker-assisted, missed-call IVR, share-from-friend. Migration preserves the CRN across phone changes; custodial-CRN flows handle elderly citizens with no phone; partial-deletion under DPDP keeps the citizen in control of their own data. The CRN is the citizen's identity for life — and it's the key every other Citizen feature reads.
+  </p>
+  <p style="font-size:11pt; line-height:1.6; color:#E6ECFB; max-width:170mm; margin-top:10pt;">
+    Next: <strong style="color:#FBE7B0;">§C1 Raise a Grievance</strong> — the core action of the Citizen App. From category-pick to tracking-ID in under 90 seconds. 12 default categories with icons; photo + voice + GPS capture; auto-translate Marathi → English so leads can read; preview before submit shows the auto-routed worker; success screen reveals the handler ("Priya · Sakhi · Wakad") with ETA + SMS confirmation. Anonymous variant for women-safety / harassment cases routes only to female workers, wing-aware to Mahila Aghadi. Routing-target picker shows assignment context per §1.21 direct connections. 15 screens; mobile-only; the feature where Lakshmi's leaky tap becomes a tracked ticket in seconds.
+  </p>
+
+  <div style="margin-top:24pt; display:flex; gap:14pt; flex-wrap:wrap;">
+    <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); border-radius:10pt; padding:14pt; min-width:200pt;">
+      <div style="font-family:'Manrope'; font-size:8pt; color:var(--gold-bg); letter-spacing:0.14em; font-weight:700;">JUST BUILT</div>
+      <div style="font-family:'Manrope'; font-size:14pt; font-weight:700; color:#fff; margin-top:4pt;">citizen-c0-start.html</div>
+      <div style="font-size:9pt; color:#cdd6f4; margin-top:3pt;">20 screens · 10 capabilities · 5 onboarding paths · mobile-only · v2 layout</div>
+    </div>
+    <div style="background:rgba(212,160,23,0.18); border:1px solid var(--gold); border-radius:10pt; padding:14pt; min-width:200pt;">
+      <div style="font-family:'Manrope'; font-size:8pt; color:var(--gold-bg); letter-spacing:0.14em; font-weight:700;">UP NEXT</div>
+      <div style="font-family:'Manrope'; font-size:14pt; font-weight:700; color:#fff; margin-top:4pt;">citizen-c1-grievance.html</div>
+      <div style="font-size:9pt; color:#cdd6f4; margin-top:3pt;">15 screens · category-pick to tracking-ID in 90s · anonymous variant · wing-routing</div>
+    </div>
+  </div>
+
+  <div style="margin-top:24pt; padding:14pt; background:rgba(14,116,144,0.18); border-radius:10pt; border:1px solid rgba(14,116,144,0.4);">
+    <div style="font-family:'Manrope'; font-size:8pt; color:var(--gold-bg); letter-spacing:0.14em; font-weight:700;">CITIZEN APP STARTED · 1 OF 8</div>
+    <div style="font-family:'Inter'; font-size:9.5pt; color:#E6ECFB; margin-top:6pt; line-height:1.5;">
+      ✓ §C0 Get Started · ○ §C1 Grievance · ○ §C2 My Grievances · ○ §C3 Representatives · ○ §C4 Schemes · ○ §C5 Events · ○ §C6 SOS · ○ §C7 Profile
+      <br/><span style="color:#FBE7B0;">130 screens total across 8 features · the citizen-side complement to the 510-screen Leader App.</span>
+    </div>
+  </div>
+
+  <p style="font-size:8.5pt; color:#94A3B8; margin-top:30pt; max-width:170mm;">NCPConnect &middot; §C0 Citizen Get Started &middot; per-feature walkthrough &middot; v2 layout &middot; 2026-05-22 &middot; build queue 12 / 20.</p>
+  </div>
+</section>
+
+</body>
+</html>

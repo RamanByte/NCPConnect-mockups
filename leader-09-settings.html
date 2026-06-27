@@ -1,0 +1,1749 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NCPConnect — §9 Settings &amp; System · Feature Walkthrough</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+  :root{
+    --navy:#0D2461; --navy-2:#1C3FA3; --navy-3:#3358C9;
+    --gold:#D4A017; --gold-2:#B58610; --gold-bg:#FBE7B0; --gold-soft:#FFF5DC;
+    --green:#16A34A; --green-bg:#DCFCE7; --green-soft:#F0FDF4;
+    --amber:#D97706; --amber-bg:#FEF3C7; --amber-soft:#FFFBEB;
+    --red:#DC2626; --red-bg:#FEE2E2; --red-soft:#FEF2F2;
+    --teal:#0E7490; --teal-bg:#CFFAFE; --teal-soft:#ECFEFF;
+    --purple:#7C3AED; --purple-bg:#EDE9FE; --purple-soft:#F5F3FF;
+    --ink:#0B1220; --ink-2:#1F2937; --ink-3:#475569; --ink-4:#94A3B8;
+    --n0:#FFFFFF; --n50:#F8FAFC; --n100:#F1F5F9; --n200:#E2E8F0; --n300:#CBD5E1;
+  }
+  @page { size: A4; margin: 14mm 12mm; }
+  * { box-sizing: border-box; }
+  html,body{ margin:0; padding:0; color:var(--ink); font-family:'Inter',-apple-system,system-ui,sans-serif; font-size:10pt; line-height:1.5; }
+  h1,h2,h3,h4{ font-family:'Manrope',Inter,sans-serif; color:var(--navy); margin:0; letter-spacing:-0.01em; }
+  h1{ font-size:28pt; font-weight:800; line-height:1.1; }
+  h2{ font-size:18pt; font-weight:700; line-height:1.15; margin-bottom:5pt; }
+  h3{ font-size:12pt; font-weight:700; margin-bottom:4pt; }
+  h4{ font-size:11.5pt; font-weight:700; margin-bottom:3pt; color:var(--ink); }
+  p{ margin:0 0 7pt; }
+  strong{ font-weight:600; color:var(--ink); }
+  em{ color:var(--ink-2); font-style:normal; font-weight:500; }
+  code{ font-family:'JetBrains Mono',monospace; font-size:0.88em; background:var(--n100); padding:1px 5px; border-radius:4px; color:var(--navy); }
+  kbd{ font-family:'JetBrains Mono',monospace; font-size:0.85em; background:#fff; border:1px solid var(--n300); border-bottom-width:2px; padding:0px 5px; border-radius:4px; color:var(--ink-2); }
+  ul{ margin:4pt 0 6pt; padding-left:14pt; }
+  ul li{ margin:1pt 0; font-size:9pt; line-height:1.45; }
+  .page{ page-break-after:always; padding:0; min-height:265mm; }
+  .page:last-child{ page-break-after:auto; }
+  .pad{ padding:16mm 8mm 0; }
+  .eyebrow{ font-family:'Manrope',sans-serif; font-size:8.5pt; font-weight:700; text-transform:uppercase; letter-spacing:0.16em; color:var(--gold-2); }
+  .lede{ font-size:11.5pt; line-height:1.5; color:var(--ink-2); font-weight:500; margin:5pt 0 12pt; }
+  .micro{ font-size:8.5pt; color:var(--ink-3); line-height:1.5; }
+  .tiny{ font-size:7.5pt; color:var(--ink-3); }
+  .rule{ height:3px; width:48px; background:var(--gold); border-radius:2px; margin:5pt 0 12pt; }
+  .cover{ height:268mm; background:linear-gradient(160deg,#0D2461 0%,#1C3FA3 60%,#3358C9 100%); color:#fff; padding:30mm 22mm 22mm; position:relative; overflow:hidden; }
+  .cover h1{ color:#fff; font-size:46pt; line-height:1.0; max-width:175mm; }
+  .cover h2{ color:var(--gold-bg); font-size:20pt; font-weight:600; margin-top:6mm; max-width:170mm; line-height:1.2; }
+  .cover .sub{ font-size:12pt; color:#E6ECFB; margin-top:8mm; max-width:170mm; font-weight:500; line-height:1.55; }
+  .cover .badge{ display:inline-block; padding:5px 12px; background:rgba(212,160,23,0.18); border:1px solid var(--gold); color:var(--gold-bg); border-radius:999px; font-family:'Manrope',sans-serif; font-weight:700; font-size:9pt; text-transform:uppercase; letter-spacing:0.12em; }
+  .cover .meta{ position:absolute; left:22mm; right:22mm; bottom:18mm; display:flex; justify-content:space-between; align-items:flex-end; color:#cdd6f4; font-size:9.5pt; }
+  .cover .grid-bg{ position:absolute; inset:0; opacity:0.05; background-image: linear-gradient(white 1px, transparent 1px), linear-gradient(90deg, white 1px, transparent 1px); background-size:24px 24px; }
+  .cover .star{ position:absolute; right:-60mm; top:-40mm; width:200mm; height:200mm; border-radius:50%; background:radial-gradient(circle at 30% 30%, rgba(212,160,23,0.4), transparent 60%); }
+  .cover-stat{ display:flex; gap:22pt; margin-top:14mm; flex-wrap:wrap; }
+  .cover-stat .num{ font-family:'Manrope',sans-serif; font-weight:800; font-size:32pt; color:var(--gold); line-height:1; }
+  .cover-stat .lab{ font-size:8.5pt; color:#cdd6f4; margin-top:5pt; text-transform:uppercase; letter-spacing:0.12em; }
+  .cover-chips{ display:flex; gap:8pt; margin-top:18mm; flex-wrap:wrap; }
+  .cover-chips .chip{ background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18); color:#E6ECFB; padding:4pt 11pt; border-radius:999px; font-size:8.5pt; font-weight:600; font-family:'Manrope',sans-serif; letter-spacing:0.04em; }
+  .card{ background:#fff; border:1px solid var(--n200); border-radius:8pt; padding:9pt 11pt; }
+  .card.tinted{ background:var(--n50); }
+  .card.gold{ background:var(--gold-soft); border-color:var(--gold-bg); }
+  .card.green{ background:var(--green-soft); border-color:#BBF7D0; }
+  .card.amber{ background:var(--amber-soft); border-color:#FDE68A; }
+  .card.red{ background:var(--red-soft); border-color:#FECACA; }
+  .grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:10pt; }
+  .grid-3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:8pt; }
+  table{ width:100%; border-collapse:collapse; font-size:8.5pt; }
+  th,td{ text-align:left; padding:4pt 6pt; border-bottom:1px solid var(--n200); vertical-align:top; }
+  th{ font-family:'Manrope',sans-serif; font-weight:700; color:var(--navy); font-size:7.5pt; text-transform:uppercase; letter-spacing:0.08em; background:var(--n50); }
+  tr:last-child td{ border-bottom:none; }
+  td.center, th.center{ text-align:center; }
+  td.mono{ font-family:'JetBrains Mono',monospace; font-size:8pt; color:var(--navy); }
+  .pill{ display:inline-block; padding:1px 7px; border-radius:999px; font-size:7.5pt; font-weight:600; font-family:'Manrope',sans-serif; letter-spacing:0.02em; }
+  .pill.gold{ background:var(--gold-bg); color:var(--gold-2); }
+  .pill.navy{ background:#E6ECFB; color:var(--navy); }
+  .pill.ok{ background:var(--green-bg); color:var(--green); }
+  .pill.warn{ background:var(--amber-bg); color:var(--amber); }
+  .pill.bad{ background:var(--red-bg); color:var(--red); }
+  .pill.teal{ background:var(--teal-bg); color:var(--teal); }
+  .pill.purple{ background:var(--purple-bg); color:var(--purple); }
+  .pill.ghost{ background:var(--n100); color:var(--ink-3); }
+  .pill.dark{ background:var(--navy); color:#fff; }
+  .section-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:5pt; }
+  .section-head .label{ text-align:right; font-size:8.5pt; color:var(--ink-3); text-transform:uppercase; letter-spacing:0.12em; font-weight:700; }
+  .pagefoot{ display:flex; justify-content:space-between; color:var(--ink-4); font-size:8pt; padding-top:7pt; border-top:1px solid var(--n200); margin-top:14pt; font-family:'Manrope',sans-serif; letter-spacing:0.08em; text-transform:uppercase; }
+  .note{ background:var(--gold-soft); border-left:3px solid var(--gold); padding:8pt 11pt; border-radius:4pt; font-size:9.5pt; color:var(--ink-2); }
+  .note strong{ color:var(--navy); }
+  .screen-card{ display:grid; grid-template-columns:280pt 1fr; gap:16pt; border:1px solid var(--n200); border-radius:10pt; padding:14pt 14pt; background:#fff; margin-bottom:14pt; }
+  .screen-card:last-child{ margin-bottom:0; }
+  .screen-card .phone{ display:flex; align-items:flex-start; justify-content:center; }
+  .screen-card .desc{ min-width:0; }
+  .screen-card .desc .cap{ font-family:'JetBrains Mono',monospace; font-size:8pt; color:var(--gold-2); font-weight:600; background:var(--gold-soft); border:1px solid var(--gold-bg); border-radius:4pt; padding:2pt 7pt; display:inline-block; margin-bottom:6pt; }
+  .screen-card .desc h4{ font-size:11.5pt; margin-bottom:4pt; line-height:1.25; }
+  .screen-card .desc p.body{ font-size:9.5pt; color:var(--ink-2); line-height:1.55; margin:0 0 8pt; }
+  .screen-card .desc .label{ font-family:'Manrope',sans-serif; font-size:7.5pt; font-weight:700; color:var(--navy); text-transform:uppercase; letter-spacing:0.08em; margin-top:7pt; margin-bottom:2pt; }
+  .screen-card .desc ul{ margin:2pt 0 6pt; padding-left:14pt; }
+  .screen-card .desc ul li{ font-size:9pt; color:var(--ink-2); line-height:1.5; }
+  .screen-card .desc ul li::marker{ color:var(--gold); }
+  .screen-card.lead{ border-color:#C7D3F0; background:linear-gradient(180deg, var(--n50), #fff); }
+  .screen-card.lead .desc .cap{ background:#E6ECFB; color:var(--navy); border-color:#C7D3F0; }
+  .screen-card.top{ border-color:#FBE7B0; background:linear-gradient(180deg, var(--gold-soft), #fff); }
+  .screen-card.top .desc .cap{ background:#FBE7B0; color:var(--gold-2); border-color:var(--gold); }
+  .group-title{ font-family:'Manrope',sans-serif; font-size:10pt; font-weight:700; color:var(--navy); text-transform:uppercase; letter-spacing:0.1em; margin:10pt 0 8pt; padding-left:8pt; border-left:3px solid var(--gold); }
+  .desk-card{ border:1px solid var(--n200); border-radius:10pt; padding:12pt 14pt; background:#fff; margin-bottom:14pt; }
+  .desk-card .top-row{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:5pt; }
+  .desk-card .cap{ font-family:'JetBrains Mono',monospace; font-size:8pt; color:var(--navy); font-weight:600; background:#E6ECFB; border:1px solid #C7D3F0; border-radius:4pt; padding:2pt 7pt; display:inline-block; }
+  .desk-card h4{ font-size:12pt; margin:2pt 0 4pt; }
+  .desk-card p.body{ font-size:9.5pt; color:var(--ink-2); line-height:1.55; margin:0 0 6pt; }
+  .desk-card .label{ font-family:'Manrope',sans-serif; font-size:7.5pt; font-weight:700; color:var(--navy); text-transform:uppercase; letter-spacing:0.08em; margin-top:5pt; margin-bottom:1pt; }
+  .desk-card ul{ margin:1pt 0 4pt; padding-left:14pt; }
+  .desk-card ul li{ font-size:9pt; color:var(--ink-2); line-height:1.5; }
+  .desk-card ul li::marker{ color:var(--gold); }
+  .desk-card.tier-top{ border-color:#FBE7B0; }
+  .desk-card.tier-top .cap{ background:var(--gold-bg); color:var(--gold-2); border-color:var(--gold); }
+  svg .lbl{ font-family:'Inter',sans-serif; font-size:8.5pt; fill:var(--ink-2); font-weight:500; }
+  svg .lbl-sm{ font-family:'Inter',sans-serif; font-size:7.5pt; fill:var(--ink-3); }
+  svg .lbl-strong{ font-family:'Manrope',sans-serif; font-size:9pt; fill:var(--navy); font-weight:700; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute;">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#94A3B8"/></marker>
+    <marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#D4A017"/></marker>
+    <linearGradient id="navyG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1C3FA3"/><stop offset="1" stop-color="#0D2461"/></linearGradient>
+    <linearGradient id="goldG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#FBE7B0"/><stop offset="1" stop-color="#F5D88A"/></linearGradient>
+    <linearGradient id="chromeG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#F1F5F9"/><stop offset="1" stop-color="#E2E8F0"/></linearGradient>
+    <filter id="phoneShadow" x="-20%" y="-10%" width="140%" height="120%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-opacity="0.18"/>
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-opacity="0.10"/>
+    </filter>
+    <filter id="browserShadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-opacity="0.12"/>
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-opacity="0.08"/>
+    </filter>
+    <g id="statusbar">
+      <text x="22" y="36" font-family="Inter" font-size="8.5" font-weight="700" fill="#0B1220">9:41</text>
+      <g transform="translate(220,28)">
+        <rect x="0" y="4" width="2" height="4" rx="0.5" fill="#0B1220"/>
+        <rect x="3" y="2" width="2" height="6" rx="0.5" fill="#0B1220"/>
+        <rect x="6" y="0" width="2" height="8" rx="0.5" fill="#0B1220"/>
+        <path d="M14,6 Q18,2 22,6" stroke="#0B1220" stroke-width="1" fill="none"/>
+        <rect x="28" y="2" width="18" height="7" rx="1.5" stroke="#0B1220" stroke-width="0.8" fill="none"/>
+        <rect x="30" y="3.5" width="13" height="4" rx="0.5" fill="#0B1220"/>
+      </g>
+    </g>
+    <g id="browserchrome">
+      <rect x="0" y="0" width="720" height="32" fill="url(#chromeG)"/>
+      <circle cx="14" cy="16" r="5" fill="#FF5F57"/>
+      <circle cx="30" cy="16" r="5" fill="#FEBC2E"/>
+      <circle cx="46" cy="16" r="5" fill="#28C840"/>
+      <rect x="220" y="8" width="280" height="16" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+    </g>
+  </defs>
+</svg>
+
+<!-- ================== COVER ================== -->
+<section class="cover page">
+  <div class="grid-bg"></div>
+  <div class="star"></div>
+  <span class="badge">Feature Walkthrough &middot; Leader App &middot; §9</span>
+  <h1>Settings &amp; System</h1>
+  <h2>The control room for the entire operational reality — where the spine itself is authored, versioned, and refreshed.</h2>
+  <p class="sub">Everything every other feature reads — geography masters, constituency boundaries, party-role catalogs, external-designation library, wings &amp; cells enablement, quota rules, routing rules, election calendar with MCC windows, connection caps, audit retention, staff roles, delegation policy, visibility tiers — is authored here. §0 to §8 are the operational features built on the spine; §9 is where the spine lives. The most desktop-heavy feature in the platform because the work is master-data refresh, bulk imports, org-chart authoring, audit forensic, time-travel queries, and a multi-panel admin workbench. A Top Leader can refresh the LGD geography masters annually before elections, switch on a new wing (Senior Citizens Cell), tighten connection caps for sensitive leaders, change a role's term length, run an as-of-date query for an internal-election baseline, configure MCC restrictions, export DPDP-compliant audit bundles — all without engineering involvement. Every change is audit-logged and versioned. The platform stops being a black box and becomes a configurable system that bends to the party's evolving structure. 75 screens; 50 Top Leader + 25 staff/admin; desktop-primary with mobile self-care surfaces for every member.</p>
+
+  <div class="cover-stat">
+    <div class="stat"><div class="num">75</div><div class="lab">screens</div></div>
+    <div class="stat"><div class="num">30</div><div class="lab">capabilities</div></div>
+    <div class="stat"><div class="num">D + M</div><div class="lab">desktop-primary</div></div>
+    <div class="stat"><div class="num">5</div><div class="lab">master-data layers</div></div>
+    <div class="stat"><div class="num">∀</div><div class="lab">audit-logged · versioned</div></div>
+  </div>
+
+  <div class="cover-chips">
+    <span class="chip">Ground &amp; Lead &middot; profile · notifications · PIN · help</span>
+    <span class="chip">Top &middot; geography · constituency · roles · wings · MCC · audit · GDPR</span>
+    <span class="chip">Org Admin &middot; tenant config · billing · API · plan</span>
+    <span class="chip">Compliance &middot; audit log · hash-chain verify · DPDP export</span>
+    <span class="chip">IT Helpdesk &middot; sessions · password resets · permission audits</span>
+  </div>
+
+  <div class="meta">
+    <div>NCPConnect &middot; §9 Settings &amp; System</div>
+    <div>v2 layout &middot; 2026-05-22 &middot; internal</div>
+  </div>
+</section>
+
+<!-- ================== SECTION 1 · SUMMARY ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 1</span><h2>Where the operating system itself is configured — five master-data layers + governance</h2></div><div class="label">Cover &amp; summary</div></div>
+  <div class="rule"></div>
+
+  <p class="lede">§0–§8 are the operational features the workforce uses every day. §9 is what makes them stay correct as the world changes. Election Commission of India publishes a new constituency boundary; LGD adds a new ward; the party constitution gets amended; a new wing forms; a state splits; the MCC window starts; an internal-election dispute requires an as-of-date roster reconstruction; a DPDP-compliance audit requires a full data export. Every one of these is a §9 surface. The bet is that the platform should bend to the party, not the other way around — and that the surface to bend it should be a configurable workbench operated by org admins (not engineers via a database migration). The five master-data layers — <strong>geography</strong> (LGD-driven), <strong>constituency</strong> (ECI-driven), <strong>units</strong> (party-defined), <strong>roles</strong> (party-defined), <strong>assignments</strong> (people × roles × scope × wing) — are each authored, versioned, and refreshed in §9. Every change writes an audit row; the hash-chained §9.8 trail is the single source of truth for forensic questions. The as-of-date browser (§9.17) lets any past state be reconstructed. The MCC calendar (§9.14) drives §6 + §7 + §8 + §10 restriction behaviour. The connection policy (§9.19) and routing rules (§9.18) are mirrors of the same configs that feature surfaces (§1.27, §2.17) expose at the operational layer.</p>
+
+  <div class="grid-2" style="margin-top:6pt;">
+    <div class="card tinted">
+      <h4>How §9 shapes the spine</h4>
+      <p class="micro" style="margin-top:4pt;">§9 is the inverse of every other feature: instead of <em>reading</em> the spine, it <em>defines</em> it. <strong>§9.10 geography refresh</strong> imports the latest LGD dataset with dry-run preview showing every assignment that will change. <strong>§9.11 constituency refresh</strong> imports ECI shapefiles for Lok Sabha + Vidhan Sabha + Municipal + Zilla Parishad. <strong>§9.12 wing enablement</strong> turns Mahila / Yuva / IT / Farmers / Minority / SC-ST / Legal / Cultural cells on or off per org. <strong>§9.13 quota rules</strong> define per-unit-type minimums (e.g., District Cmt ≥ 33% women, ≥ 15% SC/ST). <strong>§9.14 election calendar</strong> drives MCC windows that auto-restrict §6 templates, §7 templates, §8 event types. <strong>§9.16 cardinality + term policy per role</strong> defines how many people each role holds + how long. <strong>§9.21 catalog versioning</strong> ensures renaming a role never breaks historical records. <strong>§9.25 visibility tiers</strong> control per-data-type visibility defaults. <strong>§9.26 audit-trail honesty</strong> configures aide-of attribution display rules.</p>
+    </div>
+    <div class="card gold">
+      <h4>What this enables for the party</h4>
+      <p class="micro" style="margin-top:4pt;"><strong>Annual maintenance becomes a 20-minute task instead of a 3-month migration.</strong> Refresh LGD geography → dry-run shows 18 wards renamed, 4 new wards added, 122 assignments affected → commit → ripple through §2 spine → all downstream features see the new world. Reversible within 24h.</p>
+      <p class="micro"><strong>Election cycles become turnkey.</strong> Configure the MCC window once via §9.14; the platform automatically restricts the right templates across §6 + §7 + §8 + §10 + freezes certain assignments + bumps audit frequency.</p>
+      <p class="micro"><strong>Forensic queries become SQL.</strong> "Who was on the District Committee on 12 March 2024?" — open §9.17 time-travel, pick the date, get the org chart as it stood. Used for internal-election disputes, donor compliance, ECI inquiries.</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:14pt;">Capability index — 30 capabilities in five bands</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:20%;">Band</th><th style="width:14%;">Capabilities</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Self-care · everyone</strong></td><td class="mono">9.1 – 9.6</td><td>Settings home &middot; edit my profile &middot; notification prefs per channel &middot; PIN + auto-lock + session timeout + active sessions &middot; help / SOS + tutorials + bug report &middot; about / version / licenses.</td></tr>
+      <tr><td><strong>Org config &amp; audit · Top</strong></td><td class="mono">9.7 – 9.9</td><td>Tenant config (plan · billing · data isolation · API · storage) &middot; org-wide audit log (every edit, hierarchy change, deletion, escalation, letter, event) &middot; data export &amp; GDPR requests.</td></tr>
+      <tr><td><strong>Master-data refresh · spine authoring</strong></td><td class="mono">9.10 – 9.13 · 9.16 · 9.21</td><td>Geography master refresh (LGD) &middot; constituency master refresh (ECI shapefiles) &middot; wing/cell enablement &middot; quota / reservation rules &middot; cardinality + term policy per role &middot; catalog versioning &amp; rename audit.</td></tr>
+      <tr><td><strong>Election cycle · time · policy</strong></td><td class="mono">9.14 – 9.15 · 9.17 – 9.20 · 9.25 – 9.26</td><td>Election cycle calendar + MCC config &middot; audit retention policy &middot; as-of-date time-travel browser &middot; routing rules editor (mirror §2.17) &middot; connection-policy editor (mirror §1.27) &middot; multi-tenant admin &middot; visibility-tier policy &middot; audit-trail honesty configuration.</td></tr>
+      <tr><td><strong>Staff &amp; desktop power tools</strong></td><td class="mono">9.22 – 9.24 · 9.27 – 9.30</td><td>Staff role catalog &middot; delegation policy editor &middot; form-factor admin panel &middot; desktop master-data workbench (spreadsheet-grid bulk edit) &middot; multi-window admin layout (drag-drop reassign) &middot; large-display war-room preview &middot; tenant-wide search.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note" style="margin-top:14pt;"><strong>The §9 design bet.</strong> Most enterprise platforms put master data behind an engineer + ticket workflow — every change requires a developer, a migration, a release window. §9 inverts: <em>master data is operated by org admins through a workbench, with every change dry-run-previewed and audit-versioned</em>. The Top Leader's content team can switch on a new wing on a Tuesday morning without filing a ticket. The compliance officer can pull a DPDP-compliant audit bundle for a regulator without a developer. The cost is upfront design discipline — every config change must be preview-able, reversible (within a window), and audit-rendered. The payoff is that the platform stays current with a fast-changing political reality at the speed of the org admin, not the speed of the engineering team.</div>
+
+  <div class="pagefoot"><span>§9 Settings &amp; System</span><span>01 &middot; Summary</span></div>
+</section>
+
+<!-- ================== SECTION 2 · FLOW ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 2</span><h2>The flow — refresh master data → dry-run → ripple through spine → audit</h2></div><div class="label">7-step config flow + 5-layer architecture</div></div>
+  <div class="rule"></div>
+  <p class="lede">A common §9 path: 8 May, ECI publishes revised Pune ward boundaries. Top Leader (or org admin acting via principal) opens §9.10 geography refresh, uploads LGD CSV, runs dry-run to preview the 122 assignments that will move. Reviews diffs by district. Commits. Spine re-renders. All downstream features (§3 routing, §6 audiences, §7 letters, §8 events) re-evaluate against the new geography. Audit row captures the version delta. 24h reversal window remains open. Annual cycle done in 20 minutes.</p>
+
+  <svg viewBox="0 0 760 400" width="100%" style="margin-top:4pt;">
+    <!-- Lane 1 · External feed -->
+    <rect x="0" y="20" width="760" height="60" fill="#FFF5DC" rx="6"/>
+    <rect x="0" y="20" width="180" height="60" fill="#F5D88A" opacity="0.55" rx="6"/>
+    <text x="14" y="42" font-family="Manrope" font-size="9" font-weight="700" fill="#B58610" letter-spacing="0.06em">EXTERNAL FEED</text>
+    <text x="14" y="58" font-family="Inter" font-size="7.5" font-weight="600" fill="#8B5A09">LGD · ECI · gazette</text>
+    <text x="14" y="70" font-family="Inter" font-size="7" fill="#8B5A09">CSV / shapefile / API</text>
+
+    <!-- Lane 2 · Admin import + dry-run -->
+    <rect x="0" y="90" width="760" height="60" fill="#E6ECFB" rx="6"/>
+    <rect x="0" y="90" width="180" height="60" fill="#C7D3F0" opacity="0.55" rx="6"/>
+    <text x="14" y="112" font-family="Manrope" font-size="9" font-weight="700" fill="#0D2461" letter-spacing="0.06em">ADMIN · DRY-RUN</text>
+    <text x="14" y="128" font-family="Inter" font-size="7.5" font-weight="600" fill="#1C3FA3">Top + Org Admin · §9.10</text>
+    <text x="14" y="140" font-family="Inter" font-size="7" fill="#1C3FA3">preview every change</text>
+
+    <!-- Lane 3 · Spine commit -->
+    <rect x="0" y="160" width="760" height="60" fill="#F0FDF4" rx="6"/>
+    <rect x="0" y="160" width="180" height="60" fill="#BBF7D0" opacity="0.45" rx="6"/>
+    <text x="14" y="182" font-family="Manrope" font-size="9" font-weight="700" fill="#15803D" letter-spacing="0.06em">SPINE COMMIT</text>
+    <text x="14" y="198" font-family="Inter" font-size="7.5" font-weight="600" fill="#15803D">§2 master-data tables</text>
+    <text x="14" y="210" font-family="Inter" font-size="7" fill="#15803D">versioned · §9.21 rename</text>
+
+    <!-- Lane 4 · Downstream ripple -->
+    <rect x="0" y="230" width="760" height="60" fill="#CFFAFE" rx="6"/>
+    <rect x="0" y="230" width="180" height="60" fill="#A5F3FC" opacity="0.5" rx="6"/>
+    <text x="14" y="252" font-family="Manrope" font-size="9" font-weight="700" fill="#0E7490" letter-spacing="0.06em">DOWNSTREAM RIPPLE</text>
+    <text x="14" y="268" font-family="Inter" font-size="7.5" font-weight="600" fill="#0E7490">§3 · §6 · §7 · §8 · §10</text>
+    <text x="14" y="280" font-family="Inter" font-size="7" fill="#0E7490">re-evaluate at next use</text>
+
+    <!-- Lane 5 · Audit + reversibility -->
+    <rect x="0" y="300" width="760" height="60" fill="#EDE9FE" rx="6"/>
+    <rect x="0" y="300" width="180" height="60" fill="#DDD6FE" opacity="0.55" rx="6"/>
+    <text x="14" y="322" font-family="Manrope" font-size="9" font-weight="700" fill="#7C3AED" letter-spacing="0.06em">AUDIT · §9.8</text>
+    <text x="14" y="338" font-family="Inter" font-size="7.5" font-weight="600" fill="#7C3AED">hash-chained · 24h revert</text>
+    <text x="14" y="350" font-family="Inter" font-size="7" fill="#7C3AED">DPDP retention rules</text>
+
+    <line x1="180" y1="20" x2="180" y2="360" stroke="rgba(15,23,42,0.10)" stroke-width="1"/>
+
+    <!-- Step 1 -->
+    <circle cx="240" cy="50" r="14" fill="#D4A017"/>
+    <text x="240" y="54" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#0D2461">1</text>
+    <text x="262" y="46" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">8 May: ECI publishes revised Pune ward boundaries</text>
+    <text x="262" y="58" font-family="Inter" font-size="7" fill="#475569">LGD-aligned · 18 ward renames · 4 new wards · 122 assignment moves</text>
+
+    <line x1="240" y1="64" x2="240" y2="104" stroke="#D4A017" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+
+    <!-- Step 2 -->
+    <circle cx="240" cy="120" r="14" fill="#1C3FA3"/>
+    <text x="240" y="124" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">2</text>
+    <text x="262" y="114" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">Org Admin opens §9.10 geography refresh</text>
+    <text x="262" y="126" font-family="Inter" font-size="7" fill="#475569">uploads LGD CSV (24,712 rows) · validates schema · runs dry-run</text>
+    <text x="262" y="137" font-family="Inter" font-size="7" fill="#475569">preview shows every affected assignment + tickets + letters in scope</text>
+
+    <line x1="254" y1="120" x2="406" y2="120" stroke="#94A3B8" stroke-width="1.1" fill="none" marker-end="url(#ah)"/>
+
+    <!-- Step 3 -->
+    <circle cx="420" cy="120" r="14" fill="#1C3FA3"/>
+    <text x="420" y="124" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">3</text>
+    <text x="442" y="114" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">Admin reviews diff by district</text>
+    <text x="442" y="126" font-family="Inter" font-size="7" fill="#475569">12 districts touched · Haveli +1 ward · Khed split 2→3 wards</text>
+    <text x="442" y="137" font-family="Inter" font-size="7" fill="#475569">approves commit · PIN re-auth required</text>
+
+    <line x1="420" y1="134" x2="420" y2="174" stroke="#D4A017" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+
+    <!-- Step 4 -->
+    <circle cx="420" cy="190" r="14" fill="#16A34A"/>
+    <text x="420" y="194" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">4</text>
+    <text x="442" y="184" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">§2 master-data commits · §9.21 versioned</text>
+    <text x="442" y="196" font-family="Inter" font-size="7" fill="#475569">v 2026.05.08 · prior v 2025.11.12 retained for §9.17 time-travel</text>
+    <text x="442" y="207" font-family="Inter" font-size="7" fill="#475569">old ward names preserved on historical letters + tickets</text>
+
+    <line x1="434" y1="190" x2="586" y2="190" stroke="#94A3B8" stroke-width="1.1" fill="none" marker-end="url(#ah)"/>
+
+    <!-- Step 5 -->
+    <circle cx="600" cy="190" r="14" fill="#16A34A"/>
+    <text x="600" y="194" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">5</text>
+    <text x="442" y="222" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">Downstream ripple · feature-by-feature re-eval</text>
+    <text x="442" y="234" font-family="Inter" font-size="7" fill="#475569">§3 routes use new wards · §6 audience predicates recompute</text>
+    <text x="442" y="244" font-family="Inter" font-size="7" fill="#475569">§7 future letter scopes updated · §8 venue heatmap refreshed</text>
+
+    <line x1="600" y1="204" x2="600" y2="244" stroke="#D4A017" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+
+    <!-- Step 6 -->
+    <circle cx="600" cy="260" r="14" fill="#0E7490"/>
+    <text x="600" y="264" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">6</text>
+    <text x="442" y="276" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">All members notified via §6 system message</text>
+    <text x="442" y="288" font-family="Inter" font-size="7" fill="#475569">"Your ward changed from W-07 to W-09 per new boundaries"</text>
+
+    <line x1="586" y1="260" x2="434" y2="260" stroke="#94A3B8" stroke-width="1.1" fill="none" marker-end="url(#ah)"/>
+    <circle cx="420" cy="260" r="14" fill="#0E7490"/>
+    <text x="420" y="264" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">·</text>
+
+    <line x1="420" y1="274" x2="420" y2="314" stroke="#D4A017" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+
+    <!-- Step 7 audit -->
+    <circle cx="420" cy="330" r="14" fill="#7C3AED"/>
+    <text x="420" y="334" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">7</text>
+    <text x="442" y="324" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">§9.8 audit row · hash-chained</text>
+    <text x="442" y="336" font-family="Inter" font-size="7" fill="#475569">actor: Sunita (OSD) on behalf MLA Kiran Rao under D-4892</text>
+    <text x="442" y="347" font-family="Inter" font-size="7" fill="#475569">reversal window: 24h · §9.10 rollback available · DPDP-compliant retention</text>
+
+    <!-- escalation if dry-run fails -->
+    <circle cx="240" cy="330" r="14" fill="#DC2626"/>
+    <text x="240" y="335" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#fff">!</text>
+    <text x="262" y="324" font-family="Inter" font-size="8" font-weight="700" fill="#DC2626">If dry-run finds breaking change</text>
+    <text x="262" y="336" font-family="Inter" font-size="7" fill="#475569">e.g., 3 assignments lose valid scope · MCC window conflict</text>
+    <text x="262" y="347" font-family="Inter" font-size="7" fill="#475569">commit blocked · admin notified · fix path suggested</text>
+  </svg>
+
+  <div class="pagefoot"><span>§9 Settings &amp; System</span><span>02 &middot; The flow</span></div>
+</section>
+
+<!-- ================== SECTION 3 · MOBILE · PART 1 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 1 of 3</span><h2>Settings home · everyone's entry — self-care + role-gated admin shortcuts</h2></div><div class="label">§9.1 + §9.2 + §9.4 + §9.5 + §9.6</div></div>
+  <div class="rule"></div>
+  <p class="lede">Every member opens the same Settings home. The top half is the self-care path that any persona (Ground, Lead, Top, Staff) uses identically — profile, notifications, security, help, about. The bottom half is role-gated: a Top Leader sees admin entries for org config, audit log, master-data workbench; a Lead sees a smaller set; a Ground worker sees only self-care. Everyone sees their own active sessions and can self-revoke.</p>
+
+  <div class="group-title">A · Everyone — settings home, profile, notifications</div>
+
+  <!-- =============== SCREEN CARD 1 · §9.1 Settings home =============== -->
+  <div class="screen-card">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#F8FAFC"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#1C3FA3">‹  Home</text>
+        <text x="22" y="100" font-family="Manrope" font-size="15" font-weight="800" fill="#0D2461">Settings</text>
+        <text x="22" y="118" font-family="Inter" font-size="9" fill="#475569">Sunita Joshi · Block Lead Haveli · also OSD to MLA Kiran Rao</text>
+
+        <!-- profile card -->
+        <rect x="14" y="130" width="252" height="60" rx="10" fill="#fff" stroke="#E2E8F0"/>
+        <circle cx="36" cy="160" r="18" fill="#0E7490"/>
+        <text x="36" y="166" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#fff">S</text>
+        <text x="62" y="150" font-family="Manrope" font-size="10" font-weight="800" fill="#0D2461">Sunita Joshi</text>
+        <text x="62" y="162" font-family="Inter" font-size="7.5" fill="#475569">Block Lead Haveli · primary · §1.5</text>
+        <text x="62" y="172" font-family="Inter" font-size="7" fill="#7C3AED">+ Mahila Aghadi Block Cmt · additional</text>
+        <text x="62" y="183" font-family="Inter" font-size="6.5" fill="#B58610">+ OSD to MLA Kiran Rao · D-4892 staff role</text>
+        <text x="258" y="166" text-anchor="end" font-family="Inter" font-size="14" fill="#CBD5E1">›</text>
+
+        <!-- self-care section -->
+        <text x="22" y="212" font-family="Manrope" font-size="7" font-weight="800" fill="#475569" letter-spacing="0.5">SELF-CARE</text>
+
+        <g transform="translate(14,220)">
+          <rect x="0" y="0" width="252" height="36" rx="6" fill="#fff" stroke="#E2E8F0"/>
+          <rect x="8" y="8" width="20" height="20" rx="4" fill="#E6ECFB"/>
+          <text x="18" y="22" text-anchor="middle" font-family="Manrope" font-size="11" fill="#1C3FA3">✎</text>
+          <text x="36" y="16" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">Edit profile · §9.2</text>
+          <text x="36" y="27" font-family="Inter" font-size="6.5" fill="#475569">photo · contact · language · stored signature</text>
+          <text x="244" y="22" text-anchor="end" font-family="Inter" font-size="11" fill="#CBD5E1">›</text>
+
+          <rect x="0" y="40" width="252" height="36" rx="6" fill="#fff" stroke="#E2E8F0"/>
+          <rect x="8" y="48" width="20" height="20" rx="4" fill="#FFF5DC"/>
+          <text x="18" y="62" text-anchor="middle" font-family="Manrope" font-size="11" fill="#B58610">🔔</text>
+          <text x="36" y="56" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">Notifications · §9.3</text>
+          <text x="36" y="67" font-family="Inter" font-size="6.5" fill="#475569">push · SMS · WhatsApp · email · quiet hours</text>
+          <text x="244" y="62" text-anchor="end" font-family="Inter" font-size="11" fill="#CBD5E1">›</text>
+
+          <rect x="0" y="80" width="252" height="36" rx="6" fill="#fff" stroke="#E2E8F0"/>
+          <rect x="8" y="88" width="20" height="20" rx="4" fill="#DCFCE7"/>
+          <text x="18" y="102" text-anchor="middle" font-family="Manrope" font-size="11" fill="#15803D">🔒</text>
+          <text x="36" y="96" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">Security · §9.4</text>
+          <text x="36" y="107" font-family="Inter" font-size="6.5" fill="#475569">PIN · auto-lock · 4 active sessions</text>
+          <rect x="190" y="89" width="48" height="18" rx="9" fill="#DCFCE7"/>
+          <text x="214" y="101" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#15803D">4 active</text>
+          <text x="244" y="102" text-anchor="end" font-family="Inter" font-size="11" fill="#CBD5E1">›</text>
+
+          <rect x="0" y="120" width="252" height="36" rx="6" fill="#fff" stroke="#E2E8F0"/>
+          <rect x="8" y="128" width="20" height="20" rx="4" fill="#FEE2E2"/>
+          <text x="18" y="142" text-anchor="middle" font-family="Manrope" font-size="11" fill="#DC2626">🆘</text>
+          <text x="36" y="136" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">Help &amp; SOS · §9.5</text>
+          <text x="36" y="147" font-family="Inter" font-size="6.5" fill="#475569">FAQ · tutorials · emergency hotline · bug report</text>
+          <text x="244" y="142" text-anchor="end" font-family="Inter" font-size="11" fill="#CBD5E1">›</text>
+
+          <rect x="0" y="160" width="252" height="32" rx="6" fill="#fff" stroke="#E2E8F0"/>
+          <rect x="8" y="166" width="20" height="20" rx="4" fill="#F1F5F9"/>
+          <text x="18" y="180" text-anchor="middle" font-family="Manrope" font-size="11" fill="#475569">ℹ</text>
+          <text x="36" y="180" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">About · v4.2.1 · §9.6</text>
+          <text x="244" y="180" text-anchor="end" font-family="Inter" font-size="11" fill="#CBD5E1">›</text>
+        </g>
+
+        <!-- role-gated section -->
+        <text x="22" y="436" font-family="Manrope" font-size="7" font-weight="800" fill="#B58610" letter-spacing="0.5">ADMIN · BLOCK LEAD + OSD ACCESS</text>
+
+        <g transform="translate(14,444)">
+          <rect x="0" y="0" width="252" height="32" rx="6" fill="#FFF5DC" stroke="#FBE7B0"/>
+          <rect x="8" y="6" width="20" height="20" rx="4" fill="#FBE7B0"/>
+          <text x="18" y="20" text-anchor="middle" font-family="Manrope" font-size="11" fill="#B58610">⚙</text>
+          <text x="36" y="14" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">My Delegations · §1.33</text>
+          <text x="36" y="24" font-family="Inter" font-size="6.5" fill="#B58610">"Acting as MLA Kiran Rao" · D-4892 active</text>
+          <text x="244" y="20" text-anchor="end" font-family="Inter" font-size="11" fill="#CBD5E1">›</text>
+
+          <rect x="0" y="36" width="252" height="32" rx="6" fill="#fff" stroke="#E2E8F0"/>
+          <rect x="8" y="42" width="20" height="20" rx="4" fill="#E6ECFB"/>
+          <text x="18" y="56" text-anchor="middle" font-family="Manrope" font-size="11" fill="#1C3FA3">📊</text>
+          <text x="36" y="50" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">Sub-tree audit log</text>
+          <text x="36" y="60" font-family="Inter" font-size="6.5" fill="#475569">own sub-tree only · §9.8 read-only</text>
+          <text x="244" y="56" text-anchor="end" font-family="Inter" font-size="11" fill="#CBD5E1">›</text>
+        </g>
+
+        <!-- logout footer -->
+        <rect x="14" y="524" width="252" height="32" rx="16" fill="#fff" stroke="#DC2626"/>
+        <text x="140" y="544" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="800" fill="#DC2626">Sign out · all 4 sessions</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§9.1 · Settings home &nbsp;+&nbsp; §9.2 · Profile &nbsp;+&nbsp; §9.4 · Security &nbsp;+&nbsp; §9.5 · Help &nbsp;+&nbsp; §9.6 · About</span>
+      <h4>Single settings home — self-care above the fold, role-gated admin below, sign-out at footer</h4>
+      <p class="body">Sunita opens Settings and sees the surface every member sees: a profile card at top (showing all her active assignments + her staff/aide role with delegation ID D-4892, per the §1 multi-assignment model), a Self-care list with the five universal entries (profile · notifications · security · help · about), and a role-gated Admin section that surfaces because she holds a Lead role and an OSD delegation. The Security row surfaces "4 active sessions" inline so a worried member can immediately see and react if they don't recognise a session. <em>My Delegations</em> (§1.33) is where she switches into "Acting as MLA Kiran Rao" mode that affects how her actions in §6/§7/§8 are attributed (publicly: MLA Kiran Rao; audit: composed by Sunita under D-4892).</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Tap profile card → §9.2 full profile editor with photo, contact, language, signature, designation timeline (§1.19)</li>
+        <li>Tap Security → §9.4 with PIN change · auto-lock timeout · session timeout · active sessions list + remote-revoke</li>
+        <li>Tap My Delegations → §1.33 acting-as switcher: each principal listed with scope + term + revocable badge</li>
+        <li>Tap Sub-tree audit → §9.8 read-only filtered to own sub-tree (Lead-scoped; Top sees org-wide)</li>
+        <li><em>Sign out</em> → confirms then revokes all sessions across devices; one-tap nuke</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>Ground member view: same Self-care section; Admin block hidden entirely; sign-out footer remains</li>
+        <li>Top Leader view: Admin block expands with Org Config, Master-data Workbench, Audit Log, MCC Calendar, etc. — all desktop-redirect chips with explanation</li>
+        <li>Staff view (aide only, no party role): profile card shows "Staff role" without Party Role; Delegations entry is the main work surface</li>
+        <li>If session count exceeds expected (say 6 vs typical 4) → amber pill on Security row prompting review</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§9 Settings &amp; System</span><span>03 &middot; Mobile · part 1a</span></div>
+</section>
+
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 1 (cont.)</span><h2>Notification preferences &middot; per-channel · per-org · quiet hours · per-feature granularity</h2></div><div class="label">§9.3 + §6.18 reception</div></div>
+  <div class="rule"></div>
+
+  <!-- =============== SCREEN CARD 2 · §9.3 Notifications =============== -->
+  <div class="screen-card">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#FFFFFF"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#1C3FA3">‹  Settings</text>
+        <text x="22" y="100" font-family="Manrope" font-size="15" font-weight="800" fill="#0D2461">Notifications</text>
+        <text x="22" y="118" font-family="Inter" font-size="9" fill="#475569">how the platform reaches you · §9.3</text>
+
+        <!-- master channel toggles -->
+        <text x="22" y="142" font-family="Manrope" font-size="7" font-weight="800" fill="#475569" letter-spacing="0.5">CHANNELS · MASTER TOGGLES</text>
+
+        <g transform="translate(14,150)">
+          <rect x="0" y="0" width="252" height="32" rx="6" fill="#fff" stroke="#E2E8F0"/>
+          <text x="10" y="14" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">In-app push</text>
+          <text x="10" y="24" font-family="Inter" font-size="6.5" fill="#475569">recommended for all features</text>
+          <rect x="216" y="6" width="32" height="20" rx="10" fill="#16A34A"/>
+          <circle cx="236" cy="16" r="8" fill="#fff"/>
+
+          <rect x="0" y="36" width="252" height="32" rx="6" fill="#fff" stroke="#E2E8F0"/>
+          <text x="10" y="50" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">WhatsApp</text>
+          <text x="10" y="60" font-family="Inter" font-size="6.5" fill="#475569">urgent + selected categories</text>
+          <rect x="216" y="42" width="32" height="20" rx="10" fill="#16A34A"/>
+          <circle cx="236" cy="52" r="8" fill="#fff"/>
+
+          <rect x="0" y="72" width="252" height="32" rx="6" fill="#fff" stroke="#E2E8F0"/>
+          <text x="10" y="86" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">SMS</text>
+          <text x="10" y="96" font-family="Inter" font-size="6.5" fill="#475569">fallback when push + WhatsApp fail</text>
+          <rect x="216" y="78" width="32" height="20" rx="10" fill="#fff" stroke="#CBD5E1"/>
+          <circle cx="222" cy="88" r="8" fill="#CBD5E1"/>
+
+          <rect x="0" y="108" width="252" height="32" rx="6" fill="#fff" stroke="#E2E8F0"/>
+          <text x="10" y="122" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">Email</text>
+          <text x="10" y="132" font-family="Inter" font-size="6.5" fill="#475569">reports + weekly digests only</text>
+          <rect x="216" y="114" width="32" height="20" rx="10" fill="#16A34A"/>
+          <circle cx="236" cy="124" r="8" fill="#fff"/>
+        </g>
+
+        <!-- quiet hours -->
+        <text x="22" y="320" font-family="Manrope" font-size="7" font-weight="800" fill="#475569" letter-spacing="0.5">QUIET HOURS · NON-URGENT ONLY</text>
+
+        <rect x="14" y="328" width="252" height="50" rx="8" fill="#0D2461"/>
+        <text x="22" y="344" font-family="Manrope" font-size="6.5" font-weight="800" fill="#FBE7B0" letter-spacing="0.5">ACTIVE 10:30 PM → 6:30 AM</text>
+        <text x="22" y="360" font-family="Inter" font-size="9" font-weight="700" fill="#fff">Urgent + ack-required still ring</text>
+        <text x="22" y="372" font-family="Inter" font-size="6.5" fill="#cdd6f4">override per-chat available · §5.18</text>
+        <rect x="216" y="340" width="32" height="20" rx="10" fill="#16A34A"/>
+        <circle cx="236" cy="350" r="8" fill="#fff"/>
+
+        <!-- per-feature granularity -->
+        <text x="22" y="402" font-family="Manrope" font-size="7" font-weight="800" fill="#475569" letter-spacing="0.5">PER-FEATURE FILTERS</text>
+
+        <g transform="translate(14,410)">
+          <rect x="0" y="0" width="252" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+          <text x="10" y="14" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">§3 Grievance · sub-tree</text>
+          <text x="244" y="14" text-anchor="end" font-family="Inter" font-size="7" fill="#1C3FA3">All</text>
+
+          <rect x="0" y="26" width="252" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+          <text x="10" y="40" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">§4 Tasks</text>
+          <text x="244" y="40" text-anchor="end" font-family="Inter" font-size="7" fill="#1C3FA3">All</text>
+
+          <rect x="0" y="52" width="252" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+          <text x="10" y="66" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">§5 Chat</text>
+          <text x="244" y="66" text-anchor="end" font-family="Inter" font-size="7" fill="#B58610">Mentions only</text>
+
+          <rect x="0" y="78" width="252" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+          <text x="10" y="92" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">§6 Announcements</text>
+          <text x="244" y="92" text-anchor="end" font-family="Inter" font-size="7" fill="#1C3FA3">All</text>
+        </g>
+
+        <text x="22" y="516" font-family="Inter" font-size="6.5" fill="#94A3B8">+ scroll for §7 letters · §8 events · §10 voter ops</text>
+
+        <!-- save bar -->
+        <rect x="14" y="524" width="252" height="32" rx="16" fill="#D4A017"/>
+        <text x="140" y="544" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="800" fill="#0D2461">Save preferences</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§9.3 · Notifications &nbsp;+&nbsp; §5.18 per-chat &nbsp;+&nbsp; §6 priority enforcement</span>
+      <h4>Master channel toggles · quiet hours · per-feature granularity · urgent overrides</h4>
+      <p class="body">Notification prefs are the self-care control panel a member tunes once and forgets — or revisits when a wave of new wing-broadcasts floods their inbox. Four master channels (in-app push, WhatsApp, SMS, email) each with org-recommended defaults. Quiet hours block non-urgent notifications from 10:30 PM to 6:30 AM but explicitly preserve the §6.8 Urgent + mandatory-ack semantics — a Top Leader's call-the-rally-now still rings. Per-feature filters let Sunita downshift §5 chat to mentions-only without affecting §3 grievance push (where she still wants every sub-tree breach). Org policy can lock certain entries (e.g., Compliance can mandate that audit-alert email cannot be disabled for Lead+ users).</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Tap a channel toggle → confirms with consequence preview ("disabling WhatsApp may delay event coordination during outages")</li>
+        <li>Tap quiet hours strip → time-picker + day-of-week selector + holiday-calendar option</li>
+        <li>Per-feature row tap → granular sub-options: e.g., for §3, choose "all sub-tree" / "breach only" / "my queue only"</li>
+        <li>Org-locked entries show small 🔒 with explainer "set by Top Leader policy"</li>
+        <li><em>Save</em> confirms with success toast; preferences sync across all devices via §9.4 active-session network</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>Urgent + ack-required (§6.8) always rings — quiet hours cannot suppress these; explainer surfaces on attempt</li>
+        <li>If user disables all channels → red banner "you will not receive any notifications · confirm or fix"</li>
+        <li>Org-mandated minimum (e.g., audit alerts for Leads) → those rows are read-only with explanation + escalation path</li>
+        <li>OS-level notification permission revoked → in-app banner prompts re-grant + falls back to SMS where granted</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§9 Settings &amp; System</span><span>04 &middot; Mobile · part 1b</span></div>
+</section>
+
+<!-- ================== SECTION 3 · MOBILE · PART 2 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 2 of 3</span><h2>Security &middot; active sessions · remote revoke · PIN policy enforcement</h2></div><div class="label">§9.4 + §0.4 + §0.13</div></div>
+  <div class="rule"></div>
+  <p class="lede">Security is the surface where a compromised-phone scenario plays out. Sunita sees her four active sessions across devices, can revoke any one remotely, and re-stores her signature here if needed. The PIN lockout policy (5 fails → 30-min lock → forced OTP re-auth from §0.4) is visible and tunable within org-permitted bounds.</p>
+
+  <div class="group-title">B · Security · self-care advanced</div>
+
+  <!-- =============== SCREEN CARD 3 · §9.4 Security =============== -->
+  <div class="screen-card">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#F8FAFC"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#1C3FA3">‹  Settings</text>
+        <text x="22" y="100" font-family="Manrope" font-size="15" font-weight="800" fill="#0D2461">Security</text>
+        <text x="22" y="118" font-family="Inter" font-size="9" fill="#475569">PIN · auto-lock · sessions · signature</text>
+
+        <!-- PIN + bio -->
+        <text x="22" y="142" font-family="Manrope" font-size="7" font-weight="800" fill="#475569" letter-spacing="0.5">PIN &amp; BIOMETRIC · §0.4 / §0.5</text>
+
+        <g transform="translate(14,150)">
+          <rect x="0" y="0" width="252" height="36" rx="6" fill="#fff" stroke="#E2E8F0"/>
+          <text x="10" y="14" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">6-digit PIN</text>
+          <text x="10" y="28" font-family="Inter" font-size="6.5" fill="#475569">last changed 22 Mar 2026 · lockout: 5 fails → 30 min</text>
+          <rect x="200" y="8" width="40" height="20" rx="10" fill="#fff" stroke="#0D2461"/>
+          <text x="220" y="22" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#0D2461">Change</text>
+
+          <rect x="0" y="40" width="252" height="36" rx="6" fill="#fff" stroke="#E2E8F0"/>
+          <text x="10" y="54" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">Face / Fingerprint unlock</text>
+          <text x="10" y="68" font-family="Inter" font-size="6.5" fill="#475569">Face ID enabled · also for §7 cosign</text>
+          <rect x="216" y="46" width="32" height="20" rx="10" fill="#16A34A"/>
+          <circle cx="236" cy="56" r="8" fill="#fff"/>
+
+          <rect x="0" y="80" width="252" height="36" rx="6" fill="#fff" stroke="#E2E8F0"/>
+          <text x="10" y="94" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">Auto-lock after</text>
+          <text x="10" y="108" font-family="Inter" font-size="6.5" fill="#475569">org default: 5 min · your setting: 2 min</text>
+          <rect x="190" y="86" width="60" height="22" rx="11" fill="#fff" stroke="#0D2461"/>
+          <text x="220" y="100" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#0D2461">2 min ▾</text>
+        </g>
+
+        <!-- active sessions -->
+        <text x="22" y="290" font-family="Manrope" font-size="7" font-weight="800" fill="#DC2626" letter-spacing="0.5">ACTIVE SESSIONS · 4 · TAP TO REVOKE</text>
+
+        <g transform="translate(14,298)">
+          <rect x="0" y="0" width="252" height="36" rx="6" fill="#DCFCE7" stroke="#BBF7D0"/>
+          <text x="10" y="12" font-family="Manrope" font-size="6.5" font-weight="800" fill="#15803D" letter-spacing="0.5">THIS DEVICE</text>
+          <text x="10" y="24" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">iPhone 15 · Mumbai · now</text>
+          <text x="10" y="32" font-family="Inter" font-size="6.5" fill="#475569">last action 4s ago · cellular + Wi-Fi</text>
+
+          <rect x="0" y="40" width="252" height="36" rx="6" fill="#fff" stroke="#E2E8F0"/>
+          <text x="10" y="52" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">MacBook · home · 4h ago</text>
+          <text x="10" y="62" font-family="Inter" font-size="6.5" fill="#475569">Chrome 126 · Pune Cantonment · 192.168 LAN</text>
+          <text x="10" y="71" font-family="Inter" font-size="6" fill="#1C3FA3">last action: §9.10 geography refresh dry-run</text>
+
+          <rect x="0" y="80" width="252" height="36" rx="6" fill="#fff" stroke="#E2E8F0"/>
+          <text x="10" y="92" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">iPad · office · 1d ago</text>
+          <text x="10" y="102" font-family="Inter" font-size="6.5" fill="#475569">Safari 17.5 · Pune City · office Wi-Fi</text>
+          <rect x="208" y="84" width="40" height="20" rx="10" fill="#fff" stroke="#DC2626"/>
+          <text x="228" y="98" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#DC2626">Revoke</text>
+
+          <rect x="0" y="120" width="252" height="36" rx="6" fill="#FEF3C7" stroke="#FDE68A"/>
+          <text x="10" y="132" font-family="Inter" font-size="8" font-weight="700" fill="#B45309">⚠ Unknown Android · 12d ago</text>
+          <text x="10" y="142" font-family="Inter" font-size="6.5" fill="#B45309">Nashik · last active during your Pune meeting</text>
+          <text x="10" y="151" font-family="Inter" font-size="6" fill="#DC2626">flagged by §F.1 anomaly · review urgently</text>
+          <rect x="208" y="124" width="40" height="20" rx="10" fill="#DC2626"/>
+          <text x="228" y="138" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#fff">Revoke</text>
+        </g>
+
+        <!-- stored signature management -->
+        <text x="22" y="476" font-family="Manrope" font-size="7" font-weight="800" fill="#475569" letter-spacing="0.5">STORED SIGNATURE · §0.13</text>
+
+        <rect x="14" y="484" width="252" height="34" rx="8" fill="#fff" stroke="#E2E8F0"/>
+        <path d="M22,508 Q34,498 46,506 T68,510 T96,500 T132,508" stroke="#0D2461" stroke-width="1.4" fill="none"/>
+        <text x="142" y="500" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Captured 12 Aug 2024</text>
+        <text x="142" y="510" font-family="Inter" font-size="6.5" fill="#475569">used in §7 letters · 28 issued</text>
+        <rect x="206" y="494" width="44" height="16" rx="8" fill="#fff" stroke="#0D2461"/>
+        <text x="228" y="505" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#0D2461">Re-capture</text>
+
+        <!-- sign-out all -->
+        <rect x="14" y="524" width="252" height="32" rx="16" fill="#DC2626"/>
+        <text x="140" y="544" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="800" fill="#fff">Sign out · all other sessions</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§9.4 · Security &nbsp;+&nbsp; §0.4 PIN lockout &nbsp;+&nbsp; §0.13 stored signature &nbsp;+&nbsp; §F.1 anomaly</span>
+      <h4>PIN + bio + auto-lock · 4 active sessions with one flagged anomaly · stored sig management</h4>
+      <p class="body">The Security surface answers two related questions: "who is signed in as me?" and "can I quickly disable any of them?" Sunita's four active sessions show this-device first (always immutable in this list), then her MacBook (last action: §9.10 geography refresh dry-run — a useful breadcrumb that confirms it was her), her iPad in the office, and an anomaly: an unknown Android in Nashik that was active during her Pune meeting (impossible for her to have been on both). The §F.1 anomaly flag came from a heuristic comparing session activity vs known travel patterns. <em>Revoke</em> kills the session and forces re-auth on next attempt. <em>Sign out · all other sessions</em> is the panic button. PIN change, biometric unlock toggle, auto-lock timeout — all live above. Stored signature (§0.13) re-capture sits at the bottom for when the signature was poorly drawn or needs to evolve.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Tap a session row → details: device fingerprint hash, IP class, location accuracy, last 5 actions, raw user-agent</li>
+        <li><em>Revoke</em> → instant kill; user on that device sees "signed out · please re-auth" on next request</li>
+        <li>Auto-lock timeout picker bounded by org policy (e.g., org min = 1 min, org max = 10 min)</li>
+        <li>Re-capture signature → opens canvas with current sig dimmed underneath; new sig applies to future letters only</li>
+        <li>Anomaly row → escalate to Compliance · request IT helpdesk · change PIN immediately route</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>If user revokes this-device by mistake → next action fails; auto re-auth via OTP + PIN; preference preserved</li>
+        <li>Org policy can mandate bio-unlock for Lead+ → toggle becomes read-only with "set by Top Leader" pill</li>
+        <li>Stored sig re-capture invalidates pending §7 letter drafts that used old sig → user prompted to re-sign drafts</li>
+        <li>If &gt; 6 active sessions detected → soft warning + suggestion to revoke unfamiliar ones; org may mandate max-2-active in some plans</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§9 Settings &amp; System</span><span>05 &middot; Mobile · part 2</span></div>
+</section>
+
+<!-- ================== SECTION 4 · DESKTOP · PART 1 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 4 · Desktop · part 1 of 4</span><h2>Master-data workbench &middot; spreadsheet-grid bulk edit for the 5 layers</h2></div><div class="label">§9.27 + §9.10 + §9.11 + §9.21 + §9.28</div></div>
+  <div class="rule"></div>
+  <p class="lede">The most desktop-primary surface in the platform. The workbench is a four-pane layout: left holds the master-data layer picker (Geography → Constituency → Units → Roles → Designations), centre is a spreadsheet-grid view of the selected layer with inline validation, right is the staging panel showing dry-run preview before commit, and bottom is the version history strip. This is the screen where the platform's structural reality is actually authored.</p>
+
+  <div class="desk-card tier-top">
+    <div class="top-row"><span class="cap">§9.27 · Master-data workbench &nbsp;+&nbsp; §9.10 · Geography refresh &nbsp;+&nbsp; §9.21 · Versioning &nbsp;+&nbsp; §9.28 · Multi-window</span><span class="label" style="color:var(--ink-3);">desktop · Org Admin · uploading new LGD CSV</span></div>
+    <h4>Four-pane workbench · layer picker · grid editor · dry-run staging · version history</h4>
+
+    <svg viewBox="0 0 720 440" width="100%" style="max-width:540pt; filter:url(#browserShadow); display:block; margin:0 auto;">
+      <use href="#browserchrome"/>
+      <text x="360" y="20" text-anchor="middle" font-family="Inter" font-size="8" fill="#475569">app.ncpconnect.in/admin/master-data</text>
+
+      <rect x="0" y="32" width="720" height="408" fill="#F8FAFC"/>
+
+      <!-- header -->
+      <rect x="0" y="32" width="720" height="42" fill="#fff" stroke="#E2E8F0"/>
+      <text x="14" y="50" font-family="Manrope" font-size="11" font-weight="800" fill="#0D2461">Master-data workbench · Geography · Pune Division</text>
+      <text x="14" y="62" font-family="Inter" font-size="7.5" fill="#475569">current v 2025.11.12 · staged v 2026.05.08 · 24,712 LGD rows · 122 assignments will move</text>
+
+      <rect x="500" y="44" width="76" height="22" rx="11" fill="#fff" stroke="#CBD5E1"/>
+      <text x="538" y="58" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="700" fill="#475569">Import CSV</text>
+      <rect x="580" y="44" width="64" height="22" rx="11" fill="#fff" stroke="#0D2461"/>
+      <text x="612" y="58" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="700" fill="#0D2461">Dry-run</text>
+      <rect x="648" y="44" width="64" height="22" rx="11" fill="#D4A017"/>
+      <text x="680" y="58" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="800" fill="#0D2461">Commit →</text>
+
+      <!-- LEFT: layer picker -->
+      <rect x="0" y="74" width="150" height="316" fill="#fff" stroke="#E2E8F0"/>
+      <text x="14" y="90" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">5 MASTER LAYERS</text>
+
+      <!-- Layer 1: Geography (active) -->
+      <rect x="0" y="98" width="150" height="32" fill="#FFF5DC"/>
+      <rect x="0" y="98" width="3" height="32" fill="#D4A017"/>
+      <text x="10" y="112" font-family="Manrope" font-size="6.5" font-weight="800" fill="#B58610" letter-spacing="0.5">L1 · GEOGRAPHY</text>
+      <text x="10" y="124" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">LGD · §9.10 · 24,712</text>
+
+      <rect x="0" y="134" width="150" height="32" fill="#fff"/>
+      <text x="10" y="148" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">L2 · CONSTITUENCY</text>
+      <text x="10" y="160" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">ECI · §9.11 · 4,892</text>
+
+      <rect x="0" y="170" width="150" height="32" fill="#fff"/>
+      <text x="10" y="184" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">L3 · UNITS</text>
+      <text x="10" y="196" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">party-defined · 1,247</text>
+
+      <rect x="0" y="206" width="150" height="32" fill="#fff"/>
+      <text x="10" y="220" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">L4 · ROLES</text>
+      <text x="10" y="232" font-family="Inter" font-size="7" fill="#0D2461">catalog · §9.16 · 42</text>
+
+      <rect x="0" y="242" width="150" height="32" fill="#fff"/>
+      <text x="10" y="256" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">L5 · ASSIGNMENTS</text>
+      <text x="10" y="268" font-family="Inter" font-size="7" fill="#0D2461">people × role · 12,840</text>
+
+      <text x="10" y="294" font-family="Manrope" font-size="6.5" font-weight="800" fill="#7C3AED" letter-spacing="0.5">+ ADJACENT</text>
+      <text x="10" y="308" font-family="Inter" font-size="7" fill="#0D2461">Designations · §2.12</text>
+      <text x="10" y="320" font-family="Inter" font-size="7" fill="#0D2461">Wings · §9.12</text>
+      <text x="10" y="332" font-family="Inter" font-size="7" fill="#0D2461">Staff roles · §9.22</text>
+
+      <!-- bottom: time-travel chip -->
+      <rect x="6" y="350" width="138" height="32" rx="6" fill="#EDE9FE" stroke="#DDD6FE"/>
+      <text x="14" y="364" font-family="Manrope" font-size="6.5" font-weight="800" fill="#7C3AED" letter-spacing="0.5">§9.17 TIME-TRAVEL</text>
+      <text x="14" y="376" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">As-of-date ▾</text>
+
+      <!-- CENTER: grid editor -->
+      <rect x="150" y="74" width="380" height="316" fill="#FFFFFF" stroke="#E2E8F0"/>
+
+      <text x="164" y="90" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">GEOGRAPHY GRID · WAKAD WARD CLUSTER · STAGED CHANGES</text>
+
+      <!-- grid header -->
+      <rect x="156" y="98" width="368" height="20" fill="#F1F5F9"/>
+      <text x="164" y="111" font-family="Manrope" font-size="6" font-weight="800" fill="#475569" letter-spacing="0.5">LGD CODE</text>
+      <text x="232" y="111" font-family="Manrope" font-size="6" font-weight="800" fill="#475569" letter-spacing="0.5">WARD NAME</text>
+      <text x="328" y="111" font-family="Manrope" font-size="6" font-weight="800" fill="#475569" letter-spacing="0.5">BLOCK</text>
+      <text x="396" y="111" font-family="Manrope" font-size="6" font-weight="800" fill="#475569" letter-spacing="0.5">VOTERS</text>
+      <text x="460" y="111" font-family="Manrope" font-size="6" font-weight="800" fill="#475569" letter-spacing="0.5">STATUS</text>
+
+      <!-- rows -->
+      <g transform="translate(156,118)">
+        <!-- row 1: unchanged -->
+        <rect x="0" y="0" width="368" height="22" fill="#fff" stroke="#E2E8F0" stroke-width="0.5"/>
+        <text x="8" y="14" font-family="JetBrains Mono" font-size="7" fill="#0D2461">PNR-WAK-44</text>
+        <text x="76" y="14" font-family="Inter" font-size="7.5" fill="#0D2461">Wakad-44 (Datta Nagar)</text>
+        <text x="172" y="14" font-family="Inter" font-size="7.5" fill="#0D2461">Haveli</text>
+        <text x="240" y="14" font-family="JetBrains Mono" font-size="7" fill="#475569">8,124</text>
+        <text x="304" y="14" font-family="Inter" font-size="6.5" fill="#15803D">unchanged</text>
+
+        <!-- row 2: renamed (yellow) -->
+        <rect x="0" y="22" width="368" height="22" fill="#FFF5DC" stroke="#FBE7B0" stroke-width="0.5"/>
+        <text x="8" y="36" font-family="JetBrains Mono" font-size="7" fill="#0D2461">PNR-WAK-47</text>
+        <text x="76" y="36" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Wakad-09 <tspan fill="#94A3B8" text-decoration="line-through">(was Wakad-47)</tspan></text>
+        <text x="172" y="36" font-family="Inter" font-size="7.5" fill="#0D2461">Haveli</text>
+        <text x="240" y="36" font-family="JetBrains Mono" font-size="7" fill="#475569">7,892</text>
+        <text x="304" y="36" font-family="Inter" font-size="6.5" font-weight="700" fill="#B58610">renamed</text>
+
+        <!-- row 3: split (red top half / green bottom half) -->
+        <rect x="0" y="44" width="368" height="22" fill="#FEE2E2" stroke="#FECACA" stroke-width="0.5"/>
+        <text x="8" y="58" font-family="JetBrains Mono" font-size="7" fill="#DC2626" text-decoration="line-through">PNR-WAK-48</text>
+        <text x="76" y="58" font-family="Inter" font-size="7.5" fill="#DC2626" text-decoration="line-through">Wakad-48 (Datta)</text>
+        <text x="172" y="58" font-family="Inter" font-size="7.5" fill="#DC2626">Haveli</text>
+        <text x="240" y="58" font-family="JetBrains Mono" font-size="7" fill="#DC2626">10,412</text>
+        <text x="304" y="58" font-family="Inter" font-size="6.5" font-weight="700" fill="#DC2626">split into 2 ↓</text>
+
+        <rect x="0" y="66" width="368" height="22" fill="#DCFCE7" stroke="#BBF7D0" stroke-width="0.5"/>
+        <text x="8" y="80" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#15803D">PNR-WAK-48A</text>
+        <text x="76" y="80" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Wakad-48A (Datta N)</text>
+        <text x="172" y="80" font-family="Inter" font-size="7.5" fill="#0D2461">Haveli</text>
+        <text x="240" y="80" font-family="JetBrains Mono" font-size="7" fill="#15803D">5,210</text>
+        <text x="304" y="80" font-family="Inter" font-size="6.5" font-weight="700" fill="#15803D">NEW · from split</text>
+
+        <rect x="0" y="88" width="368" height="22" fill="#DCFCE7" stroke="#BBF7D0" stroke-width="0.5"/>
+        <text x="8" y="102" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#15803D">PNR-WAK-48B</text>
+        <text x="76" y="102" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Wakad-48B (Datta S)</text>
+        <text x="172" y="102" font-family="Inter" font-size="7.5" fill="#0D2461">Haveli</text>
+        <text x="240" y="102" font-family="JetBrains Mono" font-size="7" fill="#15803D">5,202</text>
+        <text x="304" y="102" font-family="Inter" font-size="6.5" font-weight="700" fill="#15803D">NEW · from split</text>
+
+        <!-- row 6: merged -->
+        <rect x="0" y="110" width="368" height="22" fill="#FFF5DC" stroke="#FBE7B0" stroke-width="0.5"/>
+        <text x="8" y="124" font-family="JetBrains Mono" font-size="7" fill="#0D2461">PNR-WAK-50</text>
+        <text x="76" y="124" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Wakad-50 (merged 50+51)</text>
+        <text x="172" y="124" font-family="Inter" font-size="7.5" fill="#0D2461">Haveli</text>
+        <text x="240" y="124" font-family="JetBrains Mono" font-size="7" fill="#475569">9,328</text>
+        <text x="304" y="124" font-family="Inter" font-size="6.5" font-weight="700" fill="#B58610">merged</text>
+
+        <rect x="0" y="132" width="368" height="22" fill="#fff" stroke="#E2E8F0" stroke-width="0.5"/>
+        <text x="8" y="146" font-family="JetBrains Mono" font-size="7" fill="#0D2461">PNR-WAK-52</text>
+        <text x="76" y="146" font-family="Inter" font-size="7.5" fill="#0D2461">Wakad-52 (Pimple Saudagar)</text>
+        <text x="172" y="146" font-family="Inter" font-size="7.5" fill="#0D2461">Haveli</text>
+        <text x="240" y="146" font-family="JetBrains Mono" font-size="7" fill="#475569">11,247</text>
+        <text x="304" y="146" font-family="Inter" font-size="6.5" fill="#15803D">unchanged</text>
+
+        <rect x="0" y="154" width="368" height="22" fill="#fff" stroke="#E2E8F0" stroke-width="0.5"/>
+        <text x="8" y="168" font-family="JetBrains Mono" font-size="7" fill="#0D2461">PNR-WAK-55</text>
+        <text x="76" y="168" font-family="Inter" font-size="7.5" fill="#0D2461">Wakad-55 (Punawale)</text>
+        <text x="172" y="168" font-family="Inter" font-size="7.5" fill="#0D2461">Haveli</text>
+        <text x="240" y="168" font-family="JetBrains Mono" font-size="7" fill="#475569">7,612</text>
+        <text x="304" y="168" font-family="Inter" font-size="6.5" fill="#15803D">unchanged</text>
+
+        <text x="184" y="198" text-anchor="middle" font-family="Inter" font-size="7" fill="#94A3B8">+ 240 more rows in Pune Rural · scroll · keyboard nav</text>
+      </g>
+
+      <!-- bottom inline validation -->
+      <rect x="156" y="334" width="368" height="44" rx="6" fill="#FFF5DC" stroke="#FBE7B0"/>
+      <text x="164" y="348" font-family="Manrope" font-size="6.5" font-weight="800" fill="#B58610" letter-spacing="0.5">INLINE VALIDATION · 2 WARNINGS · 0 ERRORS</text>
+      <text x="164" y="362" font-family="Inter" font-size="7" fill="#0D2461">⚠ Wakad-50 merger affects 3 active assignments — manual reassign required</text>
+      <text x="164" y="372" font-family="Inter" font-size="7" fill="#0D2461">⚠ 1 vendor's letter scope references old PNR-WAK-48 — auto-rewrite on commit?</text>
+
+      <!-- RIGHT: dry-run staging -->
+      <rect x="530" y="74" width="190" height="316" fill="#fff" stroke="#E2E8F0"/>
+      <text x="542" y="90" font-family="Manrope" font-size="6.5" font-weight="800" fill="#DC2626" letter-spacing="0.5">DRY-RUN IMPACT · STAGED</text>
+
+      <!-- impact stats -->
+      <g transform="translate(540,98)">
+        <rect x="0" y="0" width="172" height="36" rx="6" fill="#fff" stroke="#E2E8F0"/>
+        <text x="86" y="18" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#0D2461">122</text>
+        <text x="86" y="30" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#475569">assignments will move</text>
+
+        <rect x="0" y="40" width="172" height="36" rx="6" fill="#FFF5DC" stroke="#FBE7B0"/>
+        <text x="86" y="58" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#B58610">18</text>
+        <text x="86" y="70" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#B58610">ward renames</text>
+
+        <rect x="0" y="80" width="172" height="36" rx="6" fill="#DCFCE7" stroke="#BBF7D0"/>
+        <text x="86" y="98" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#15803D">4</text>
+        <text x="86" y="110" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#15803D">new wards</text>
+
+        <rect x="0" y="120" width="172" height="36" rx="6" fill="#FEE2E2" stroke="#FECACA"/>
+        <text x="86" y="138" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#DC2626">2</text>
+        <text x="86" y="150" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#DC2626">wards retired</text>
+      </g>
+
+      <!-- ripple impact -->
+      <text x="542" y="272" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">DOWNSTREAM RIPPLE</text>
+      <text x="542" y="286" font-family="Inter" font-size="7" fill="#0D2461">§3 routing rules · 142 affected</text>
+      <text x="542" y="298" font-family="Inter" font-size="7" fill="#0D2461">§6 audiences · 28 predicates</text>
+      <text x="542" y="310" font-family="Inter" font-size="7" fill="#0D2461">§7 letters · 1 vendor scope</text>
+      <text x="542" y="322" font-family="Inter" font-size="7" fill="#0D2461">§8 venue heatmap · refresh</text>
+      <text x="542" y="334" font-family="Inter" font-size="7" fill="#0D2461">§10 voter list · re-bucket</text>
+
+      <!-- revert window -->
+      <rect x="540" y="346" width="172" height="36" rx="6" fill="#EDE9FE" stroke="#DDD6FE"/>
+      <text x="548" y="358" font-family="Manrope" font-size="6.5" font-weight="800" fill="#7C3AED" letter-spacing="0.5">REVERT WINDOW</text>
+      <text x="548" y="372" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">24h after commit</text>
+      <text x="548" y="380" font-family="Inter" font-size="6" fill="#7C3AED">audit chain preserves rollback</text>
+    </svg>
+
+    <p class="body" style="margin-top:8pt;">The workbench gives the org admin spreadsheet-like power without database access. The Geography layer is active; the grid shows the staged version (v 2026.05.08) overlaid on the current (v 2025.11.12) with semantic colouring: unchanged rows are white, renames are yellow with strikethrough on the old name, splits are red-and-green pairs (the old row deleted, two new rows added), merges are yellow with note. Inline validation surfaces concerns without blocking — 2 warnings here ask for manual reassign decisions before commit. The right rail's dry-run staging summarises the impact: 122 assignments moving, 18 ward renames, 4 new, 2 retired — plus the downstream ripple (§3, §6, §7, §8, §10 affected counts). 24h revert window applies after commit. Multi-window admin layout (§9.28) lets a power user open the assignment grid in a second window and drag-drop pre-commit to resolve the warnings inline.</p>
+    <div class="label">Interactions</div>
+    <ul>
+      <li><em>Import CSV</em> → uploads LGD or ECI feed; auto-parses; presents diff against current state</li>
+      <li><em>Dry-run</em> → re-runs validation + impact analysis; updates the right rail without committing</li>
+      <li><em>Commit →</em> requires PIN re-auth + a typed confirmation word ("COMMIT-V20260508"); changes go live</li>
+      <li>Grid cell edit → inline-editable with type validation; keyboard nav (Tab, Enter, arrows); Excel-paste supported</li>
+      <li>Layer picker (left) → switches grid context; staged changes preserved per layer; commit can be per-layer</li>
+      <li>Time-travel chip (left bottom) → opens §9.17 as-of-date browser in a new window</li>
+    </ul>
+    <div class="label">Edge cases</div>
+    <ul>
+      <li>Errors (vs warnings) block commit: e.g., merging 2 wards that contain mutually-exclusive active letters with different scopes</li>
+      <li>Concurrent edits by 2 admins → optimistic lock; second admin sees "row changed since you started; reload?"</li>
+      <li>Commit during MCC window → soft warning + Compliance notification; some layers fully blocked during MCC freeze (§9.14)</li>
+      <li>Revert within 24h → restores prior version; downstream ripple reverses; audit row preserves both directions</li>
+      <li>Large imports (&gt; 50k rows) → background processing; admin notified on completion; dry-run runs on cached results</li>
+    </ul>
+  </div>
+
+  <div class="pagefoot"><span>§9 Settings &amp; System</span><span>06 &middot; Desktop · part 1</span></div>
+</section>
+
+<!-- ================== SECTION 4 · DESKTOP · PART 2 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 4 · Desktop · part 2 of 4</span><h2>Election calendar &amp; MCC configurator &middot; the platform's legal-compliance switch</h2></div><div class="label">§9.14 + §9.15 + MCC ripple to §6 + §7 + §8 + §10</div></div>
+  <div class="rule"></div>
+
+  <div class="desk-card tier-top">
+    <div class="top-row"><span class="cap">§9.14 · Election cycle calendar &nbsp;+&nbsp; §9.15 · Audit retention &nbsp;+&nbsp; MCC restrictions across features</span><span class="label" style="color:var(--ink-3);">desktop · Top Leader + Compliance · org-wide</span></div>
+    <h4>Election calendar with MCC windows, per-template restrictions, audit retention overrides during election cycles</h4>
+
+    <svg viewBox="0 0 720 440" width="100%" style="max-width:540pt; filter:url(#browserShadow); display:block; margin:0 auto;">
+      <use href="#browserchrome"/>
+      <text x="360" y="20" text-anchor="middle" font-family="Inter" font-size="8" fill="#475569">app.ncpconnect.in/admin/election-calendar</text>
+
+      <rect x="0" y="32" width="720" height="408" fill="#F8FAFC"/>
+
+      <!-- header -->
+      <rect x="0" y="32" width="720" height="42" fill="#fff" stroke="#E2E8F0"/>
+      <text x="14" y="50" font-family="Manrope" font-size="11" font-weight="800" fill="#0D2461">Election cycle calendar &amp; MCC configuration</text>
+      <text x="14" y="62" font-family="Inter" font-size="7.5" fill="#475569">3 cycles tracked · 1 MCC window currently active · auto-ECI sync enabled</text>
+
+      <rect x="528" y="44" width="84" height="22" rx="11" fill="#fff" stroke="#CBD5E1"/>
+      <text x="570" y="58" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="700" fill="#475569">Sync ECI feed</text>
+      <rect x="616" y="44" width="92" height="22" rx="11" fill="#D4A017"/>
+      <text x="662" y="58" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="800" fill="#0D2461">+ Add cycle</text>
+
+      <!-- TIMELINE -->
+      <text x="14" y="92" font-family="Manrope" font-size="7" font-weight="800" fill="#475569" letter-spacing="0.5">12-MONTH ELECTION TIMELINE</text>
+
+      <g transform="translate(14,100)">
+        <!-- months axis -->
+        <line x1="0" y1="40" x2="696" y2="40" stroke="#CBD5E1"/>
+        <text x="0" y="54" font-family="Inter" font-size="6.5" fill="#94A3B8">May 26</text>
+        <text x="116" y="54" font-family="Inter" font-size="6.5" fill="#94A3B8">Jul</text>
+        <text x="232" y="54" font-family="Inter" font-size="6.5" fill="#94A3B8">Sep</text>
+        <text x="348" y="54" font-family="Inter" font-size="6.5" fill="#94A3B8">Nov</text>
+        <text x="464" y="54" font-family="Inter" font-size="6.5" fill="#94A3B8">Jan 27</text>
+        <text x="580" y="54" font-family="Inter" font-size="6.5" fill="#94A3B8">Mar</text>
+        <text x="676" y="54" font-family="Inter" font-size="6.5" fill="#94A3B8">May</text>
+
+        <!-- today marker -->
+        <line x1="6" y1="0" x2="6" y2="40" stroke="#D4A017" stroke-width="2"/>
+        <text x="6" y="-2" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#B58610">TODAY</text>
+
+        <!-- Cycle 1: PMC local body (active MCC) -->
+        <rect x="0" y="6" width="68" height="22" rx="3" fill="#FEE2E2" stroke="#DC2626"/>
+        <text x="4" y="13" font-family="Manrope" font-size="5" font-weight="800" fill="#DC2626">MCC · ACTIVE 38d LEFT</text>
+        <text x="4" y="22" font-family="Inter" font-size="6" font-weight="700" fill="#0D2461">PMC local body</text>
+        <line x1="68" y1="17" x2="80" y2="17" stroke="#DC2626" stroke-width="1.5"/>
+        <circle cx="84" cy="17" r="4" fill="#DC2626"/>
+        <text x="92" y="20" font-family="Inter" font-size="6" font-weight="700" fill="#DC2626">poll · 30 Jun</text>
+
+        <!-- Cycle 2: ZP elections (upcoming MCC) -->
+        <rect x="208" y="6" width="74" height="22" rx="3" fill="#FEF3C7" stroke="#D97706"/>
+        <text x="212" y="13" font-family="Manrope" font-size="5" font-weight="800" fill="#B45309">MCC PRE-FREEZE T-30d</text>
+        <text x="212" y="22" font-family="Inter" font-size="6" font-weight="700" fill="#0D2461">Pune ZP elections</text>
+        <line x1="282" y1="17" x2="294" y2="17" stroke="#D97706" stroke-width="1.5"/>
+        <circle cx="298" cy="17" r="4" fill="#D97706"/>
+        <text x="306" y="20" font-family="Inter" font-size="6" font-weight="700" fill="#B45309">poll · 15 Oct</text>
+
+        <!-- Cycle 3: MH Vidhan Sabha (planning) -->
+        <rect x="480" y="6" width="80" height="22" rx="3" fill="#fff" stroke="#1C3FA3"/>
+        <text x="484" y="13" font-family="Manrope" font-size="5" font-weight="800" fill="#1C3FA3">MCC PLANNED T-180d</text>
+        <text x="484" y="22" font-family="Inter" font-size="6" font-weight="700" fill="#0D2461">MH Vidhan Sabha</text>
+        <line x1="560" y1="17" x2="572" y2="17" stroke="#1C3FA3" stroke-width="1.5"/>
+        <circle cx="576" cy="17" r="4" fill="#1C3FA3"/>
+        <text x="584" y="20" font-family="Inter" font-size="6" font-weight="700" fill="#1C3FA3">poll · 12 Apr 27</text>
+      </g>
+
+      <!-- LEFT BOTTOM: Active MCC details -->
+      <rect x="10" y="186" width="350" height="200" rx="10" fill="#fff" stroke="#FECACA" stroke-width="1.5"/>
+      <rect x="10" y="186" width="350" height="28" rx="10" fill="#FEE2E2"/>
+      <rect x="10" y="206" width="350" height="8" fill="#FEE2E2"/>
+      <text x="22" y="204" font-family="Manrope" font-size="7" font-weight="800" fill="#DC2626" letter-spacing="0.5">ACTIVE MCC · PMC LOCAL BODY · 38d LEFT</text>
+
+      <text x="22" y="230" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">SCOPE</text>
+      <text x="22" y="244" font-family="Inter" font-size="9" font-weight="700" fill="#0D2461">PMC + PCMC · 24 wards · 8 Lok Sabha segments touched</text>
+
+      <text x="22" y="266" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">RESTRICTED TEMPLATES · §6.26 + §7.26 + §8.26</text>
+
+      <g transform="translate(14,272)">
+        <rect x="0" y="0" width="172" height="18" rx="3" fill="#FEE2E2"/>
+        <text x="86" y="12" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#DC2626">§6 · scheme-launch</text>
+
+        <rect x="176" y="0" width="172" height="18" rx="3" fill="#FEE2E2"/>
+        <text x="262" y="12" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#DC2626">§6 · foundation-stone</text>
+
+        <rect x="0" y="22" width="172" height="18" rx="3" fill="#FEE2E2"/>
+        <text x="86" y="34" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#DC2626">§7 · scheme-grant letters</text>
+
+        <rect x="176" y="22" width="172" height="18" rx="3" fill="#FEE2E2"/>
+        <text x="262" y="34" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#DC2626">§8 · govt-event variants</text>
+
+        <rect x="0" y="44" width="172" height="18" rx="3" fill="#FEE2E2"/>
+        <text x="86" y="56" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#DC2626">§10.13 · vote-intent sealed</text>
+
+        <rect x="176" y="44" width="172" height="18" rx="3" fill="#FEE2E2"/>
+        <text x="262" y="56" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#DC2626">§1.7 · expel rate-limited</text>
+      </g>
+
+      <text x="22" y="354" font-family="Manrope" font-size="6.5" font-weight="800" fill="#15803D" letter-spacing="0.5">ALLOWED · WITH AUDIT BUMP</text>
+      <text x="22" y="368" font-family="Inter" font-size="7" fill="#0D2461">routine grievance + task + chat + announcements (non-political)</text>
+      <text x="22" y="378" font-family="Inter" font-size="6.5" fill="#15803D">audit log frequency: bumped to real-time during MCC window</text>
+
+      <!-- RIGHT BOTTOM: Audit retention policy -->
+      <rect x="370" y="186" width="340" height="200" rx="10" fill="#fff" stroke="#E2E8F0"/>
+      <text x="382" y="202" font-family="Manrope" font-size="7" font-weight="800" fill="#475569" letter-spacing="0.5">AUDIT RETENTION POLICY · §9.15</text>
+
+      <g transform="translate(380,212)">
+        <rect x="0" y="0" width="322" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+        <text x="8" y="14" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Assignment changes (§2)</text>
+        <rect x="240" y="6" width="74" height="10" rx="5" fill="#DCFCE7"/>
+        <text x="277" y="14" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#15803D">FOREVER</text>
+
+        <rect x="0" y="26" width="322" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+        <text x="8" y="40" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Letter issuance + revoke (§7)</text>
+        <rect x="240" y="32" width="74" height="10" rx="5" fill="#DCFCE7"/>
+        <text x="277" y="40" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#15803D">FOREVER</text>
+
+        <rect x="0" y="52" width="322" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+        <text x="8" y="66" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Chat deletions (§5.17)</text>
+        <rect x="240" y="58" width="74" height="10" rx="5" fill="#E6ECFB"/>
+        <text x="277" y="66" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#1C3FA3">5y DPDP</text>
+
+        <rect x="0" y="78" width="322" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+        <text x="8" y="92" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Grievance closures (§3)</text>
+        <rect x="240" y="84" width="74" height="10" rx="5" fill="#E6ECFB"/>
+        <text x="277" y="92" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#1C3FA3">7y · org policy</text>
+
+        <rect x="0" y="104" width="322" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+        <text x="8" y="118" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Event lifecycle (§8)</text>
+        <rect x="240" y="110" width="74" height="10" rx="5" fill="#E6ECFB"/>
+        <text x="277" y="118" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#1C3FA3">5y DPDP</text>
+
+        <rect x="0" y="130" width="322" height="22" rx="4" fill="#FEF3C7"/>
+        <text x="8" y="144" font-family="Inter" font-size="7.5" font-weight="700" fill="#B45309">Login + session events</text>
+        <rect x="240" y="136" width="74" height="10" rx="5" fill="#FDE68A"/>
+        <text x="277" y="144" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#B45309">90d (org)</text>
+      </g>
+
+      <!-- DPDP banner -->
+      <rect x="378" y="358" width="324" height="22" rx="6" fill="#DCFCE7" stroke="#BBF7D0"/>
+      <text x="386" y="372" font-family="Manrope" font-size="6.5" font-weight="800" fill="#15803D" letter-spacing="0.5">DPDP COMPLIANT · WEEKLY NOTARISED CHAIN · ↑ EXPORT</text>
+    </svg>
+
+    <p class="body" style="margin-top:8pt;">This screen is what makes the platform legally aware. The 12-month timeline shows three election cycles tracked: PMC local body (MCC currently active, 38 days to poll), Pune ZP elections (entering MCC pre-freeze in T-30d), MH Vidhan Sabha in April 2027 (planning phase, T-180d). The active MCC detail panel (left bottom) shows what's currently restricted: scheme-launch, foundation-stone, scheme-grant letters, govt-event variants, vote-intent sealed, expulsion rate-limited — all enforced automatically by §6.26 + §7.26 + §8.26 + §10.13 gates. The allowed band (with audit-frequency bump) reminds the admin that routine ops continue but under heightened logging. Audit retention policy (right) shows the DPDP-compliant defaults — assignment changes and letters kept forever, chat deletions 5y, login events 90d (org-configurable). The DPDP-compliant + weekly notarised banner anchors the bottom: the audit chain itself is signed weekly so an external auditor can verify no rows have been tampered with.</p>
+    <div class="label">Interactions</div>
+    <ul>
+      <li>Click a cycle bar on timeline → opens cycle detail: jurisdiction, key dates, restricted templates, override request history</li>
+      <li><em>Sync ECI feed</em> → fetches latest ECI announcements; auto-adds new cycles to calendar with default 45d MCC windows</li>
+      <li>Click a restricted-template chip → opens the affected template editor (§9.27) with MCC override option (Top Leader + Compliance dual-sign)</li>
+      <li>Retention row click → adjust within DPDP-compliant bounds (cannot go below regulatory minimum); audit-row written for any change</li>
+      <li>DPDP <em>↑ EXPORT</em> → notarised PDF + CSV bundle for regulator submission; includes hash-chain verification</li>
+    </ul>
+    <div class="label">Edge cases</div>
+    <ul>
+      <li>If two MCC windows overlap (e.g., local body + parliament byelection) → the union of restrictions applies; the more-restrictive policy wins per category</li>
+      <li>MCC override request (rare, justified by exceptional party need) → requires Top Leader + Compliance dual-sign + audit row visible to regulator on request</li>
+      <li>Retention shorter-than-DPDP attempt → hard-blocked with explanation; only longer-than-default allowed</li>
+      <li>Notarisation failure (weekly job) → red banner + Compliance alert + IT remediation queue</li>
+    </ul>
+  </div>
+
+  <div class="pagefoot"><span>§9 Settings &amp; System</span><span>07 &middot; Desktop · part 2</span></div>
+</section>
+
+<!-- ================== SECTION 4 · DESKTOP · PART 3 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 4 · Desktop · part 3 of 4</span><h2>As-of-date time-travel &middot; reconstruct the org chart as it stood on any past date</h2></div><div class="label">§9.17 + §9.21 catalog versioning + §9.8 audit chain</div></div>
+  <div class="rule"></div>
+
+  <div class="desk-card">
+    <div class="top-row"><span class="cap">§9.17 · As-of-date browser &nbsp;+&nbsp; §9.21 · Catalog versioning &nbsp;+&nbsp; §9.8 · Audit forensics</span><span class="label" style="color:var(--ink-3);">desktop · Top Leader + Compliance + internal-elections committee</span></div>
+    <h4>Pick any past date → org chart, role catalog, assignments rebuild · used for dispute and compliance forensic</h4>
+
+    <svg viewBox="0 0 720 440" width="100%" style="max-width:540pt; filter:url(#browserShadow); display:block; margin:0 auto;">
+      <use href="#browserchrome"/>
+      <text x="360" y="20" text-anchor="middle" font-family="Inter" font-size="8" fill="#475569">app.ncpconnect.in/admin/time-travel</text>
+
+      <rect x="0" y="32" width="720" height="408" fill="#F8FAFC"/>
+
+      <!-- header -->
+      <rect x="0" y="32" width="720" height="42" fill="#fff" stroke="#E2E8F0"/>
+      <text x="14" y="50" font-family="Manrope" font-size="11" font-weight="800" fill="#0D2461">Time-travel · org chart as of 12 March 2024</text>
+      <text x="14" y="62" font-family="Inter" font-size="7.5" fill="#475569">reconstructing Pune Rural District Committee · used for internal-election baseline forensic</text>
+
+      <rect x="480" y="44" width="92" height="22" rx="11" fill="#fff" stroke="#CBD5E1"/>
+      <text x="526" y="58" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="700" fill="#475569">📅 12 Mar 2024 ▾</text>
+      <rect x="576" y="44" width="60" height="22" rx="11" fill="#fff" stroke="#CBD5E1"/>
+      <text x="606" y="58" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="700" fill="#475569">Today</text>
+      <rect x="640" y="44" width="72" height="22" rx="11" fill="#D4A017"/>
+      <text x="676" y="58" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="800" fill="#0D2461">↑ Export PDF</text>
+
+      <!-- date slider -->
+      <text x="14" y="92" font-family="Manrope" font-size="7" font-weight="800" fill="#475569" letter-spacing="0.5">DATE SLIDER · DRAG OR TYPE</text>
+
+      <g transform="translate(14,100)">
+        <line x1="0" y1="14" x2="696" y2="14" stroke="#CBD5E1" stroke-width="2"/>
+        <!-- date markers -->
+        <line x1="0" y1="6" x2="0" y2="22" stroke="#94A3B8"/>
+        <text x="0" y="34" font-family="Inter" font-size="6" fill="#94A3B8">2022</text>
+        <line x1="174" y1="6" x2="174" y2="22" stroke="#94A3B8"/>
+        <text x="174" y="34" font-family="Inter" font-size="6" fill="#94A3B8">2023</text>
+        <line x1="348" y1="6" x2="348" y2="22" stroke="#94A3B8"/>
+        <text x="348" y="34" font-family="Inter" font-size="6" fill="#94A3B8">2024</text>
+        <line x1="522" y1="6" x2="522" y2="22" stroke="#94A3B8"/>
+        <text x="522" y="34" font-family="Inter" font-size="6" fill="#94A3B8">2025</text>
+        <line x1="696" y1="6" x2="696" y2="22" stroke="#D4A017" stroke-width="2"/>
+        <text x="696" y="34" font-family="Inter" font-size="6" font-weight="800" fill="#B58610" text-anchor="end">now</text>
+
+        <!-- selected point -->
+        <line x1="380" y1="0" x2="380" y2="28" stroke="#7C3AED" stroke-width="2"/>
+        <circle cx="380" cy="14" r="6" fill="#7C3AED"/>
+        <text x="380" y="-4" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#7C3AED">12 MAR 24</text>
+      </g>
+
+      <!-- LEFT: as-of org chart -->
+      <rect x="0" y="148" width="420" height="240" fill="#fff" stroke="#E2E8F0"/>
+      <text x="14" y="164" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">ORG CHART · PUNE RURAL DISTRICT CMT · 12 MAR 2024</text>
+
+      <!-- chart svg -->
+      <g transform="translate(14,170)">
+        <!-- top: District President -->
+        <rect x="170" y="0" width="80" height="32" rx="6" fill="#0D2461"/>
+        <text x="210" y="14" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="800" fill="#FBE7B0">District Pres</text>
+        <text x="210" y="26" text-anchor="middle" font-family="Inter" font-size="7" fill="#fff">Anil Patil</text>
+
+        <line x1="210" y1="32" x2="210" y2="48" stroke="#94A3B8"/>
+
+        <!-- Block Leads layer -->
+        <line x1="50" y1="48" x2="370" y2="48" stroke="#94A3B8"/>
+
+        <rect x="0" y="48" width="78" height="32" rx="6" fill="#E6ECFB" stroke="#C7D3F0"/>
+        <text x="39" y="62" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#0D2461">Block · Haveli</text>
+        <text x="39" y="74" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#475569">Sunita J · since 22</text>
+        <line x1="39" y1="48" x2="39" y2="48" stroke="#94A3B8"/>
+
+        <rect x="86" y="48" width="78" height="32" rx="6" fill="#E6ECFB" stroke="#C7D3F0"/>
+        <text x="125" y="62" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#0D2461">Block · Mulshi</text>
+        <text x="125" y="74" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#475569">Vaibhav K · since 23</text>
+
+        <rect x="172" y="48" width="78" height="32" rx="6" fill="#FEE2E2" stroke="#FECACA"/>
+        <text x="211" y="62" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#DC2626">Block · Khed</text>
+        <text x="211" y="74" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#DC2626">VACANT · 12 Feb 24</text>
+
+        <rect x="258" y="48" width="78" height="32" rx="6" fill="#E6ECFB" stroke="#C7D3F0"/>
+        <text x="297" y="62" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#0D2461">Block · Maval</text>
+        <text x="297" y="74" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#475569">Rakesh S · since 22</text>
+
+        <rect x="320" y="48" width="78" height="32" rx="6" fill="#FEF3C7" stroke="#FDE68A"/>
+        <text x="359" y="62" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#B45309">Block · Junnar</text>
+        <text x="359" y="74" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#B45309">Acting Pradeep · §5.24</text>
+
+        <!-- Wing parallel layer -->
+        <line x1="210" y1="80" x2="210" y2="100" stroke="#94A3B8" stroke-dasharray="2 2"/>
+        <line x1="100" y1="100" x2="320" y2="100" stroke="#94A3B8" stroke-dasharray="2 2"/>
+
+        <rect x="60" y="100" width="100" height="32" rx="6" fill="#EDE9FE" stroke="#DDD6FE"/>
+        <text x="110" y="114" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#7C3AED">Mahila Aghadi Dist</text>
+        <text x="110" y="126" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#475569">Nita P · since 23</text>
+
+        <rect x="170" y="100" width="100" height="32" rx="6" fill="#EDE9FE" stroke="#DDD6FE"/>
+        <text x="220" y="114" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#7C3AED">Yuva Aghadi Dist</text>
+        <text x="220" y="126" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#475569">Yogesh M · since 23</text>
+
+        <rect x="280" y="100" width="100" height="32" rx="6" fill="#EDE9FE" stroke="#DDD6FE"/>
+        <text x="330" y="114" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#7C3AED">Farmers Cell Dist</text>
+        <text x="330" y="126" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#475569">Suresh K · since 22</text>
+
+        <!-- Today comparison overlay -->
+        <text x="0" y="160" font-family="Manrope" font-size="6.5" font-weight="800" fill="#15803D" letter-spacing="0.5">DELTAS vs TODAY</text>
+        <text x="0" y="174" font-family="Inter" font-size="7" fill="#0D2461">· Khed Block vacancy now filled (Pradeep S · 14 Apr 24)</text>
+        <text x="0" y="186" font-family="Inter" font-size="7" fill="#0D2461">· Junnar Acting now substantive (Pradeep S confirmed)</text>
+        <text x="0" y="198" font-family="Inter" font-size="7" fill="#0D2461">· Yogesh M role renamed "Yuva Pres" → "Yuva District Pres" (§9.21)</text>
+        <text x="0" y="210" font-family="Inter" font-size="7" fill="#0D2461">· +2 District VPs added · Mar 2025 amendment</text>
+      </g>
+
+      <!-- RIGHT: as-of role catalog + assignments -->
+      <rect x="430" y="148" width="280" height="240" fill="#fff" stroke="#E2E8F0"/>
+      <text x="442" y="164" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">ROLE CATALOG · AS OF 12 MAR 2024 · §9.21</text>
+
+      <g transform="translate(442,170)">
+        <rect x="0" y="0" width="256" height="20" rx="3" fill="#fff" stroke="#E2E8F0"/>
+        <text x="6" y="13" font-family="JetBrains Mono" font-size="6.5" fill="#475569">v 2024.01.15</text>
+        <text x="80" y="13" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">42 active roles</text>
+        <text x="252" y="13" text-anchor="end" font-family="Inter" font-size="6" fill="#15803D">in effect</text>
+
+        <rect x="0" y="24" width="256" height="56" rx="6" fill="#F8FAFC" stroke="#E2E8F0"/>
+        <text x="8" y="38" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">SAMPLE</text>
+        <text x="8" y="52" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">"Yuva Pres" → renamed "Yuva District Pres"</text>
+        <text x="8" y="64" font-family="Inter" font-size="6.5" fill="#475569">change date: 18 Aug 24 · §9.21 catalog rename</text>
+        <text x="8" y="74" font-family="Inter" font-size="6.5" fill="#7C3AED">historical letters issued under "Yuva Pres" preserve original wording</text>
+
+        <rect x="0" y="84" width="256" height="20" rx="3" fill="#fff" stroke="#E2E8F0"/>
+        <text x="6" y="97" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">"Treasurer" (still active)</text>
+
+        <rect x="0" y="108" width="256" height="20" rx="3" fill="#fff" stroke="#E2E8F0"/>
+        <text x="6" y="121" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">"Spokesperson" (still active)</text>
+
+        <rect x="0" y="132" width="256" height="20" rx="3" fill="#fff" stroke="#E2E8F0"/>
+        <text x="6" y="145" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">"Joint Convenor" (added 5 Sep 24)</text>
+        <text x="252" y="145" text-anchor="end" font-family="Inter" font-size="6" fill="#94A3B8">future</text>
+
+        <text x="0" y="178" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">ASSIGNMENTS AS-OF · §2.5</text>
+        <text x="0" y="192" font-family="Inter" font-size="7" fill="#0D2461">12,124 active on 12 Mar 2024</text>
+        <text x="0" y="204" font-family="Inter" font-size="7" fill="#94A3B8">vs 12,840 today · +716 net</text>
+      </g>
+
+      <!-- footer audit note -->
+      <rect x="442" y="356" width="256" height="24" rx="4" fill="#FFF5DC" stroke="#FBE7B0"/>
+      <text x="450" y="370" font-family="Manrope" font-size="6.5" font-weight="800" fill="#B58610" letter-spacing="0.5">VERIFY · HASH-CHAIN INTACT</text>
+      <text x="450" y="378" font-family="JetBrains Mono" font-size="6" fill="#475569">SHA-256: 9c4e...8b1d · weekly notarised</text>
+
+      <!-- bottom strip -->
+      <rect x="0" y="396" width="720" height="32" fill="#fff" stroke="#E2E8F0"/>
+      <text x="14" y="416" font-family="Manrope" font-size="6.5" font-weight="800" fill="#1C3FA3" letter-spacing="0.5">USE-CASES</text>
+      <text x="84" y="416" font-family="Inter" font-size="7.5" fill="#0D2461">internal-election dispute · donor compliance audit · ECI inquiry · party-constitution review</text>
+    </svg>
+
+    <p class="body" style="margin-top:8pt;">The most quietly powerful surface in §9. Time-travel reconstructs the org chart as it stood on any past date by replaying versioned master data + assignment-history rows. Picking 12 March 2024 (a date used here for an internal-election baseline forensic) renders the Pune Rural District Committee as it actually was: Khed Block vacant, Junnar Block on Acting cover, Yuva District role still named under the old "Yuva Pres" label per §9.21 catalog versioning. The right rail shows the role catalog version in effect (v 2024.01.15) and reveals the rename history — historical letters issued before the rename retain the original wording, but the role itself is renamed prospectively. The deltas-vs-today list summarises what changed between the as-of date and now. Used by internal-elections committees, donor-compliance auditors, ECI inquiries — anyone who needs to answer "what was the structure on this date" with a single SQL-replayable view. The hash-chain verify chip confirms the reconstructed state is cryptographically intact.</p>
+    <div class="label">Interactions</div>
+    <ul>
+      <li>Drag the slider or type a date → entire org chart re-renders against the historical master-data version</li>
+      <li>Hover a node → see assignment history (when did they take this role, when did it end, what was the prior holder)</li>
+      <li>Click any role-catalog row → see its full version history (renames, cardinality changes, term changes)</li>
+      <li><em>Export PDF</em> → notarised reconstructed-chart bundle for legal use; includes hash-chain verify cert</li>
+      <li>Side-by-side mode (multi-window per §9.28) → open the same constituency at two dates simultaneously for diff</li>
+    </ul>
+    <div class="label">Edge cases</div>
+    <ul>
+      <li>If the as-of date predates §2 spine adoption → "data not available before [start date]" message; partial reconstruction may be possible from import sources</li>
+      <li>If hash-chain verification fails for a row → flagged with red banner; that row excluded from reconstructed state pending Compliance review</li>
+      <li>Deactivated members appear in their as-of role with grey dot + "(deactivated [date])" annotation</li>
+      <li>Renames (§9.21) appear in original wording for as-of view; current name shown in tooltip on hover</li>
+    </ul>
+  </div>
+
+  <div class="pagefoot"><span>§9 Settings &amp; System</span><span>08 &middot; Desktop · part 3</span></div>
+</section>
+
+<!-- ================== SECTION 4 · DESKTOP · PART 4 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 4 · Desktop · part 4 of 4</span><h2>Wing/cell enablement &middot; staff roles &middot; delegation policy &middot; visibility tiers</h2></div><div class="label">§9.12 + §9.22 + §9.23 + §9.25 + §9.26</div></div>
+  <div class="rule"></div>
+
+  <div class="desk-card">
+    <div class="top-row"><span class="cap">§9.12 · Wings &nbsp;+&nbsp; §9.22 · Staff roles &nbsp;+&nbsp; §9.23 · Delegation policy &nbsp;+&nbsp; §9.25 · Visibility &nbsp;+&nbsp; §9.26 · Audit-honesty</span><span class="label" style="color:var(--ink-3);">desktop · Top Leader · org config</span></div>
+    <h4>Four-quadrant org-config console: enable wings, define staff roles, set delegation templates, configure visibility &amp; audit-honesty rules</h4>
+
+    <svg viewBox="0 0 720 440" width="100%" style="max-width:540pt; filter:url(#browserShadow); display:block; margin:0 auto;">
+      <use href="#browserchrome"/>
+      <text x="360" y="20" text-anchor="middle" font-family="Inter" font-size="8" fill="#475569">app.ncpconnect.in/admin/org-config</text>
+
+      <rect x="0" y="32" width="720" height="408" fill="#F8FAFC"/>
+
+      <!-- header -->
+      <rect x="0" y="32" width="720" height="42" fill="#fff" stroke="#E2E8F0"/>
+      <text x="14" y="50" font-family="Manrope" font-size="11" font-weight="800" fill="#0D2461">Org configuration · wings · staff · delegation · visibility</text>
+      <text x="14" y="62" font-family="Inter" font-size="7.5" fill="#475569">tenant: NCP Maharashtra · 6 wings active · 8 staff role types · 142 delegations live</text>
+
+      <rect x="600" y="44" width="112" height="22" rx="11" fill="#D4A017"/>
+      <text x="656" y="58" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="800" fill="#0D2461">Tenant-wide search</text>
+
+      <!-- TOP LEFT: Wings/cells -->
+      <rect x="10" y="84" width="350" height="148" rx="10" fill="#fff" stroke="#E2E8F0"/>
+      <text x="22" y="100" font-family="Manrope" font-size="7" font-weight="800" fill="#7C3AED" letter-spacing="0.5">WINGS &amp; CELLS · §9.12 · 6 OF 8 ON</text>
+
+      <g transform="translate(14,108)">
+        <rect x="0" y="0" width="170" height="22" rx="4" fill="#EDE9FE" stroke="#DDD6FE"/>
+        <text x="8" y="14" font-family="Inter" font-size="7.5" font-weight="800" fill="#7C3AED">Mahila Aghadi</text>
+        <rect x="148" y="6" width="18" height="10" rx="5" fill="#7C3AED"/>
+        <circle cx="159" cy="11" r="3.5" fill="#fff"/>
+
+        <rect x="172" y="0" width="170" height="22" rx="4" fill="#EDE9FE" stroke="#DDD6FE"/>
+        <text x="180" y="14" font-family="Inter" font-size="7.5" font-weight="800" fill="#7C3AED">Yuva Aghadi</text>
+        <rect x="320" y="6" width="18" height="10" rx="5" fill="#7C3AED"/>
+        <circle cx="331" cy="11" r="3.5" fill="#fff"/>
+
+        <rect x="0" y="26" width="170" height="22" rx="4" fill="#EDE9FE" stroke="#DDD6FE"/>
+        <text x="8" y="40" font-family="Inter" font-size="7.5" font-weight="800" fill="#7C3AED">Farmers Cell</text>
+        <rect x="148" y="32" width="18" height="10" rx="5" fill="#7C3AED"/>
+        <circle cx="159" cy="37" r="3.5" fill="#fff"/>
+
+        <rect x="172" y="26" width="170" height="22" rx="4" fill="#EDE9FE" stroke="#DDD6FE"/>
+        <text x="180" y="40" font-family="Inter" font-size="7.5" font-weight="800" fill="#7C3AED">IT Cell</text>
+        <rect x="320" y="32" width="18" height="10" rx="5" fill="#7C3AED"/>
+        <circle cx="331" cy="37" r="3.5" fill="#fff"/>
+
+        <rect x="0" y="52" width="170" height="22" rx="4" fill="#EDE9FE" stroke="#DDD6FE"/>
+        <text x="8" y="66" font-family="Inter" font-size="7.5" font-weight="800" fill="#7C3AED">Legal Cell</text>
+        <rect x="148" y="58" width="18" height="10" rx="5" fill="#7C3AED"/>
+        <circle cx="159" cy="63" r="3.5" fill="#fff"/>
+
+        <rect x="172" y="52" width="170" height="22" rx="4" fill="#EDE9FE" stroke="#DDD6FE"/>
+        <text x="180" y="66" font-family="Inter" font-size="7.5" font-weight="800" fill="#7C3AED">Minority Cell</text>
+        <rect x="320" y="58" width="18" height="10" rx="5" fill="#7C3AED"/>
+        <circle cx="331" cy="63" r="3.5" fill="#fff"/>
+
+        <rect x="0" y="78" width="170" height="22" rx="4" fill="#fff" stroke="#CBD5E1"/>
+        <text x="8" y="92" font-family="Inter" font-size="7.5" font-weight="700" fill="#475569">SC/ST Cell</text>
+        <rect x="148" y="84" width="18" height="10" rx="5" fill="#CBD5E1"/>
+        <circle cx="153" cy="89" r="3.5" fill="#fff"/>
+
+        <rect x="172" y="78" width="170" height="22" rx="4" fill="#fff" stroke="#CBD5E1"/>
+        <text x="180" y="92" font-family="Inter" font-size="7.5" font-weight="700" fill="#475569">Senior Citizens (new ✦)</text>
+        <rect x="320" y="84" width="18" height="10" rx="5" fill="#CBD5E1"/>
+        <circle cx="325" cy="89" r="3.5" fill="#fff"/>
+      </g>
+
+      <!-- TOP RIGHT: Staff role catalog -->
+      <rect x="370" y="84" width="340" height="148" rx="10" fill="#fff" stroke="#E2E8F0"/>
+      <text x="382" y="100" font-family="Manrope" font-size="7" font-weight="800" fill="#475569" letter-spacing="0.5">STAFF ROLE CATALOG · §9.22</text>
+
+      <g transform="translate(380,108)">
+        <rect x="0" y="0" width="160" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+        <text x="8" y="14" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Org Admin</text>
+        <text x="152" y="14" text-anchor="end" font-family="JetBrains Mono" font-size="7" fill="#475569">3 active</text>
+
+        <rect x="164" y="0" width="160" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+        <text x="172" y="14" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">IT Helpdesk</text>
+        <text x="316" y="14" text-anchor="end" font-family="JetBrains Mono" font-size="7" fill="#475569">6 active</text>
+
+        <rect x="0" y="26" width="160" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+        <text x="8" y="40" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Sales / Outreach</text>
+        <text x="152" y="40" text-anchor="end" font-family="JetBrains Mono" font-size="7" fill="#475569">12 active</text>
+
+        <rect x="164" y="26" width="160" height="22" rx="4" fill="#FFF5DC"/>
+        <text x="172" y="40" font-family="Inter" font-size="7.5" font-weight="700" fill="#B58610">OSD / Personal Aide</text>
+        <text x="316" y="40" text-anchor="end" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#B58610">42 active</text>
+
+        <rect x="0" y="52" width="160" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+        <text x="8" y="66" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Content Creator</text>
+        <text x="152" y="66" text-anchor="end" font-family="JetBrains Mono" font-size="7" fill="#475569">8 active</text>
+
+        <rect x="164" y="52" width="160" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+        <text x="172" y="66" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">War-Room Operator</text>
+        <text x="316" y="66" text-anchor="end" font-family="JetBrains Mono" font-size="7" fill="#475569">4 active</text>
+
+        <rect x="0" y="78" width="160" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+        <text x="8" y="92" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Finance Operator</text>
+        <text x="152" y="92" text-anchor="end" font-family="JetBrains Mono" font-size="7" fill="#475569">2 active</text>
+
+        <rect x="164" y="78" width="160" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+        <text x="172" y="92" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Compliance Officer</text>
+        <text x="316" y="92" text-anchor="end" font-family="JetBrains Mono" font-size="7" fill="#475569">2 active</text>
+
+        <rect x="0" y="108" width="324" height="22" rx="4" fill="#fff" stroke="#CBD5E1" stroke-dasharray="2 2"/>
+        <text x="162" y="122" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="700" fill="#475569">+ Add new staff role</text>
+      </g>
+
+      <!-- BOTTOM LEFT: Delegation policy editor -->
+      <rect x="10" y="242" width="350" height="186" rx="10" fill="#fff" stroke="#E2E8F0"/>
+      <text x="22" y="258" font-family="Manrope" font-size="7" font-weight="800" fill="#B58610" letter-spacing="0.5">DELEGATION POLICY · §9.23 · MLA-AIDE TEMPLATE</text>
+
+      <g transform="translate(14,268)">
+        <rect x="0" y="0" width="342" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+        <text x="8" y="14" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Compose announcements (§6)</text>
+        <rect x="280" y="6" width="56" height="10" rx="5" fill="#DCFCE7"/>
+        <text x="308" y="14" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#15803D">DEFAULT ON</text>
+
+        <rect x="0" y="26" width="342" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+        <text x="8" y="40" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Issue routine letters (§7 standard)</text>
+        <rect x="280" y="32" width="56" height="10" rx="5" fill="#DCFCE7"/>
+        <text x="308" y="40" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#15803D">DEFAULT ON</text>
+
+        <rect x="0" y="52" width="342" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+        <text x="8" y="66" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Sign rally permits (§7 high-sens)</text>
+        <rect x="280" y="58" width="56" height="10" rx="5" fill="#FEE2E2"/>
+        <text x="308" y="66" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#DC2626">DEFAULT OFF</text>
+
+        <rect x="0" y="78" width="342" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+        <text x="8" y="92" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Configure tenant settings (§9.7)</text>
+        <rect x="280" y="84" width="56" height="10" rx="5" fill="#FEE2E2"/>
+        <text x="308" y="92" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#DC2626">DEFAULT OFF</text>
+
+        <rect x="0" y="104" width="342" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+        <text x="8" y="118" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Approve direct citizen connections (§1.22)</text>
+        <rect x="280" y="110" width="56" height="10" rx="5" fill="#FEF3C7"/>
+        <text x="308" y="118" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#B45309">ADVISORY</text>
+
+        <rect x="0" y="130" width="342" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+        <text x="8" y="144" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Compose during MCC window</text>
+        <rect x="280" y="136" width="56" height="10" rx="5" fill="#FEF3C7"/>
+        <text x="308" y="144" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#B45309">RESTRICTED</text>
+      </g>
+
+      <!-- BOTTOM RIGHT: Visibility tiers + audit-honesty -->
+      <rect x="370" y="242" width="340" height="186" rx="10" fill="#fff" stroke="#E2E8F0"/>
+      <text x="382" y="258" font-family="Manrope" font-size="7" font-weight="800" fill="#475569" letter-spacing="0.5">VISIBILITY TIERS · §9.25</text>
+
+      <g transform="translate(380,268)">
+        <rect x="0" y="0" width="324" height="22" rx="4" fill="#DCFCE7" stroke="#BBF7D0"/>
+        <text x="8" y="14" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Tier 1 · Public · name, photo, role, designations</text>
+        <text x="316" y="14" text-anchor="end" font-family="JetBrains Mono" font-size="6.5" fill="#15803D">all members</text>
+
+        <rect x="0" y="26" width="324" height="22" rx="4" fill="#FFF5DC" stroke="#FBE7B0"/>
+        <text x="8" y="40" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Tier 2 · Contact · phone, email, office hours</text>
+        <text x="316" y="40" text-anchor="end" font-family="JetBrains Mono" font-size="6.5" fill="#B58610">line-of-sight</text>
+
+        <rect x="0" y="52" width="324" height="22" rx="4" fill="#FFF5DC" stroke="#FBE7B0"/>
+        <text x="8" y="66" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Tier 3 · Operational · tickets, tasks, chat history</text>
+        <text x="316" y="66" text-anchor="end" font-family="JetBrains Mono" font-size="6.5" fill="#B58610">own sub-tree</text>
+
+        <rect x="0" y="78" width="324" height="22" rx="4" fill="#FEE2E2" stroke="#FECACA"/>
+        <text x="8" y="92" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Tier 4 · Edit · profile/role changes, deletions</text>
+        <text x="316" y="92" text-anchor="end" font-family="JetBrains Mono" font-size="6.5" fill="#DC2626">sub-tree leads</text>
+      </g>
+
+      <text x="382" y="378" font-family="Manrope" font-size="7" font-weight="800" fill="#475569" letter-spacing="0.5">AUDIT-HONESTY · §9.26</text>
+      <text x="382" y="392" font-family="Inter" font-size="7.5" fill="#0D2461">Public surface: principal name only ("from MLA Kiran")</text>
+      <text x="382" y="404" font-family="Inter" font-size="7.5" fill="#0D2461">Audit log: principal + aide ("composed by Sunita OSD")</text>
+      <text x="382" y="416" font-family="Inter" font-size="6.5" fill="#94A3B8">DPDP + party-constitution compliant default · per-org override available</text>
+    </svg>
+
+    <p class="body" style="margin-top:8pt;">The four-quadrant org-config console handles the configurations that shape <em>who can do what under whose name</em>. Wings/cells (top-left) is the toggle that determines which parallel hierarchies exist in this tenant — Senior Citizens Cell is shown as a new option not yet enabled. Staff role catalog (top-right) defines the non-party-member roles like OSD, IT Helpdesk, War-Room Operator with active counts. Delegation policy (bottom-left) defines per-role default permissions for an aide acting on behalf of a principal — MLA-aide template shown here has compose announcements + routine letters ON by default but high-sensitivity letters OFF; per-aide overrides remain available. Visibility tiers (top-right of bottom block) and audit-honesty config (bottom-right of bottom block) are the two policies that determine what other members see about each other and how aide-of attribution displays publicly vs in audit. These four panels together encode the org's social and legal contract.</p>
+    <div class="label">Interactions</div>
+    <ul>
+      <li>Toggle a wing → enabling spawns the parallel hierarchy primitives; disabling archives wing-specific groups (§5) + freezes wing letterheads (§7.19)</li>
+      <li>Click a staff role → opens role detail with default permission set + delegation templates + active members</li>
+      <li>Delegation policy row → per-permission toggle with consequence preview; ADVISORY means aide-can-recommend-not-decide</li>
+      <li>Visibility tier row → adjust within DPDP-bounded options; Tier 2 default can be tightened (e.g., Top Leader phone moved to Tier 3)</li>
+      <li>Audit-honesty toggle → controls aide-of display: principal-only (default), principal + aide-pill, full both-actor</li>
+    </ul>
+    <div class="label">Edge cases</div>
+    <ul>
+      <li>Disabling a wing with active assignments → blocked until assignments are reassigned or archived; warning surfaces affected count</li>
+      <li>Staff role change with active delegations → soft warning; existing delegations honour old terms until renewed</li>
+      <li>Delegation policy change → applies to new delegations only; existing delegations grandfathered (per §9.21 catalog versioning)</li>
+      <li>Visibility tier change → ripples through every read surface; cache invalidation can take 5-15 min globally</li>
+    </ul>
+  </div>
+
+  <div class="pagefoot"><span>§9 Settings &amp; System</span><span>09 &middot; Desktop · part 4</span></div>
+</section>
+
+<!-- ================== SECTION 5 · CAPABILITY CATALOG · part 1 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 5</span><h2>Capability catalog · part 1 · self-care + org config + master-data</h2></div><div class="label">9.1 – 9.16</div></div>
+  <div class="rule"></div>
+  <p class="lede">Every §9 capability mapped to its screen. First 16 cover self-care, org config, and the master-data + retention layer. Next 14 (next page) cover time-travel, policy editors, and desktop power tools.</p>
+
+  <h3 style="margin-top:8pt;">Self-care · 9.1 – 9.6 · every persona</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:5%;">#</th><th style="width:22%;">Capability</th><th>Detail</th><th style="width:22%;">Screen in this file</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">9.1</td><td><strong>Settings home</strong></td><td>Master settings menu. Self-care above, role-gated admin below, sign-out footer. Same shell for all personas.</td><td>S3 · Part 1a · settings home</td></tr>
+      <tr><td class="mono">9.2</td><td><strong>Edit my profile</strong></td><td>Photo · name · contact · language · designation timeline (§1.19) · stored signature management.</td><td>S3 · Part 1a · profile card → §9.2 editor</td></tr>
+      <tr><td class="mono">9.3</td><td><strong>Notification preferences</strong></td><td>Per channel (push · SMS · WhatsApp · email) + per feature + quiet hours. Urgent + ack-required exempted.</td><td>S3 · Part 1b · notifications screen</td></tr>
+      <tr><td class="mono">9.4</td><td><strong>App lock / security</strong></td><td>PIN change · auto-lock · session timeout · active sessions list with remote-revoke · bio toggle · stored sig re-capture.</td><td>S3 · Part 2 · security screen</td></tr>
+      <tr><td class="mono">9.5</td><td><strong>Help / SOS</strong></td><td>FAQ · video tutorials · emergency hotline · bug report. Role-gated SOS for security-cell members.</td><td>S3 · Part 1a · Help row</td></tr>
+      <tr><td class="mono">9.6</td><td><strong>About / version</strong></td><td>App version, build, terms, privacy, licenses. Open-source notices for transparency.</td><td>S3 · Part 1a · About row</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">Org config &amp; audit · 9.7 – 9.9 · Top Leader</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:5%;">#</th><th style="width:22%;">Capability</th><th>Detail</th><th style="width:22%;">Screen in this file</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">9.7</td><td><strong>Org settings / tenant config</strong></td><td>Plan · billing · data isolation · API access · storage quotas. Tenant-wide knobs the engineering team would otherwise own.</td><td>Referenced · S4 · Part 4 org-config console</td></tr>
+      <tr><td class="mono">9.8</td><td><strong>Audit log · org-wide</strong></td><td>Every edit, hierarchy change, deletion, escalation, letter, event. Hash-chained · weekly notarised · DPDP-compliant retention.</td><td>S2 flow lane 5 · S4 · Part 2 retention · S4 · Part 3 hash-chain verify</td></tr>
+      <tr><td class="mono">9.9</td><td><strong>Data export / GDPR requests</strong></td><td>Per-citizen data export / deletion. DPDP-mandated 30-day SLA. Notarised export bundle.</td><td>S4 · Part 2 DPDP export · S8 edge case F.10</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">Master-data refresh &amp; policy · 9.10 – 9.13 · 9.16 · 9.21</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:5%;">#</th><th style="width:22%;">Capability</th><th>Detail</th><th>Screen in this file</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">9.10</td><td><strong>Geography master refresh</strong></td><td>Import LGD dataset · dry-run preview shows every change · 24h revert window · ripples to assignments + CRN.</td><td>S2 flow · S4 · Part 1 workbench</td></tr>
+      <tr><td class="mono">9.11</td><td><strong>Constituency master refresh</strong></td><td>Import ECI/State Election Commission shapefiles for LS/VS/Municipal/ZP/PS/GP. Same dry-run + commit pattern.</td><td>S4 · Part 1 workbench layer picker · S4 · Part 2 ECI sync</td></tr>
+      <tr><td class="mono">9.12</td><td><strong>Wing / cell enablement</strong></td><td>Toggle each wing/cell on or off per org (Mahila · Yuva · IT · Farmers · Minority · SC/ST · Legal · Cultural · Senior Cit).</td><td>S4 · Part 4 wings quadrant</td></tr>
+      <tr><td class="mono">9.13</td><td><strong>Quota / reservation rules</strong></td><td>Per-unit-type rules (e.g., District Cmt ≥ 33% women, ≥ 15% SC/ST). Validation on every assignment change.</td><td>Referenced · S6 perm matrix · S7 reads-from</td></tr>
+      <tr><td class="mono">9.16</td><td><strong>Cardinality + term policy per role</strong></td><td>Edit cardinality (1 head, 4 VPs, 12 members) and term length per role · changes apply to new assignments only.</td><td>S4 · Part 1 layer picker (Roles) · S4 · Part 3 role catalog</td></tr>
+      <tr><td class="mono">9.21</td><td><strong>Catalog versioning &amp; rename audit</strong></td><td>Renaming a role ("Treasurer" → "Finance Secretary") preserves history — old letters display original name.</td><td>S4 · Part 3 catalog version pane · S4 · Part 1 workbench versioning</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">Election cycle &amp; retention · 9.14 – 9.15</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:5%;">#</th><th style="width:22%;">Capability</th><th>Detail</th><th>Screen in this file</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">9.14</td><td><strong>Election cycle calendar &amp; MCC</strong></td><td>Per-state election dates · MCC window auto-computes 45 days pre-election · triggers freeze + restricted features + audit bump.</td><td>S4 · Part 2 full election calendar</td></tr>
+      <tr><td class="mono">9.15</td><td><strong>Audit-log retention policy</strong></td><td>Default forever (append-only). Org admins configure per-event-type · critical events always retained · DPDP-bounded.</td><td>S4 · Part 2 retention table</td></tr>
+    </tbody>
+  </table>
+
+  <div class="pagefoot"><span>§9 Settings &amp; System</span><span>10 &middot; Capability catalog 1</span></div>
+</section>
+
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 5 (cont.)</span><h2>Capability catalog · part 2 · time-travel, policy, desktop power tools</h2></div><div class="label">9.17 – 9.20 · 9.22 – 9.30</div></div>
+  <div class="rule"></div>
+  <p class="lede">Fourteen capabilities cover the time-travel / mirror policy editors / multi-tenant tools / staff &amp; delegation policy / desktop power surfaces that make §9 a true admin platform rather than a settings menu.</p>
+
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:5%;">#</th><th style="width:24%;">Capability</th><th>Detail</th><th style="width:22%;">Screen in this file</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">9.17</td><td><strong>As-of-date browser · time-travel</strong></td><td>Pick any past date; system reconstructs org chart, role catalog, assignments as they stood. PDF export for legal use.</td><td>S4 · Part 3 full time-travel browser</td></tr>
+      <tr><td class="mono">9.18</td><td><strong>Routing rules editor (mirror §2.17)</strong></td><td>Surface in §9 for ease-of-find. Same config backing as §2.17 — designation overlay, scope-set rules, vacancy escalation.</td><td>Referenced · S7 reads-from + writes-to</td></tr>
+      <tr><td class="mono">9.19</td><td><strong>Connection-policy editor (mirror §1.27)</strong></td><td>Per-role connection caps, throttles, eligibility, sensitive-leader triage. Same backing as §1.27.</td><td>Referenced · S6 perm matrix · S7 reads-from</td></tr>
+      <tr><td class="mono">9.20</td><td><strong>Multi-tenant / multi-org admin tools</strong></td><td>When an admin works across orgs (rare), switch between them; per-org settings isolated; no cross-tenant data bleed.</td><td>Referenced · S7 connects · S8 edge case F.3</td></tr>
+      <tr><td class="mono">9.22</td><td><strong>Staff role catalog</strong></td><td>Manage the catalog separate from Party Role catalog · Org Admin · IT Helpdesk · Sales · OSD · Content · War-Room · Finance · Compliance.</td><td>S4 · Part 4 staff role quadrant</td></tr>
+      <tr><td class="mono">9.23</td><td><strong>Delegation policy editor</strong></td><td>Per-leader-tier default permission templates an aide can be granted. MLA-aide vs Block-Lead-aide etc. Per-delegation override allowed.</td><td>S4 · Part 4 delegation policy quadrant</td></tr>
+      <tr><td class="mono">9.24</td><td><strong>Form-factor admin panel</strong></td><td>Configure which features enabled on which form factor for which staff role (e.g., Finance Operator desktop-only).</td><td>Referenced · S6 perm matrix · S7 reads-from</td></tr>
+      <tr><td class="mono">9.25</td><td><strong>Visibility-tier policy</strong></td><td>Configure default visibility tiers per data type (phone is Tier 2 default; some orgs move Top Leader phone to Tier 3).</td><td>S4 · Part 4 visibility tiers panel</td></tr>
+      <tr><td class="mono">9.26</td><td><strong>Audit-trail honesty configuration</strong></td><td>Configure how delegated actions display publicly. Compliance default: principal-only public; full both-actor in audit.</td><td>S4 · Part 4 audit-honesty config</td></tr>
+      <tr><td class="mono">9.27</td><td><strong>Desktop master-data workbench</strong></td><td>Spreadsheet-grid view of any layer with inline validation. Bulk apply. Desktop-primary surface.</td><td>S4 · Part 1 full workbench</td></tr>
+      <tr><td class="mono">9.28</td><td><strong>Multi-window / multi-panel admin layout</strong></td><td>Side-by-side org chart + member directory + designation overlay. Drag-drop reassign. Keyboard shortcuts. Desktop-only.</td><td>Referenced · S4 · Part 1 workbench multi-window</td></tr>
+      <tr><td class="mono">9.29</td><td><strong>Large-display war-room preview</strong></td><td>Preview how Settings-defined dashboards render on TV/multi-monitor war-room. Election-cycle critical.</td><td>Referenced · §8.15 control room TV mode integration</td></tr>
+      <tr><td class="mono">9.30</td><td><strong>Tenant-wide search</strong></td><td>Search every Person · Unit · Assignment · Letter · Ticket · Event with hierarchy-aware filters. Investigation surface.</td><td>S4 · Part 4 header search button</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note" style="margin-top:14pt;"><strong>The 9.18 + 9.19 mirroring pattern.</strong> The routing rules editor (§9.18) and connection-policy editor (§9.19) intentionally duplicate the surfaces at §2.17 and §1.27. The data is single-source-of-truth; only the entry point differs. This means a Top Leader configuring everything from one place doesn't need to remember which feature owns which knob — they can find both from Settings. The feature-side surfaces remain because operational personas (Lead reviewing routing while triaging tickets) need the config in context. Two surfaces, one config, zero divergence — the catalog versioning (§9.21) guarantees that.</div>
+
+  <div class="pagefoot"><span>§9 Settings &amp; System</span><span>11 &middot; Capability catalog 2</span></div>
+</section>
+
+<!-- ================== SECTION 6 · PERMISSION MATRIX ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 6</span><h2>Permission matrix</h2></div><div class="label">Persona × §9 action</div></div>
+  <div class="rule"></div>
+  <p class="lede">Self-care (9.1–9.6) is universal. Org config (9.7–9.9) and master-data refresh (9.10+) are Top Leader + delegated staff. Compliance reviews audit. IT Helpdesk supports sessions + onboarding. Wing convenors manage wing variants. Sub-tree audit views are Lead-scoped.</p>
+
+  <h3 style="margin-top:8pt;">Self-care · all personas</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:30%;">Action</th><th class="center" style="width:11%;">Ground</th><th class="center" style="width:13%;">Lead</th><th class="center" style="width:13%;">Top Leader</th><th class="center" style="width:15%;">Staff (delegated)</th><th class="center" style="width:13%;">Compliance / IT</th></tr></thead>
+    <tbody>
+      <tr><td>Settings home (§9.1)</td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">✓</span></td></tr>
+      <tr><td>Edit own profile (§9.2)</td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">✓</span></td></tr>
+      <tr><td>Notification prefs (§9.3)</td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">✓</span></td></tr>
+      <tr><td>Security / sessions (§9.4)</td><td class="center"><span class="pill ok">own</span></td><td class="center"><span class="pill ok">own</span></td><td class="center"><span class="pill ok">own</span></td><td class="center"><span class="pill ok">own</span></td><td class="center"><span class="pill ok">org · IT</span></td></tr>
+      <tr><td>Re-capture stored signature (§0.13)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill warn">if signing</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Help / SOS / bug report (§9.5)</td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">✓</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">Org config &amp; master-data · Top + delegated staff</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:30%;">Action</th><th class="center" style="width:11%;">Ground</th><th class="center" style="width:13%;">Lead</th><th class="center" style="width:13%;">Top Leader</th><th class="center" style="width:15%;">Staff (delegated)</th><th class="center" style="width:13%;">Compliance / IT</th></tr></thead>
+    <tbody>
+      <tr><td>Tenant config / billing (§9.7)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill warn">if Org Admin role</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Geography refresh (§9.10)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill warn">Org Admin only</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Constituency refresh (§9.11)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill warn">Org Admin only</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Wing enablement (§9.12)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Cardinality / term policy (§9.16)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Master-data workbench (§9.27)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill warn">Org Admin only</span></td><td class="center"><span class="pill warn">read-only</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">Audit · time-travel · policy editors</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:30%;">Action</th><th class="center" style="width:11%;">Ground</th><th class="center" style="width:13%;">Lead</th><th class="center" style="width:13%;">Top Leader</th><th class="center" style="width:15%;">Staff (delegated)</th><th class="center" style="width:13%;">Compliance / IT</th></tr></thead>
+    <tbody>
+      <tr><td>Org-wide audit log (§9.8)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill warn">own sub-tree</span></td><td class="center"><span class="pill ok">org</span></td><td class="center"><span class="pill warn">if Compliance role</span></td><td class="center"><span class="pill ok">org</span></td></tr>
+      <tr><td>As-of-date time-travel (§9.17)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill warn">own sub-tree</span></td><td class="center"><span class="pill ok">org</span></td><td class="center"><span class="pill warn">if granted</span></td><td class="center"><span class="pill ok">org · forensic</span></td></tr>
+      <tr><td>MCC + election calendar (§9.14)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill warn">read-only</span></td></tr>
+      <tr><td>Retention policy (§9.15)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill warn">advise only</span></td></tr>
+      <tr><td>Routing rules (§9.18 mirror §2.17)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Connection policy (§9.19 mirror §1.27)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Delegation policy (§9.23)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Visibility / audit-honesty (§9.25 + 9.26)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill warn">advise only</span></td></tr>
+      <tr><td>Tenant-wide search (§9.30)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill warn">sub-tree only</span></td><td class="center"><span class="pill ok">org</span></td><td class="center"><span class="pill ok">if Org Admin</span></td><td class="center"><span class="pill ok">forensic</span></td></tr>
+      <tr><td>GDPR / DPDP export (§9.9)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill warn">if Compliance role</span></td><td class="center"><span class="pill ok">✓</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="pagefoot"><span>§9 Settings &amp; System</span><span>12 &middot; Permission matrix</span></div>
+</section>
+
+<!-- ================== SECTION 7 · HOW CONNECTS ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 7</span><h2>How §9 connects to the rest of the platform</h2></div><div class="label">Reads · writes · worked examples</div></div>
+  <div class="rule"></div>
+  <p class="lede">§9 is the inverse of every other feature: it doesn't read the spine, it <em>defines</em> the spine. Every other feature (§0–§8 + §10) reads from the master data §9 publishes; every action across the platform writes audit rows into the §9.8 chain.</p>
+
+  <div class="grid-2" style="margin-top:6pt;">
+    <div class="card tinted" style="padding:14pt 16pt;">
+      <h3 style="color:var(--gold-2); font-size:11pt;">§9 reads from…</h3>
+      <table style="margin-top:6pt;">
+        <thead><tr><th style="width:24%;">Source</th><th>What §9 needs</th></tr></thead>
+        <tbody>
+          <tr><td><strong>External · LGD</strong></td><td>· Local Government Directory · ward / village / municipality master<br/>· Annual refresh feeds §9.10 geography</td></tr>
+          <tr><td><strong>External · ECI</strong></td><td>· Constituency shapefiles (LS / VS / Municipal / ZP / PS / GP)<br/>· Election calendar feeds §9.14 MCC computation</td></tr>
+          <tr><td><strong>External · regulator</strong></td><td>· DPDP-mandated retention rules<br/>· Party Constitution amendments (manual ingest)</td></tr>
+          <tr><td><strong>§0 Auth</strong></td><td>· PIN + bio config (§0.4 + §0.13 stored sig)<br/>· Session telemetry feeds §9.4 active-sessions view</td></tr>
+          <tr><td><strong>§1 Members</strong></td><td>· Person records + active assignments (for §9.17 reconstruction)<br/>· Staff records + delegations (for §9.23 policy editor)</td></tr>
+          <tr><td><strong>§2 Spine</strong></td><td>· Current spine version + history (master-data workbench source-of-truth)</td></tr>
+          <tr><td><strong>All operational</strong></td><td>· Every §3 / §4 / §5 / §6 / §7 / §8 / §10 action writes to §9.8 audit chain</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card gold" style="padding:14pt 16pt;">
+      <h3 style="color:var(--navy); font-size:11pt;">§9 writes to…</h3>
+      <table style="margin-top:6pt;">
+        <thead><tr><th style="width:24%;">Destination</th><th>What §9 produces</th></tr></thead>
+        <tbody>
+          <tr><td><strong>§2 Spine</strong></td><td>· Geography / constituency / unit / role / assignment master-data refresh<br/>· Wing enablement + cardinality + term policy</td></tr>
+          <tr><td><strong>§3 Grievance</strong></td><td>· Routing rules (§9.18 mirror) drive auto-assignment<br/>· Category catalog + SLA defaults<br/>· Confidential category routing policy</td></tr>
+          <tr><td><strong>§4 Tasks · §5 Chat</strong></td><td>· Recurring task policy + chat retention windows<br/>· DM line-of-sight policy (widen/narrow)</td></tr>
+          <tr><td><strong>§6 Announcements · §7 Letters · §8 Events</strong></td><td>· MCC restriction rules (§9.14) gate templates at compose/fire<br/>· Per-template throttles + cosign thresholds<br/>· Volume caps + channel-cost limits</td></tr>
+          <tr><td><strong>§10 Voter ops</strong></td><td>· Voter-list import schedule<br/>· Vote-intent sealing during MCC</td></tr>
+          <tr><td><strong>External regulator</strong></td><td>· DPDP audit bundle exports<br/>· ECI compliance reports</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h3 style="margin-top:14pt;">Two worked examples</h3>
+  <div class="rule"></div>
+  <div class="card" style="padding:12pt 14pt; margin-top:6pt;">
+    <h4>Example 1 — Annual LGD refresh ripples cleanly: 24,712 rows imported, 122 assignments moved, 1 vendor letter scope auto-rewritten, downstream features re-evaluate, 24h reversal window remains</h4>
+    <p class="micro" style="margin-top:4pt;">8 May 2026, the ECI publishes revised Pune ward boundaries. Sunita (OSD acting on behalf of MLA Kiran Rao under D-4892, granted Org Admin staff role) opens §9.27 master-data workbench, picks Geography layer, uploads the LGD CSV (24,712 rows). Dry-run runs in 18s, produces a diff: 18 ward renames, 4 new wards (mostly from Wakad-48 splitting into 48A/48B), 2 wards retired. 122 active assignments will move; the right rail shows downstream impact — 142 §3 routing rules, 28 §6 audience predicates, 1 §7 vendor letter scope, §8 venue heatmap to refresh, §10 voter list to re-bucket. Inline validation surfaces 2 warnings (the Wakad-50 merger affects 3 active assignments needing manual reassign; 1 vendor letter for "Bharat Banners" references the soon-retired PNR-WAK-48 scope and can auto-rewrite to new scope on commit). She resolves the 3-assignment warning by reassigning to new wards via the §9.28 multi-window drag-drop (opens assignment grid in second window). Hits Commit; PIN re-auth; typed confirmation "COMMIT-V20260508". Master-data commits at v 2026.05.08; prior v 2025.11.12 retained for §9.17 time-travel. §6 system message goes out to 412 affected members: "Your ward changed per new boundaries — please verify". Downstream features lazily re-evaluate against new geography at next use. 24h reversal window is open — if a problem surfaces, full rollback restores v 2025.11.12. The §9.8 audit row captures actor (Sunita on behalf of MLA Kiran), version delta, dry-run snapshot, ripple counts. <strong>Touch-points:</strong> §9.27 → §9.10 → §9.21 versioning → §9.28 multi-window → §9.8 audit → §6 ripple notification → §2 spine update → §3/§6/§7/§8/§10 lazy re-eval. <strong>Audit:</strong> 1 import + 24,712 row deltas + 122 assignment migrations + 1 letter scope rewrite + 1 commit + 412 notification rows = the entire annual maintenance done in 20 minutes by an org admin, reversible for 24h.</p>
+  </div>
+  <div class="card" style="padding:12pt 14pt; margin-top:10pt;">
+    <h4>Example 2 — Internal-elections committee disputes a District Committee composition from 12 March 2024; §9.17 time-travel reconstructs the exact roster; PDF exported with hash-chain verify cert</h4>
+    <p class="micro" style="margin-top:4pt;">A faction within Pune Rural challenges the legitimacy of an internal-election decision made in March 2024, claiming the District Committee composition at the time did not meet §9.13 quota requirements (33% women minimum). The internal-elections committee opens §9.17 time-travel, drags the slider to 12 March 2024. The system reconstructs the District Committee as it actually stood: 5 Block Leads (Sunita Haveli, Vaibhav Mulshi, [VACANT Khed since 12 Feb], Rakesh Maval, Acting Pradeep Junnar), 3 wing District Presidents (Mahila Nita P, Yuva Yogesh M, Farmers Suresh K), 2 District VPs… The role catalog version v 2024.01.15 is in effect; the "Yuva Pres" role had not yet been renamed to "Yuva District Pres" (the rename came 18 Aug 24, per §9.21). The quota calculation: 13 total active members; 4 women (Sunita, Nita, plus two VPs) = 30.8%, just below the 33% threshold given the Khed vacancy. The committee exports the reconstructed PDF + hash-chain verify cert. The PDF carries the §9.8 audit signature; an external auditor can independently verify no rows have been tampered with. The dispute is resolved on the strength of evidence the platform produced — without any manual reconstruction or recollection. <strong>Touch-points:</strong> §9.17 → §9.21 (catalog versioning preserves old role names) → §2 assignment history → §9.13 quota validation as-of date → §9.8 hash-chain verify → DPDP-compliant export. <strong>Critical property:</strong> the answer required no engineering involvement and was independently verifiable by the external auditor. The internal-elections committee had a single SQL-replayable view of the past instead of months of email and spreadsheet forensic.</p>
+  </div>
+
+  <div class="note" style="margin-top:14pt;"><strong>The §9 connective property.</strong> Other features <em>operate on</em> the spine; §9 is the feature where the spine itself <em>lives, evolves, versions, and gets audited</em>. The party's structural reality is not a database schema engineers tweak between sprints — it is a configurable workbench operated by org admins, with every change dry-run-previewed, reversible, audit-versioned. The 24h revert window + hash-chain verify + as-of-date reconstruction together mean the platform's history is independently inspectable. When an external regulator asks "what was your committee composition on this date and how did you arrive at it?", the answer is a notarised PDF, not a 6-week internal investigation.</div>
+
+  <div class="pagefoot"><span>§9 Settings &amp; System</span><span>13 &middot; How this connects</span></div>
+</section>
+
+<!-- ================== SECTION 8 · EDGE CASES &amp; SCENARIOS ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 8</span><h2>Edge cases &amp; scenarios</h2></div><div class="label">Audit against themes A–F</div></div>
+  <div class="rule"></div>
+  <p class="lede">Scenarios pulled from <code>NCPConnect_Hierarchy_Scenarios.html</code> plus operational edges raised during the §9 spec pass. <span class="pill ok">✓ covered</span> · <span class="pill warn">◐ partial</span> · <span class="pill bad">✗ gap</span>.</p>
+
+  <h3 style="margin-top:12pt;">A · Lifecycle of person &amp; position · master-data implications</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §9 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">A.7</td><td>Member dies/hard-deactivates after holding multiple roles</td><td>§9.17 time-travel preserves their as-of-date assignments. §1.7 deactivation cascades but past attribution is preserved. Audit shows lifecycle event.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">A.13</td><td>Role catalog rename during Acting period</td><td>§9.21 preserves both old + new wording. Acting holder's historical actions display original role name; current role uses new name.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">A.18</td><td>Stored signature replaced mid-letter-validity</td><td>§9.4 re-capture invalidates pending drafts only; previously issued letters retain original sig. Audit captures sig version per letter.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">A.19</td><td>Defector requests profile deletion under DPDP</td><td>§9.9 DPDP-mandated 30-day SLA. Personal data anonymized; structural records (assignment history) retained per §9.15 forever. Audit row notes "deletion request honoured · structural data retained per Party Constitution".</td><td class="center"><span class="pill warn">◐ DPDP-vs-constitution arbitration UX pending</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">B · Special unit types &amp; ad-hoc</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §9 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">B.1</td><td>New wing creation mid-cycle</td><td>§9.12 toggle ON spawns wing parallel hierarchy primitives. New wing's role catalog inherits defaults; cardinality empty until populated; wing letterheads (§7.19) and wing audiences (§6.17) become available immediately.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">B.3</td><td>Wing dissolution mid-cycle</td><td>§9.12 toggle OFF requires reassignment of all wing-assigned members first. Wing letterheads + audiences freeze. Historical records preserved with "wing dissolved [date]" annotation per §9.21.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">B.4</td><td>Confidential committee audit access</td><td>§9.25 visibility tiers restrict confidential-unit data to committee + Compliance. Read access logged per §9.8. Exports require dual-sign (Top Leader + Compliance).</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">B.12</td><td>Custom wing (e.g., Senior Citizens) needs unique role catalog</td><td>§9.12 enablement allows per-wing role overlay; §9.16 cardinality + term defined per wing. Tested in Karnataka tenant for "Cultural Cell" extension.</td><td class="center"><span class="pill warn">◐ per-wing role catalog overlay UX pending</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">C · Time, history &amp; election cycle</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §9 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">C.1</td><td>Annual master-data refresh (LGD / ECI)</td><td>§9.10 + §9.11 dry-run + commit pattern. Reversible within 24h. Downstream features lazily re-evaluate. Worked example 1 in §7.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">C.4</td><td>As-of-date reconstruction for legal forensic</td><td>§9.17 time-travel · worked example 2 in §7. Notarised PDF export with hash-chain verify cert. DPDP-compliant.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">C.6</td><td>MCC mode activation</td><td>§9.14 election calendar drives. MCC window auto-restricts §6/§7/§8/§10 templates per category. Audit frequency bumped. Worked example shows pause-and-resume.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">C.7</td><td>Overlapping MCC windows (local body + byelection)</td><td>§9.14 unions the restrictions; the more-restrictive policy wins per category. Top Leader sees both windows on timeline.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">C.8</td><td>Mid-MCC override request for exceptional party need</td><td>Dual-sign required (Top Leader + Compliance) with audit row visible to regulator. Rare; per-cycle history available.</td><td class="center"><span class="pill warn">◐ override-justification template pending</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">D · Geography &amp; structural changes</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §9 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">D.1</td><td>Ward delimitation</td><td>§9.10 LGD refresh. Splits / merges / renames preserved in catalog versioning §9.21. Historical attribution intact via §9.17.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">D.4</td><td>District bifurcation</td><td>§9.11 constituency refresh. Old district name preserved on historical records; new district auto-spawns; assignments split based on geography master.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">D.6</td><td>State split (e.g., new state formed)</td><td>Multi-tenant tools (§9.20) allow new tenant creation with migration path from parent tenant. Cross-tenant audit preserves historical actions for both.</td><td class="center"><span class="pill warn">◐ state-split tenant migration UX pending</span></td></tr>
+      <tr><td class="mono">D.11</td><td>Party merger with another party</td><td>§9.20 multi-tenant merger workflow. Role-catalog reconciliation per §9.21 with mappings. Historical assignments preserved with origin-tenant annotation.</td><td class="center"><span class="pill warn">◐ merger workflow UX pending</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">E + F · Operational &amp; integrity</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §9 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">E.1</td><td>Internal-elections audit</td><td>§9.17 + §9.8. Per-committee composition reconstructable as-of any past date. Hash-chain verify cert. Worked example 2 in §7.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">E.6</td><td>DPDP-mandated 30-day personal data export</td><td>§9.9 SLA-tracked. Notarised export bundle. Per-feature data extracted with audit trail.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">E.10</td><td>Org Admin onboards 200 new field-workers in bulk</td><td>§9.27 master-data workbench bulk-import via CSV. Per-row validation. Dry-run shows conflicts. Commit triggers §1.9 bulk import flow.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">F.1</td><td>Compromised Org Admin account → mass master-data corruption</td><td>§9.4 active-sessions remote-revoke. §9.10/§9.11 dry-run prevents blind commits. 24h revert window. Anomaly detector for impossible-change patterns (e.g., 5000 assignment moves in 1 minute).</td><td class="center"><span class="pill warn">◐ anomaly detector v2 pending</span></td></tr>
+      <tr><td class="mono">F.6</td><td>Stealth observation by Top Leader</td><td>Org-wide audit reads write to §9.8 audit chain (read-row). Stealth-flag policy gap mirrors §5/§6/§7/§8. Design has not approved invisible audit observation.</td><td class="center"><span class="pill bad">✗ policy gap</span></td></tr>
+      <tr><td class="mono">F.9</td><td>Audit-log immutability under attack</td><td>§9.8 SHA-256 hash-chained + weekly notarised by external timestamp authority. Tamper attempt → read-only mode + Compliance alert + IT remediation queue.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">F.10</td><td>Regulator demands data sovereignty (e.g., state-level data residency)</td><td>§9.7 tenant config supports per-state data residency in plan tier. Cross-tenant queries respect residency boundaries.</td><td class="center"><span class="pill warn">◐ multi-region residency UX pending</span></td></tr>
+      <tr><td class="mono">F.12</td><td>Org-wide config rollback after bad commit (beyond 24h)</td><td>Manual restore from notarised backup. Engineering ticket required. Audit row preserved across rollback.</td><td class="center"><span class="pill warn">◐ rollback-beyond-window self-service pending</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="grid-3" style="margin-top:14pt;">
+    <div class="card green">
+      <h4>Coverage summary</h4>
+      <p class="micro" style="margin-top:4pt;"><strong>15 covered</strong> · <strong>8 partial</strong> · <strong>1 policy gap</strong> (F.6 stealth audit — mirrors §5/§6/§7/§8 stealth-observation gap; design has not approved invisible audit observation).</p>
+    </div>
+    <div class="card amber">
+      <h4>Must-decide items</h4>
+      <p class="micro" style="margin-top:4pt;">1) Stealth audit (F.6). &nbsp; 2) DPDP-vs-constitution arbitration when deletion conflicts with history (A.19). &nbsp; 3) State-split tenant migration (D.6). &nbsp; 4) Party-merger workflow (D.11). &nbsp; 5) Per-wing role catalog overlay (B.12). &nbsp; 6) MCC override-justification template (C.8).</p>
+    </div>
+    <div class="card red">
+      <h4>Cross-feature dependencies</h4>
+      <p class="micro" style="margin-top:4pt;">§9 partials depend on: anomaly-detection v2 (F.1), notarisation infrastructure scaling for multi-region (F.10), rollback infrastructure for beyond-window restore (F.12), legal review for DPDP-vs-party-Constitution arbitration (A.19).</p>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§9 Settings &amp; System</span><span>14 &middot; Edge cases &amp; scenarios</span></div>
+</section>
+
+<!-- ================== APPENDIX · END NOTE ================== -->
+<section class="page pad" style="background:#0D2461; color:#fff; min-height:265mm;">
+  <div style="padding:14mm 8mm 0;">
+  <span class="eyebrow" style="color:var(--gold-bg);">End of §9</span>
+  <h2 style="color:#fff; font-size:24pt; margin-top:6pt; max-width:170mm;">Annual maintenance becomes a 20-minute task. The org bends to itself.</h2>
+  <h2 style="color:var(--gold-bg); font-size:18pt; margin-top:4pt; max-width:170mm; font-weight:600;">Where the spine itself is authored — and the platform stops being a black box.</h2>
+  <div class="rule" style="background:var(--gold); margin-top:10pt;"></div>
+  <p style="font-size:11pt; line-height:1.6; color:#E6ECFB; max-width:170mm; margin-top:14pt;">
+    §0–§8 are the features the workforce uses every day. §9 is what keeps them correct as the world changes. ECI publishes a new boundary; LGD adds a new ward; the constitution amends; a wing forms; a state splits; the MCC window starts; an internal-election dispute requires an as-of-date roster reconstruction; a DPDP-compliance audit demands a notarised export. Every one of these stops being an engineering ticket and becomes a §9 surface — operated by org admins through a dry-run-previewed, audit-versioned, 24h-revertible workbench. The 5-layer master-data architecture (geography → constituency → units → roles → assignments) gives the org structural reality; the time-travel browser makes that reality independently inspectable; the MCC calendar gives the platform legal awareness; the audit-honesty configuration keeps aide-of attribution honest in public and complete in audit. The bet pays off the third time an external auditor asks "what was your committee composition on this date" and gets a notarised PDF instead of a 6-week investigation.
+  </p>
+  <p style="font-size:11pt; line-height:1.6; color:#E6ECFB; max-width:170mm; margin-top:10pt;">
+    Next: <strong style="color:#FBE7B0;">§10 Voter List Management</strong> — the election-cycle-heavy feature that goes quiet between elections and loud on election day. EPIC-linked voter database, booth-wise lists, D2D outreach tracking, EPIC anomaly detection (duplicate / dead / missing / wrong-booth), election-day slip delivery, transport-for-elderly ride-dispatch, polling-day live turnout command center. 52 screens; Ground worker walking the booth list, Lead seeing sub-tree D2D coverage, Top Leader running constituency-wide election-day command. The feature where everything §9 configured comes into action on poll day.
+  </p>
+
+  <div style="margin-top:24pt; display:flex; gap:14pt; flex-wrap:wrap;">
+    <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); border-radius:10pt; padding:14pt; min-width:200pt;">
+      <div style="font-family:'Manrope'; font-size:8pt; color:var(--gold-bg); letter-spacing:0.14em; font-weight:700;">JUST BUILT</div>
+      <div style="font-family:'Manrope'; font-size:14pt; font-weight:700; color:#fff; margin-top:4pt;">leader-09-settings.html</div>
+      <div style="font-size:9pt; color:#cdd6f4; margin-top:3pt;">75 screens · 30 capabilities · desktop-primary · master-data + audit · v2 layout</div>
+    </div>
+    <div style="background:rgba(212,160,23,0.18); border:1px solid var(--gold); border-radius:10pt; padding:14pt; min-width:200pt;">
+      <div style="font-family:'Manrope'; font-size:8pt; color:var(--gold-bg); letter-spacing:0.14em; font-weight:700;">UP NEXT</div>
+      <div style="font-family:'Manrope'; font-size:14pt; font-weight:700; color:#fff; margin-top:4pt;">leader-10-voter.html</div>
+      <div style="font-size:9pt; color:#cdd6f4; margin-top:3pt;">52 screens · EPIC-linked voter db · election-day command · ride dispatch · turnout live</div>
+    </div>
+  </div>
+
+  <p style="font-size:8.5pt; color:#94A3B8; margin-top:48pt; max-width:170mm;">NCPConnect &middot; §9 Settings &amp; System &middot; per-feature walkthrough &middot; v2 layout &middot; 2026-05-22 &middot; build queue 10 / 20.</p>
+  </div>
+</section>
+
+</body>
+</html>

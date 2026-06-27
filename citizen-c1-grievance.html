@@ -1,0 +1,1308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NCPConnect — §C1 Raise a Grievance · Citizen App · Feature Walkthrough</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+  :root{
+    --navy:#0D2461; --navy-2:#1C3FA3; --navy-3:#3358C9;
+    --gold:#D4A017; --gold-2:#B58610; --gold-bg:#FBE7B0; --gold-soft:#FFF5DC;
+    --green:#16A34A; --green-bg:#DCFCE7; --green-soft:#F0FDF4;
+    --amber:#D97706; --amber-bg:#FEF3C7; --amber-soft:#FFFBEB;
+    --red:#DC2626; --red-bg:#FEE2E2; --red-soft:#FEF2F2;
+    --teal:#0E7490; --teal-bg:#CFFAFE; --teal-soft:#ECFEFF;
+    --purple:#7C3AED; --purple-bg:#EDE9FE; --purple-soft:#F5F3FF;
+    --ink:#0B1220; --ink-2:#1F2937; --ink-3:#475569; --ink-4:#94A3B8;
+    --n0:#FFFFFF; --n50:#F8FAFC; --n100:#F1F5F9; --n200:#E2E8F0; --n300:#CBD5E1;
+  }
+  @page { size: A4; margin: 14mm 12mm; }
+  * { box-sizing: border-box; }
+  html,body{ margin:0; padding:0; color:var(--ink); font-family:'Inter',-apple-system,system-ui,sans-serif; font-size:10pt; line-height:1.5; }
+  h1,h2,h3,h4{ font-family:'Manrope',Inter,sans-serif; color:var(--navy); margin:0; letter-spacing:-0.01em; }
+  h1{ font-size:28pt; font-weight:800; line-height:1.1; }
+  h2{ font-size:18pt; font-weight:700; line-height:1.15; margin-bottom:5pt; }
+  h3{ font-size:12pt; font-weight:700; margin-bottom:4pt; }
+  h4{ font-size:11.5pt; font-weight:700; margin-bottom:3pt; color:var(--ink); }
+  p{ margin:0 0 7pt; }
+  strong{ font-weight:600; color:var(--ink); }
+  em{ color:var(--ink-2); font-style:normal; font-weight:500; }
+  code{ font-family:'JetBrains Mono',monospace; font-size:0.88em; background:var(--n100); padding:1px 5px; border-radius:4px; color:var(--navy); }
+  kbd{ font-family:'JetBrains Mono',monospace; font-size:0.85em; background:#fff; border:1px solid var(--n300); border-bottom-width:2px; padding:0px 5px; border-radius:4px; color:var(--ink-2); }
+  ul{ margin:4pt 0 6pt; padding-left:14pt; }
+  ul li{ margin:1pt 0; font-size:9pt; line-height:1.45; }
+  .page{ page-break-after:always; padding:0; min-height:265mm; }
+  .page:last-child{ page-break-after:auto; }
+  .pad{ padding:16mm 8mm 0; }
+  .eyebrow{ font-family:'Manrope',sans-serif; font-size:8.5pt; font-weight:700; text-transform:uppercase; letter-spacing:0.16em; color:var(--gold-2); }
+  .lede{ font-size:11.5pt; line-height:1.5; color:var(--ink-2); font-weight:500; margin:5pt 0 12pt; }
+  .micro{ font-size:8.5pt; color:var(--ink-3); line-height:1.5; }
+  .tiny{ font-size:7.5pt; color:var(--ink-3); }
+  .rule{ height:3px; width:48px; background:var(--gold); border-radius:2px; margin:5pt 0 12pt; }
+  .cover{ height:268mm; background:linear-gradient(160deg,#0D2461 0%,#1C3FA3 60%,#3358C9 100%); color:#fff; padding:30mm 22mm 22mm; position:relative; overflow:hidden; }
+  .cover h1{ color:#fff; font-size:46pt; line-height:1.0; max-width:175mm; }
+  .cover h2{ color:var(--gold-bg); font-size:20pt; font-weight:600; margin-top:6mm; max-width:170mm; line-height:1.2; }
+  .cover .sub{ font-size:12pt; color:#E6ECFB; margin-top:8mm; max-width:170mm; font-weight:500; line-height:1.55; }
+  .cover .badge{ display:inline-block; padding:5px 12px; background:rgba(212,160,23,0.18); border:1px solid var(--gold); color:var(--gold-bg); border-radius:999px; font-family:'Manrope',sans-serif; font-weight:700; font-size:9pt; text-transform:uppercase; letter-spacing:0.12em; }
+  .cover .meta{ position:absolute; left:22mm; right:22mm; bottom:18mm; display:flex; justify-content:space-between; align-items:flex-end; color:#cdd6f4; font-size:9.5pt; }
+  .cover .grid-bg{ position:absolute; inset:0; opacity:0.05; background-image: linear-gradient(white 1px, transparent 1px), linear-gradient(90deg, white 1px, transparent 1px); background-size:24px 24px; }
+  .cover .star{ position:absolute; right:-60mm; top:-40mm; width:200mm; height:200mm; border-radius:50%; background:radial-gradient(circle at 30% 30%, rgba(212,160,23,0.4), transparent 60%); }
+  .cover-stat{ display:flex; gap:22pt; margin-top:14mm; flex-wrap:wrap; }
+  .cover-stat .num{ font-family:'Manrope',sans-serif; font-weight:800; font-size:32pt; color:var(--gold); line-height:1; }
+  .cover-stat .lab{ font-size:8.5pt; color:#cdd6f4; margin-top:5pt; text-transform:uppercase; letter-spacing:0.12em; }
+  .cover-chips{ display:flex; gap:8pt; margin-top:18mm; flex-wrap:wrap; }
+  .cover-chips .chip{ background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18); color:#E6ECFB; padding:4pt 11pt; border-radius:999px; font-size:8.5pt; font-weight:600; font-family:'Manrope',sans-serif; letter-spacing:0.04em; }
+  .card{ background:#fff; border:1px solid var(--n200); border-radius:8pt; padding:9pt 11pt; }
+  .card.tinted{ background:var(--n50); }
+  .card.gold{ background:var(--gold-soft); border-color:var(--gold-bg); }
+  .card.green{ background:var(--green-soft); border-color:#BBF7D0; }
+  .card.amber{ background:var(--amber-soft); border-color:#FDE68A; }
+  .card.red{ background:var(--red-soft); border-color:#FECACA; }
+  .grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:10pt; }
+  .grid-3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:8pt; }
+  table{ width:100%; border-collapse:collapse; font-size:8.5pt; }
+  th,td{ text-align:left; padding:4pt 6pt; border-bottom:1px solid var(--n200); vertical-align:top; }
+  th{ font-family:'Manrope',sans-serif; font-weight:700; color:var(--navy); font-size:7.5pt; text-transform:uppercase; letter-spacing:0.08em; background:var(--n50); }
+  tr:last-child td{ border-bottom:none; }
+  td.center, th.center{ text-align:center; }
+  td.mono{ font-family:'JetBrains Mono',monospace; font-size:8pt; color:var(--navy); }
+  .pill{ display:inline-block; padding:1px 7px; border-radius:999px; font-size:7.5pt; font-weight:600; font-family:'Manrope',sans-serif; letter-spacing:0.02em; }
+  .pill.gold{ background:var(--gold-bg); color:var(--gold-2); }
+  .pill.navy{ background:#E6ECFB; color:var(--navy); }
+  .pill.ok{ background:var(--green-bg); color:var(--green); }
+  .pill.warn{ background:var(--amber-bg); color:var(--amber); }
+  .pill.bad{ background:var(--red-bg); color:var(--red); }
+  .pill.teal{ background:var(--teal-bg); color:var(--teal); }
+  .pill.purple{ background:var(--purple-bg); color:var(--purple); }
+  .pill.ghost{ background:var(--n100); color:var(--ink-3); }
+  .pill.dark{ background:var(--navy); color:#fff; }
+  .section-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:5pt; }
+  .section-head .label{ text-align:right; font-size:8.5pt; color:var(--ink-3); text-transform:uppercase; letter-spacing:0.12em; font-weight:700; }
+  .pagefoot{ display:flex; justify-content:space-between; color:var(--ink-4); font-size:8pt; padding-top:7pt; border-top:1px solid var(--n200); margin-top:14pt; font-family:'Manrope',sans-serif; letter-spacing:0.08em; text-transform:uppercase; }
+  .note{ background:var(--gold-soft); border-left:3px solid var(--gold); padding:8pt 11pt; border-radius:4pt; font-size:9.5pt; color:var(--ink-2); }
+  .note strong{ color:var(--navy); }
+  .screen-card{ display:grid; grid-template-columns:280pt 1fr; gap:16pt; border:1px solid var(--n200); border-radius:10pt; padding:14pt 14pt; background:#fff; margin-bottom:14pt; }
+  .screen-card:last-child{ margin-bottom:0; }
+  .screen-card .phone{ display:flex; align-items:flex-start; justify-content:center; }
+  .screen-card .desc{ min-width:0; }
+  .screen-card .desc .cap{ font-family:'JetBrains Mono',monospace; font-size:8pt; color:var(--gold-2); font-weight:600; background:var(--gold-soft); border:1px solid var(--gold-bg); border-radius:4pt; padding:2pt 7pt; display:inline-block; margin-bottom:6pt; }
+  .screen-card .desc h4{ font-size:11.5pt; margin-bottom:4pt; line-height:1.25; }
+  .screen-card .desc p.body{ font-size:9.5pt; color:var(--ink-2); line-height:1.55; margin:0 0 8pt; }
+  .screen-card .desc .label{ font-family:'Manrope',sans-serif; font-size:7.5pt; font-weight:700; color:var(--navy); text-transform:uppercase; letter-spacing:0.08em; margin-top:7pt; margin-bottom:2pt; }
+  .screen-card .desc ul{ margin:2pt 0 6pt; padding-left:14pt; }
+  .screen-card .desc ul li{ font-size:9pt; color:var(--ink-2); line-height:1.5; }
+  .screen-card .desc ul li::marker{ color:var(--gold); }
+  .screen-card.citizen{ border-color:#A5F3FC; background:linear-gradient(180deg, var(--teal-soft), #fff); }
+  .screen-card.citizen .desc .cap{ background:var(--teal-bg); color:var(--teal); border-color:#A5F3FC; }
+  .screen-card.anon{ border-color:#DDD6FE; background:linear-gradient(180deg, var(--purple-soft), #fff); }
+  .screen-card.anon .desc .cap{ background:var(--purple-bg); color:var(--purple); border-color:#DDD6FE; }
+  .group-title{ font-family:'Manrope',sans-serif; font-size:10pt; font-weight:700; color:var(--navy); text-transform:uppercase; letter-spacing:0.1em; margin:10pt 0 8pt; padding-left:8pt; border-left:3px solid var(--gold); }
+  svg .lbl{ font-family:'Inter',sans-serif; font-size:8.5pt; fill:var(--ink-2); font-weight:500; }
+  svg .lbl-sm{ font-family:'Inter',sans-serif; font-size:7.5pt; fill:var(--ink-3); }
+  svg .lbl-strong{ font-family:'Manrope',sans-serif; font-size:9pt; fill:var(--navy); font-weight:700; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute;">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#94A3B8"/></marker>
+    <marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#D4A017"/></marker>
+    <linearGradient id="navyG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1C3FA3"/><stop offset="1" stop-color="#0D2461"/></linearGradient>
+    <linearGradient id="goldG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#FBE7B0"/><stop offset="1" stop-color="#F5D88A"/></linearGradient>
+    <linearGradient id="tealG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#0E7490"/><stop offset="1" stop-color="#0D2461"/></linearGradient>
+    <linearGradient id="purpleG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#7C3AED"/><stop offset="1" stop-color="#4C1D95"/></linearGradient>
+    <linearGradient id="greenG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#16A34A"/><stop offset="1" stop-color="#15803D"/></linearGradient>
+    <filter id="phoneShadow" x="-20%" y="-10%" width="140%" height="120%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-opacity="0.18"/>
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-opacity="0.10"/>
+    </filter>
+    <g id="statusbar">
+      <text x="22" y="36" font-family="Inter" font-size="8.5" font-weight="700" fill="#0B1220">9:41</text>
+      <g transform="translate(220,28)">
+        <rect x="0" y="4" width="2" height="4" rx="0.5" fill="#0B1220"/>
+        <rect x="3" y="2" width="2" height="6" rx="0.5" fill="#0B1220"/>
+        <rect x="6" y="0" width="2" height="8" rx="0.5" fill="#0B1220"/>
+        <path d="M14,6 Q18,2 22,6" stroke="#0B1220" stroke-width="1" fill="none"/>
+        <rect x="28" y="2" width="18" height="7" rx="1.5" stroke="#0B1220" stroke-width="0.8" fill="none"/>
+        <rect x="30" y="3.5" width="13" height="4" rx="0.5" fill="#0B1220"/>
+      </g>
+    </g>
+  </defs>
+</svg>
+
+<!-- ================== COVER ================== -->
+<section class="cover page">
+  <div class="grid-bg"></div>
+  <div class="star"></div>
+  <span class="badge">Feature Walkthrough &middot; Citizen App &middot; §C1 &middot; the core action</span>
+  <h1>Raise a Grievance</h1>
+  <h2>From category-pick to tracking-ID in 90 seconds. The single most important interaction in the Citizen App.</h2>
+  <p class="sub">Every other Citizen feature is decorative if §C1 doesn't work. Lakshmi has a broken water tank outside her house. She wants the problem heard, routed to the right person, tracked end-to-end. §C1 takes her from <em>tap "Grievance" on home</em> to <em>SMS reads "T-5103 raised, Sakhi Priya handling, ETA tomorrow 11 AM"</em> in 90 seconds. 12 default categories with large icons; photo + voice + GPS captured in one tap; description auto-translates Marathi → English so the receiving Lead can read it; preview screen reveals which worker is being auto-routed and why — full transparency about the §3 spine decision before submission. The routing-target picker (§C1.7) shows assignment context for each option: "Anil Patil as District Lead" vs "Anil Patil as Nagar Sevak Ward 7" — citizens choose the most relevant context. Designation-jurisdiction smart suggestions (§C1.9) propose civic-authority workers for civic categories (water → Nagar Sevak of that ward). Anonymous variant (§C1.6) for women-safety / harassment / opposition-pressure cases routes only to Sakhi or female workers with wing-awareness (Mahila Aghadi assignees preferred). 15 screens; mobile-only; the front door to the §3 spine.</p>
+
+  <div class="cover-stat">
+    <div class="stat"><div class="num">15</div><div class="lab">screens</div></div>
+    <div class="stat"><div class="num">9</div><div class="lab">capabilities</div></div>
+    <div class="stat"><div class="num">90s</div><div class="lab">tap to tracking-ID</div></div>
+    <div class="stat"><div class="num">12</div><div class="lab">default categories</div></div>
+    <div class="stat"><div class="num">§3.5</div><div class="lab">auto-routing reads spine</div></div>
+  </div>
+
+  <div class="cover-chips">
+    <span class="chip">Citizen &middot; pick · capture · describe · preview · submit · track</span>
+    <span class="chip">Anonymous &middot; women-safety · harassment · only to female workers</span>
+    <span class="chip">Designation-smart &middot; water → Nagar Sevak · health → Health Cell</span>
+    <span class="chip">Multi-assignment context &middot; pick which hat the leader wears</span>
+    <span class="chip">Routes to §3 in seconds &middot; SMS confirmation always</span>
+  </div>
+
+  <div class="meta">
+    <div>NCPConnect &middot; §C1 Citizen Raise a Grievance</div>
+    <div>v2 layout &middot; 2026-05-22 &middot; internal</div>
+  </div>
+</section>
+
+<!-- ================== SECTION 1 · SUMMARY ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 1</span><h2>The core action — transparent routing, citizen agency, 90-second arc</h2></div><div class="label">Cover &amp; summary</div></div>
+  <div class="rule"></div>
+
+  <p class="lede">Citizen-facing grievance tools in India usually fail one of three tests. <strong>Test 1: did the citizen actually finish?</strong> Most apps lose the user between "describe your issue" and "submit" — too many fields, no preview, no confidence the message went anywhere. <strong>Test 2: did it reach the right person?</strong> Round-robin assignment or category-mapped queues usually mean the ticket lands with whoever happens to be on duty, not the worker most suited to resolve it. <strong>Test 3: does the citizen know who's handling it?</strong> Many tools issue a tracking ID and nothing else — no name, no role, no expectation of when something will happen. §C1 passes all three. Test 1: the 12-category icon picker followed by single-screen capture (photo + voice + location), single-screen description with auto-translate, single-screen preview means 5 taps from category to submit. Test 2: §3.5 auto-routing reads the §2 spine for ward + role + wing + designation; §C1.7 lets the citizen pick from primary worker ∪ active direct connections; §C1.9 surfaces designation-aware suggestions (water → ward Nagar Sevak); §C1.8 makes anonymous routing wing-aware for sensitive categories. Test 3: the success screen reveals worker name + photo + ETA + SMS backup, so Lakshmi knows Sakhi Priya is handling it before her next phone unlock.</p>
+
+  <div class="grid-2" style="margin-top:6pt;">
+    <div class="card tinted">
+      <h4>How §C1 reads the spine</h4>
+      <p class="micro" style="margin-top:4pt;">Routing reads the §2 spine via <strong>§3.5 auto-routing</strong>: ward (from CRN binding · §C0.6) + category (from §C1.1) + specialty (§2.10 worker tags) + sensitivity (women-safety → female workers via §C1.8 wing-aware route). <strong>§C1.7 routing-target picker</strong> reads <strong>§1.21 direct connections</strong> — primary worker plus any leader the citizen has previously accepted as a direct connection. Each picker option shows the assignment context: a person's multi-assignment options (§2.5) listed separately — "Anil Patil as District Lead" vs "Anil Patil as Nagar Sevak Ward 7" — so the citizen picks the most relevant hat. <strong>§C1.9 designation-jurisdiction smart suggestion</strong> reads §2.13 external designations: civic categories (water, sanitation, lighting, garbage, parks) propose the worker whose external designation matches the civic jurisdiction (§3.23 designation-jurisdiction matching is the Leader-side mirror). MCC mode (§9.14) doesn't block grievance raising — citizen grievances are not political broadcasts — but vote-intent capture during the conversation is sealed if the conversation veers there.</p>
+    </div>
+    <div class="card gold">
+      <h4>What this enables for the citizen</h4>
+      <p class="micro" style="margin-top:4pt;"><strong>Transparency about who will handle it.</strong> Before submit, Lakshmi sees "this is going to Sakhi Priya, who lives in your ward, who handles 92% of grievances within SLA". The decision feels owned.</p>
+      <p class="micro"><strong>Agency over the routing.</strong> If Lakshmi wants her District Lead (with whom she has a direct connection) to handle it instead of the default Sakhi, the picker shows the alternative with the trade-offs (Anil is more senior; Sakhi is closer + faster).</p>
+      <p class="micro"><strong>Privacy when it matters.</strong> Anonymous variant for women-safety + harassment + opposition-pressure cases routes only to Sakhi or female workers. Mahila Aghadi members get priority. The citizen's name is hidden from the receiving worker until the citizen chooses to reveal it.</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:14pt;">Capability index — 9 capabilities</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:12%;">#</th><th style="width:26%;">Capability</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">C1.1</td><td><strong>Category picker</strong></td><td>12 default categories with large icons — water, sanitation, electricity, road, education, health, ration, pension, safety, employment, civic, other. Configurable per org via §9.</td></tr>
+      <tr><td class="mono">C1.2</td><td><strong>Photo / voice / location capture</strong></td><td>Camera + voice recorder + GPS in one screen. Auto-EXIF for photo provenance. Auto-stamps GPS to anchor the location of the issue.</td></tr>
+      <tr><td class="mono">C1.3</td><td><strong>Description + auto-translate</strong></td><td>Voice or text in Marathi; the system auto-translates to English so Leads in the broader chain can read it. Hindi variants too.</td></tr>
+      <tr><td class="mono">C1.4</td><td><strong>Confirm &amp; submit</strong></td><td>Preview the ticket before sending; shows the auto-routed worker with name, photo, role, recent SLA performance — full transparency before commit.</td></tr>
+      <tr><td class="mono">C1.5</td><td><strong>Success + tracking ID</strong></td><td>Worker revealed ("Priya · Sakhi · Wakad") + ETA + SMS confirmation with tracking ID. Deep-link to §C2 timeline visible immediately.</td></tr>
+      <tr><td class="mono">C1.6</td><td><strong>Anonymous variant</strong></td><td>For women-safety, opposition harassment, sensitive issues — routes only to Sakhi or female workers. Wing-aware: prefers Mahila Aghadi assignees per §C1.8.</td></tr>
+      <tr><td class="mono">C1.7</td><td><strong>Routing-target picker shows assignment context</strong></td><td>Picker shows <code>{primary worker} ∪ {active direct connections}</code>. Each option shows assignment context (e.g., "Anil Patil as District Lead" vs "Anil Patil as Nagar Sevak Ward 7"). Citizen picks most-relevant context.</td></tr>
+      <tr><td class="mono">C1.8</td><td><strong>Wing-aware anonymous routing</strong></td><td>Categories tagged wing-routable (women-safety, college, farm, minority) route anonymous grievances to corresponding wing's assignees by default — preserves privacy with relevant expertise.</td></tr>
+      <tr><td class="mono">C1.9</td><td><strong>Designation-jurisdiction smart suggestion</strong></td><td>Picking a civic category (water, lighting, garbage) — app suggests the worker who is also the ward's Nagar Sevak. Increases resolution speed by matching civic authority.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note" style="margin-top:14pt;"><strong>The §C1 design bet.</strong> Most citizen-grievance apps optimise for "make submitting easy" and treat routing as a backend problem invisible to the citizen. §C1 inverts: <em>the routing decision is part of the citizen experience</em>. Showing Lakshmi which worker is about to receive her ticket — and why — transforms the act of submission from "throw a complaint over the wall" to "address it to a specific person". The agency to override (via §C1.7 picker), the smart suggestions (via §C1.9 designation match), the privacy escape hatch (via §C1.6 anonymous) — these are all manifestations of the same bet. Citizens who feel their grievance went to <em>someone specific</em> for <em>a specific reason</em> are dramatically more likely to follow through on §C2 tracking, give CSAT ratings on resolution, and trust the platform with their next issue.</div>
+
+  <div class="pagefoot"><span>§C1 Citizen Raise a Grievance</span><span>01 &middot; Summary</span></div>
+</section>
+
+<!-- ================== SECTION 2 · FLOW ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 2</span><h2>The flow — 5 taps from category to tracking-ID, with full routing transparency</h2></div><div class="label">7-step happy path + anonymous branch</div></div>
+  <div class="rule"></div>
+  <p class="lede">Lakshmi notices the broken water tank at 7:11 PM. By 7:13 PM, ticket T-5103 is in Sakhi Priya's §3 queue with a photo + voice note + GPS pin. The 5-tap arc: tap Grievance → pick Water category → snap photo + voice → review auto-suggested routing → submit. Designation-smart suggestion (§C1.9) recommended Anil Patil (Nagar Sevak Ward 47 + District Lead) because the category is water; Lakshmi chose the default Sakhi Priya for speed. Anonymous branch shown separately — Priya Deshmukh files a harassment complaint that routes only to female Sakhis with Mahila Aghadi preferred.</p>
+
+  <svg viewBox="0 0 760 400" width="100%" style="margin-top:4pt;">
+    <!-- Lane 1 · Citizen taps -->
+    <rect x="0" y="20" width="760" height="60" fill="#CFFAFE" rx="6"/>
+    <rect x="0" y="20" width="180" height="60" fill="#A5F3FC" opacity="0.5" rx="6"/>
+    <text x="14" y="42" font-family="Manrope" font-size="9" font-weight="700" fill="#0E7490" letter-spacing="0.06em">CITIZEN · LAKSHMI</text>
+    <text x="14" y="58" font-family="Inter" font-size="7.5" font-weight="600" fill="#0E7490">Wakad B-47 · §C0.6 CRN</text>
+    <text x="14" y="70" font-family="Inter" font-size="7" fill="#0E7490">90s arc · 5 taps</text>
+
+    <!-- Lane 2 · Spine routing -->
+    <rect x="0" y="90" width="760" height="60" fill="#FFF5DC" rx="6"/>
+    <rect x="0" y="90" width="180" height="60" fill="#F5D88A" opacity="0.55" rx="6"/>
+    <text x="14" y="112" font-family="Manrope" font-size="9" font-weight="700" fill="#B58610" letter-spacing="0.06em">SPINE ROUTING</text>
+    <text x="14" y="128" font-family="Inter" font-size="7.5" font-weight="600" fill="#8B5A09">§3.5 + §C1.9 designation</text>
+    <text x="14" y="140" font-family="Inter" font-size="7" fill="#8B5A09">2 candidates shown</text>
+
+    <!-- Lane 3 · Worker queue -->
+    <rect x="0" y="160" width="760" height="60" fill="#F0FDF4" rx="6"/>
+    <rect x="0" y="160" width="180" height="60" fill="#BBF7D0" opacity="0.45" rx="6"/>
+    <text x="14" y="182" font-family="Manrope" font-size="9" font-weight="700" fill="#15803D" letter-spacing="0.06em">WORKER QUEUE</text>
+    <text x="14" y="198" font-family="Inter" font-size="7.5" font-weight="600" fill="#15803D">Sakhi Priya · §3.6</text>
+    <text x="14" y="210" font-family="Inter" font-size="7" fill="#15803D">8s after submit</text>
+
+    <!-- Lane 4 · Anonymous branch -->
+    <rect x="0" y="230" width="760" height="60" fill="#EDE9FE" rx="6"/>
+    <rect x="0" y="230" width="180" height="60" fill="#DDD6FE" opacity="0.55" rx="6"/>
+    <text x="14" y="252" font-family="Manrope" font-size="9" font-weight="700" fill="#7C3AED" letter-spacing="0.06em">ANONYMOUS · §C1.6</text>
+    <text x="14" y="268" font-family="Inter" font-size="7.5" font-weight="600" fill="#7C3AED">Priya D · harassment</text>
+    <text x="14" y="280" font-family="Inter" font-size="7" fill="#7C3AED">→ Mahila Aghadi only</text>
+
+    <!-- Lane 5 · Audit + SMS -->
+    <rect x="0" y="300" width="760" height="60" fill="#FEE2E2" rx="6"/>
+    <rect x="0" y="300" width="180" height="60" fill="#FECACA" opacity="0.55" rx="6"/>
+    <text x="14" y="322" font-family="Manrope" font-size="9" font-weight="700" fill="#DC2626" letter-spacing="0.06em">SMS + AUDIT</text>
+    <text x="14" y="338" font-family="Inter" font-size="7.5" font-weight="600" fill="#DC2626">tracking ID · §9.8 row</text>
+    <text x="14" y="350" font-family="Inter" font-size="7" fill="#DC2626">CSAT loop primed</text>
+
+    <line x1="180" y1="20" x2="180" y2="360" stroke="rgba(15,23,42,0.10)" stroke-width="1"/>
+
+    <!-- Step 1 -->
+    <circle cx="220" cy="50" r="14" fill="#0E7490"/>
+    <text x="220" y="54" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">1</text>
+    <text x="242" y="46" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">Tap Grievance on home · pick Water category</text>
+    <text x="242" y="58" font-family="Inter" font-size="7" fill="#475569">7:11 PM · §C1.1 · 12 icons rendered large for fast tap</text>
+
+    <line x1="234" y1="50" x2="316" y2="50" stroke="#94A3B8" stroke-width="1.1" fill="none" marker-end="url(#ah)"/>
+
+    <!-- Step 2 -->
+    <circle cx="330" cy="50" r="14" fill="#0E7490"/>
+    <text x="330" y="54" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">2</text>
+    <text x="352" y="46" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">Snap photo · record 8s voice · GPS auto-stamped · §C1.2</text>
+    <text x="352" y="58" font-family="Inter" font-size="7" fill="#475569">camera permission in-context · EXIF + location auto-embedded</text>
+
+    <line x1="344" y1="50" x2="486" y2="50" stroke="#94A3B8" stroke-width="1.1" fill="none" marker-end="url(#ah)"/>
+
+    <!-- Step 3 -->
+    <circle cx="500" cy="50" r="14" fill="#0E7490"/>
+    <text x="500" y="54" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">3</text>
+    <text x="522" y="46" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">Description Marathi · auto-translate EN · §C1.3</text>
+    <text x="522" y="58" font-family="Inter" font-size="7" fill="#475569">voice transcribed; both versions stored; Lead sees EN, Sakhi reads MR</text>
+
+    <line x1="500" y1="64" x2="500" y2="104" stroke="#D4A017" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+
+    <!-- Step 4: spine routing -->
+    <circle cx="500" cy="120" r="14" fill="#D4A017"/>
+    <text x="500" y="125" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#0D2461">4</text>
+    <text x="200" y="114" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">§3.5 + §C1.9 surface 2 routing options</text>
+    <text x="200" y="126" font-family="Inter" font-size="7" fill="#475569">Sakhi Priya (default · 92% SLA · 0.4 km) ≡ Anil Patil (Nagar Sevak Ward 47 · §C1.9 civic)</text>
+    <text x="200" y="137" font-family="Inter" font-size="7" fill="#475569">Lakshmi picks Sakhi for speed · could pick Anil for civic-authority</text>
+
+    <line x1="500" y1="134" x2="500" y2="174" stroke="#D4A017" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+
+    <!-- Step 5: preview + submit -->
+    <circle cx="500" cy="190" r="14" fill="#1C3FA3"/>
+    <text x="500" y="194" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">5</text>
+    <text x="200" y="184" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">Preview screen reveals Sakhi photo · ETA · SLA · §C1.4</text>
+    <text x="200" y="196" font-family="Inter" font-size="7" fill="#475569">Lakshmi reviews — photo · transcript · location pin · routing decision</text>
+    <text x="200" y="207" font-family="Inter" font-size="7" fill="#475569">taps Submit at 7:12:48 PM</text>
+
+    <line x1="486" y1="190" x2="334" y2="190" stroke="#94A3B8" stroke-width="1.1" fill="none" marker-end="url(#ah)"/>
+
+    <!-- Step 6: worker queue -->
+    <circle cx="320" cy="190" r="14" fill="#16A34A"/>
+    <text x="320" y="194" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">6</text>
+    <text x="200" y="222" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">8s after submit · T-5103 in Sakhi Priya's queue · §3.6</text>
+    <text x="200" y="234" font-family="Inter" font-size="7" fill="#475569">Sakhi's phone pings · §3.8 internal note thread initialised · SLA clock starts</text>
+
+    <line x1="320" y1="204" x2="320" y2="314" stroke="#94A3B8" stroke-width="1.1" stroke-dasharray="2 2" fill="none"/>
+
+    <!-- Step 7: SMS to citizen -->
+    <circle cx="320" cy="330" r="14" fill="#DC2626"/>
+    <text x="320" y="334" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">7</text>
+    <text x="200" y="324" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">Citizen success screen + SMS · §C1.5</text>
+    <text x="200" y="336" font-family="Inter" font-size="7" fill="#475569">"T-5103 · Sakhi Priya handling · ETA tomorrow 11 AM" · §9.8 audit row</text>
+
+    <!-- Anonymous branch (separate) -->
+    <line x1="600" y1="60" x2="600" y2="244" stroke="#7C3AED" stroke-width="1.4" stroke-dasharray="3 3" fill="none" marker-end="url(#ahg)"/>
+    <circle cx="600" cy="260" r="14" fill="#7C3AED"/>
+    <text x="600" y="265" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#fff">A</text>
+    <text x="622" y="254" font-family="Inter" font-size="8" font-weight="700" fill="#7C3AED">§C1.6 + §C1.8 anonymous wing-routed</text>
+    <text x="622" y="266" font-family="Inter" font-size="7" fill="#475569">Priya Deshmukh files harassment · name hidden</text>
+    <text x="622" y="277" font-family="Inter" font-size="7" fill="#475569">→ Mahila Aghadi Sakhi only · §3.19 wing routing</text>
+
+    <text x="622" y="20" font-family="Inter" font-size="7" font-weight="800" fill="#7C3AED" letter-spacing="0.5">ANON CHOSEN AT C1.1</text>
+  </svg>
+
+  <div class="pagefoot"><span>§C1 Citizen Raise a Grievance</span><span>02 &middot; The flow</span></div>
+</section>
+
+<!-- ================== SECTION 3 · MOBILE · PART 1 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 1 of 4</span><h2>Category picker &middot; 12 icons + anonymous opt-in at the top</h2></div><div class="label">§C1.1 + §C1.6 entry</div></div>
+  <div class="rule"></div>
+  <p class="lede">First screen Lakshmi reaches after tapping the red Grievance tile on home (§C0.5). 12 default categories rendered as large, equally-spaced icon tiles for one-tap selection. Anonymous opt-in lives at the top so citizens with sensitive issues see the privacy option before they pick a category. Each category icon uses Marathi label first, English subtitle second.</p>
+
+  <div class="group-title">A · Pick · capture · describe</div>
+
+  <!-- =============== SCREEN CARD 1 · §C1.1 Category picker =============== -->
+  <div class="screen-card citizen">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#F8FAFC"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#0E7490">✕  बंद</text>
+        <text x="248" y="76" text-anchor="end" font-family="Manrope" font-size="9" font-weight="700" fill="#0E7490">मराठी ▾</text>
+
+        <!-- step strip -->
+        <g transform="translate(22,92)">
+          <circle cx="6" cy="6" r="5" fill="#D4A017"/>
+          <text x="6" y="9" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#0D2461">1</text>
+          <line x1="14" y1="6" x2="68" y2="6" stroke="#CBD5E1" stroke-width="1"/>
+          <circle cx="76" cy="6" r="5" fill="#fff" stroke="#CBD5E1"/>
+          <text x="76" y="9" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="700" fill="#94A3B8">2</text>
+          <line x1="84" y1="6" x2="138" y2="6" stroke="#CBD5E1" stroke-width="1"/>
+          <circle cx="146" cy="6" r="5" fill="#fff" stroke="#CBD5E1"/>
+          <text x="146" y="9" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="700" fill="#94A3B8">3</text>
+          <line x1="154" y1="6" x2="208" y2="6" stroke="#CBD5E1" stroke-width="1"/>
+          <circle cx="216" cy="6" r="5" fill="#fff" stroke="#CBD5E1"/>
+          <text x="216" y="9" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="700" fill="#94A3B8">4</text>
+          <text x="6" y="22" font-family="Inter" font-size="6.5" font-weight="700" fill="#B58610">श्रेणी</text>
+          <text x="76" y="22" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#94A3B8">तपशील</text>
+          <text x="146" y="22" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#94A3B8">रूट</text>
+          <text x="216" y="22" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#94A3B8">पाठवा</text>
+        </g>
+
+        <!-- title -->
+        <text x="22" y="138" font-family="Manrope" font-size="16" font-weight="800" fill="#0D2461">तुमची तक्रार कशाची आहे?</text>
+        <text x="22" y="154" font-family="Inter" font-size="9" fill="#475569">12 श्रेणींपैकी एक निवडा · 90 सेकंदात तक्रार नोंदवा</text>
+
+        <!-- anonymous opt-in (top, purple) -->
+        <rect x="14" y="170" width="252" height="36" rx="10" fill="#EDE9FE" stroke="#7C3AED"/>
+        <text x="32" y="184" font-family="Manrope" font-size="14" fill="#7C3AED">🔒</text>
+        <text x="56" y="184" font-family="Manrope" font-size="9" font-weight="800" fill="#0D2461">अनामिक तक्रार · §C1.6</text>
+        <text x="56" y="196" font-family="Inter" font-size="7" fill="#7C3AED">महिला सुरक्षा · छळ · संवेदनशील विषय</text>
+        <rect x="220" y="178" width="32" height="20" rx="10" fill="#fff" stroke="#CBD5E1"/>
+        <circle cx="226" cy="188" r="8" fill="#CBD5E1"/>
+
+        <!-- 12-icon category grid (4 cols × 3 rows) -->
+        <g transform="translate(14,214)">
+          <!-- row 1 -->
+          <rect x="0" y="0" width="60" height="60" rx="8" fill="#fff" stroke="#E2E8F0"/>
+          <text x="30" y="26" text-anchor="middle" font-family="Manrope" font-size="20">💧</text>
+          <text x="30" y="44" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="800" fill="#0D2461">पाणी</text>
+          <text x="30" y="54" text-anchor="middle" font-family="Inter" font-size="6" fill="#475569">Water</text>
+
+          <rect x="64" y="0" width="60" height="60" rx="8" fill="#fff" stroke="#E2E8F0"/>
+          <text x="94" y="26" text-anchor="middle" font-family="Manrope" font-size="20">🗑</text>
+          <text x="94" y="44" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="800" fill="#0D2461">कचरा</text>
+          <text x="94" y="54" text-anchor="middle" font-family="Inter" font-size="6" fill="#475569">Garbage</text>
+
+          <rect x="128" y="0" width="60" height="60" rx="8" fill="#fff" stroke="#E2E8F0"/>
+          <text x="158" y="26" text-anchor="middle" font-family="Manrope" font-size="20">💡</text>
+          <text x="158" y="44" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="800" fill="#0D2461">वीज</text>
+          <text x="158" y="54" text-anchor="middle" font-family="Inter" font-size="6" fill="#475569">Electricity</text>
+
+          <rect x="192" y="0" width="60" height="60" rx="8" fill="#fff" stroke="#E2E8F0"/>
+          <text x="222" y="26" text-anchor="middle" font-family="Manrope" font-size="20">🛣</text>
+          <text x="222" y="44" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="800" fill="#0D2461">रस्ता</text>
+          <text x="222" y="54" text-anchor="middle" font-family="Inter" font-size="6" fill="#475569">Road</text>
+
+          <!-- row 2 -->
+          <rect x="0" y="64" width="60" height="60" rx="8" fill="#fff" stroke="#E2E8F0"/>
+          <text x="30" y="90" text-anchor="middle" font-family="Manrope" font-size="20">🎓</text>
+          <text x="30" y="108" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="800" fill="#0D2461">शाळा</text>
+          <text x="30" y="118" text-anchor="middle" font-family="Inter" font-size="6" fill="#475569">School</text>
+
+          <rect x="64" y="64" width="60" height="60" rx="8" fill="#fff" stroke="#E2E8F0"/>
+          <text x="94" y="90" text-anchor="middle" font-family="Manrope" font-size="20">🏥</text>
+          <text x="94" y="108" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="800" fill="#0D2461">आरोग्य</text>
+          <text x="94" y="118" text-anchor="middle" font-family="Inter" font-size="6" fill="#475569">Health</text>
+
+          <rect x="128" y="64" width="60" height="60" rx="8" fill="#fff" stroke="#E2E8F0"/>
+          <text x="158" y="90" text-anchor="middle" font-family="Manrope" font-size="20">🌾</text>
+          <text x="158" y="108" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="800" fill="#0D2461">रेशन</text>
+          <text x="158" y="118" text-anchor="middle" font-family="Inter" font-size="6" fill="#475569">Ration</text>
+
+          <rect x="192" y="64" width="60" height="60" rx="8" fill="#fff" stroke="#E2E8F0"/>
+          <text x="222" y="90" text-anchor="middle" font-family="Manrope" font-size="20">👴</text>
+          <text x="222" y="108" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="800" fill="#0D2461">पेन्शन</text>
+          <text x="222" y="118" text-anchor="middle" font-family="Inter" font-size="6" fill="#475569">Pension</text>
+
+          <!-- row 3 -->
+          <rect x="0" y="128" width="60" height="60" rx="8" fill="#fff" stroke="#E2E8F0"/>
+          <text x="30" y="154" text-anchor="middle" font-family="Manrope" font-size="20">🚓</text>
+          <text x="30" y="172" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="800" fill="#0D2461">सुरक्षा</text>
+          <text x="30" y="182" text-anchor="middle" font-family="Inter" font-size="6" fill="#475569">Safety</text>
+
+          <rect x="64" y="128" width="60" height="60" rx="8" fill="#fff" stroke="#E2E8F0"/>
+          <text x="94" y="154" text-anchor="middle" font-family="Manrope" font-size="20">💼</text>
+          <text x="94" y="172" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="800" fill="#0D2461">नोकरी</text>
+          <text x="94" y="182" text-anchor="middle" font-family="Inter" font-size="6" fill="#475569">Job</text>
+
+          <rect x="128" y="128" width="60" height="60" rx="8" fill="#fff" stroke="#E2E8F0"/>
+          <text x="158" y="154" text-anchor="middle" font-family="Manrope" font-size="20">🏛</text>
+          <text x="158" y="172" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="800" fill="#0D2461">नागरी</text>
+          <text x="158" y="182" text-anchor="middle" font-family="Inter" font-size="6" fill="#475569">Civic</text>
+
+          <rect x="192" y="128" width="60" height="60" rx="8" fill="#fff" stroke="#E2E8F0"/>
+          <text x="222" y="154" text-anchor="middle" font-family="Manrope" font-size="20">⚠</text>
+          <text x="222" y="172" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="800" fill="#0D2461">इतर</text>
+          <text x="222" y="182" text-anchor="middle" font-family="Inter" font-size="6" fill="#475569">Other</text>
+        </g>
+
+        <!-- examples hint -->
+        <rect x="14" y="430" width="252" height="36" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+        <text x="22" y="444" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">उदाहरण</text>
+        <text x="22" y="458" font-family="Inter" font-size="8" fill="#0D2461">"पाण्याची टाकी फुटली" → पाणी श्रेणी</text>
+
+        <!-- frequently-asked at bottom -->
+        <text x="22" y="486" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">तुमच्या वार्डात आज</text>
+        <text x="22" y="500" font-family="Inter" font-size="7.5" fill="#1F2937">पाणी · 14 · सर्वाधिक · रेशन · 8 · रस्ता · 6</text>
+
+        <!-- next disabled until pick -->
+        <rect x="14" y="524" width="252" height="32" rx="16" fill="#CBD5E1"/>
+        <text x="140" y="544" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="800" fill="#fff">श्रेणी निवडा · Pick a category</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§C1.1 · Category picker &nbsp;+&nbsp; §C1.6 anonymous opt-in entry</span>
+      <h4>12 large icon tiles · Marathi-first labels · anonymous toggle prominent · ward-context hint at bottom</h4>
+      <p class="body">The first decision Lakshmi makes. The 4×3 grid of 12 categories uses oversized emoji + Marathi label + English subtitle so the affordance is unmistakable across literacy levels. The purple Anonymous strip lives above the grid — sensitive issues need to be visible <em>before</em> the citizen commits to a category, so the option is salient when it matters. Below the grid, a one-line "today's most-reported in your ward" surfaces social proof that this platform is being used — "पाणी · 14 · सर्वाधिक" (Water · 14 · most-reported) tells Lakshmi her water complaint is common, normalises the action, and primes the platform's relevance.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Tap any category → screen 2 (capture); tile pulses + jumps to next step in &lt;200ms</li>
+        <li>Anonymous toggle ON → entire flow re-renders in purple theme; routing-target picker (§C1.7) restricted to female workers (§C1.8)</li>
+        <li><em>इतर / Other</em> → free-text category description; auto-classified later by ML for routing</li>
+        <li>Long-press a tile → "what does this category include?" example list</li>
+        <li>Ward-context hint tap → §C2 my-grievances filtered to today's submissions in same ward</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>If org has customised categories via §9 → those replace defaults; original 12 stay as fallback if org list &lt; 4</li>
+        <li>If a category is restricted in citizen's tenant (e.g., school complaint not in scope) → tile greyed with explainer "this category is not yet handled by your local team"</li>
+        <li>Anonymous toggle with category that doesn't support anonymous (e.g., specific personal request) → toggle disabled with explainer</li>
+        <li>Repeat-submitter in last 5 min → soft prompt "you already submitted T-5103 — view it or file a new one?"</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C1 Citizen Raise a Grievance</span><span>03 &middot; Mobile · part 1a</span></div>
+</section>
+
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 1 (cont.)</span><h2>Capture &middot; photo + voice + GPS in one screen</h2></div><div class="label">§C1.2 + §C1.3</div></div>
+  <div class="rule"></div>
+
+  <!-- =============== SCREEN CARD 2 · §C1.2 Capture =============== -->
+  <div class="screen-card citizen">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#F8FAFC"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#0E7490">‹  श्रेणी</text>
+        <text x="248" y="76" text-anchor="end" font-family="Manrope" font-size="9" font-weight="700" fill="#0E7490">मराठी ▾</text>
+
+        <!-- step strip -->
+        <g transform="translate(22,92)">
+          <circle cx="6" cy="6" r="5" fill="#16A34A"/>
+          <text x="6" y="9" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#fff">✓</text>
+          <line x1="14" y1="6" x2="68" y2="6" stroke="#16A34A" stroke-width="1"/>
+          <circle cx="76" cy="6" r="5" fill="#D4A017"/>
+          <text x="76" y="9" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#0D2461">2</text>
+          <line x1="84" y1="6" x2="138" y2="6" stroke="#CBD5E1" stroke-width="1"/>
+          <circle cx="146" cy="6" r="5" fill="#fff" stroke="#CBD5E1"/>
+          <text x="146" y="9" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="700" fill="#94A3B8">3</text>
+          <line x1="154" y1="6" x2="208" y2="6" stroke="#CBD5E1" stroke-width="1"/>
+          <circle cx="216" cy="6" r="5" fill="#fff" stroke="#CBD5E1"/>
+          <text x="216" y="9" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="700" fill="#94A3B8">4</text>
+          <text x="6" y="22" font-family="Inter" font-size="6.5" fill="#15803D">श्रेणी ✓</text>
+          <text x="76" y="22" text-anchor="middle" font-family="Inter" font-size="6.5" font-weight="700" fill="#B58610">तपशील</text>
+          <text x="146" y="22" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#94A3B8">रूट</text>
+          <text x="216" y="22" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#94A3B8">पाठवा</text>
+        </g>
+
+        <!-- chosen category chip -->
+        <rect x="14" y="118" width="120" height="24" rx="12" fill="#CFFAFE" stroke="#0E7490"/>
+        <text x="22" y="134" font-family="Manrope" font-size="11" fill="#0E7490">💧</text>
+        <text x="44" y="134" font-family="Inter" font-size="8.5" font-weight="800" fill="#0E7490">पाणी · Water</text>
+
+        <text x="22" y="160" font-family="Manrope" font-size="14" font-weight="800" fill="#0D2461">फोटो आणि ऑडिओ काढा</text>
+        <text x="22" y="174" font-family="Inter" font-size="8.5" fill="#475569">समस्येचा पुरावा द्या · GPS आपोआप जोडले जाईल</text>
+
+        <!-- photo preview (already taken) -->
+        <rect x="14" y="186" width="252" height="148" rx="10" fill="#1F2937"/>
+        <!-- mock photo -->
+        <rect x="14" y="186" width="252" height="148" rx="10" fill="url(#tealG)" opacity="0.4"/>
+        <circle cx="120" cy="260" r="40" fill="#475569" opacity="0.6"/>
+        <rect x="80" y="280" width="80" height="40" fill="#94A3B8" opacity="0.5"/>
+        <path d="M70,230 L80,200 L160,200 L170,230 Z" fill="#1F2937" opacity="0.6"/>
+
+        <!-- photo controls overlay -->
+        <rect x="14" y="186" width="252" height="20" rx="10" fill="rgba(0,0,0,0.5)"/>
+        <text x="22" y="200" font-family="JetBrains Mono" font-size="6.5" fill="#fff">📍 18.5912, 73.7717 · accuracy ±4m</text>
+        <text x="252" y="200" text-anchor="end" font-family="Inter" font-size="6.5" fill="#fff">✓ EXIF</text>
+
+        <rect x="14" y="314" width="252" height="20" rx="10" fill="rgba(0,0,0,0.5)"/>
+        <text x="22" y="328" font-family="Inter" font-size="7" fill="#fff">तुटलेली पाण्याची टाकी · वाकड लेन 7</text>
+        <rect x="220" y="318" width="38" height="12" rx="6" fill="#DC2626"/>
+        <text x="239" y="327" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#fff">पुन्हा</text>
+
+        <!-- voice recorder -->
+        <rect x="14" y="346" width="252" height="56" rx="10" fill="#fff" stroke="#0E7490" stroke-width="1.5"/>
+        <circle cx="36" cy="374" r="16" fill="#DC2626"/>
+        <text x="36" y="380" text-anchor="middle" font-family="Manrope" font-size="14" fill="#fff">🎙</text>
+        <text x="60" y="368" font-family="Manrope" font-size="9.5" font-weight="800" fill="#0D2461">रेकॉर्ड · 0:08 / 0:30</text>
+        <!-- waveform -->
+        <g transform="translate(60,378)">
+          <rect x="0" y="0" width="2" height="8" fill="#0E7490"/>
+          <rect x="4" y="-2" width="2" height="12" fill="#0E7490"/>
+          <rect x="8" y="-4" width="2" height="16" fill="#0E7490"/>
+          <rect x="12" y="-1" width="2" height="10" fill="#0E7490"/>
+          <rect x="16" y="-3" width="2" height="14" fill="#0E7490"/>
+          <rect x="20" y="-5" width="2" height="18" fill="#0E7490"/>
+          <rect x="24" y="-2" width="2" height="12" fill="#0E7490"/>
+          <rect x="28" y="-4" width="2" height="16" fill="#0E7490"/>
+          <rect x="32" y="0" width="2" height="8" fill="#0E7490"/>
+          <rect x="36" y="-3" width="2" height="14" fill="#0E7490"/>
+          <rect x="40" y="-5" width="2" height="18" fill="#0E7490"/>
+          <rect x="44" y="-1" width="2" height="10" fill="#0E7490"/>
+          <rect x="48" y="-4" width="2" height="16" fill="#0E7490"/>
+          <rect x="52" y="-2" width="2" height="12" fill="#0E7490"/>
+          <rect x="56" y="0" width="2" height="8" fill="#0E7490"/>
+          <rect x="60" y="-3" width="2" height="14" fill="#0E7490"/>
+          <rect x="64" y="-5" width="2" height="18" fill="#94A3B8"/>
+          <rect x="68" y="-2" width="2" height="12" fill="#94A3B8"/>
+          <rect x="72" y="-4" width="2" height="16" fill="#94A3B8"/>
+          <rect x="76" y="0" width="2" height="8" fill="#94A3B8"/>
+          <rect x="80" y="-3" width="2" height="14" fill="#94A3B8"/>
+          <rect x="84" y="-1" width="2" height="10" fill="#94A3B8"/>
+          <rect x="88" y="-4" width="2" height="16" fill="#94A3B8"/>
+          <rect x="92" y="-2" width="2" height="12" fill="#94A3B8"/>
+          <rect x="96" y="0" width="2" height="8" fill="#94A3B8"/>
+          <rect x="100" y="-3" width="2" height="14" fill="#94A3B8"/>
+          <rect x="104" y="-5" width="2" height="18" fill="#94A3B8"/>
+          <rect x="108" y="-1" width="2" height="10" fill="#94A3B8"/>
+          <rect x="112" y="-2" width="2" height="12" fill="#94A3B8"/>
+          <rect x="116" y="-3" width="2" height="14" fill="#94A3B8"/>
+        </g>
+        <text x="60" y="396" font-family="Inter" font-size="6.5" fill="#475569">मराठीत बोला · आम्ही EN मध्ये भाषांतर करू</text>
+
+        <!-- location pin card -->
+        <rect x="14" y="412" width="252" height="36" rx="8" fill="#DCFCE7" stroke="#BBF7D0"/>
+        <text x="22" y="424" font-family="Manrope" font-size="6.5" font-weight="800" fill="#15803D" letter-spacing="0.5">📍 स्थान आपोआप जोडले</text>
+        <text x="22" y="438" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">वाकड · वार्ड 47 · लेन 7 · घर 47 जवळ</text>
+
+        <!-- description preview (auto-transcribed from voice) -->
+        <rect x="14" y="458" width="252" height="56" rx="8" fill="#FFF5DC" stroke="#FBE7B0"/>
+        <text x="22" y="472" font-family="Manrope" font-size="6.5" font-weight="800" fill="#B58610" letter-spacing="0.5">वर्णन · §C1.3 ऑटो-ट्रान्स्क्राइब</text>
+        <text x="22" y="486" font-family="Inter" font-size="8.5" font-weight="600" fill="#1F2937">"लेन 7 मधली पाण्याची टाकी 2 दिवसांपासून तुटली</text>
+        <text x="22" y="498" font-family="Inter" font-size="8.5" font-weight="600" fill="#1F2937">आहे. 8 घरांना पाणी नाही."</text>
+        <text x="22" y="510" font-family="Inter" font-size="6.5" font-style="italic" fill="#B58610">→ "Water tank in Lane 7 broken since 2 days. 8 households without water."</text>
+
+        <rect x="14" y="524" width="252" height="32" rx="16" fill="#D4A017"/>
+        <text x="140" y="544" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#0D2461">पुढे · Next →</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§C1.2 · Photo / voice / location &nbsp;+&nbsp; §C1.3 · Auto-translate</span>
+      <h4>One screen captures everything · photo with EXIF + GPS · voice with live transcription · location auto-stamped</h4>
+      <p class="body">Five things happen on this single screen — photo, voice, transcription, translation, GPS — but the visual hierarchy makes them feel like one capture action. Photo at the top shows the GPS pin already attached (white bar overlay confirms "18.5912, 73.7717 · accuracy ±4m") and a brief caption Lakshmi has just typed. Voice recorder in the middle is live — 8 seconds in of a 30-second limit, waveform animates, Marathi prompt reminds her she can just speak. The green location pill confirms the system has tagged "वाकड · वार्ड 47 · लेन 7 · घर 47 जवळ". The amber description card shows the §C1.3 auto-translation working — Lakshmi's spoken Marathi has been transcribed and translated to English so Sunita (Block Lead, reads English faster) can scan it without delay. Skip-photo / skip-voice both available if the citizen prefers one mode.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Camera permission requested in-context first time; "Allow once" + "Allow always" options per OS</li>
+        <li>Voice record tap → starts; tap again to stop; live waveform; transcription appears as she speaks</li>
+        <li>Photo retake → red पुन्हा (Retake) button on overlay; replaces with audit trail of attempts</li>
+        <li>Location override → tap GPS pin card → manual address entry or map drop-pin</li>
+        <li><em>Next →</em> validates at least one of photo/voice present + location set; surfaces inline errors</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>Camera permission denied → fallback to gallery upload + manual location pin</li>
+        <li>GPS unavailable (indoors / poor signal) → cell-tower triangulation + manual confirm</li>
+        <li>Voice recording fails (mic broken) → falls back to text-entry field with translate button</li>
+        <li>Photo &gt; 10MB → auto-compress; quality lost warning if HEIC iPhone shots</li>
+        <li>Offline mode: all captured locally; uploads on next network restore; tracking-ID issued on sync, not on submit</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C1 Citizen Raise a Grievance</span><span>04 &middot; Mobile · part 1b</span></div>
+</section>
+
+<!-- ================== SECTION 3 · MOBILE · PART 2 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 2 of 4</span><h2>Routing-target picker &middot; pick the worker · designation-aware suggestion</h2></div><div class="label">§C1.7 + §C1.9</div></div>
+  <div class="rule"></div>
+  <p class="lede">The screen where the spine becomes visible to Lakshmi. By default, her primary worker (Sakhi Priya per CRN binding) is selected. But because she picked the Water category, §C1.9 surfaces Anil Patil — who is the Nagar Sevak of Ward 47 — as a designation-aware suggestion with civic authority for water issues. Sandeep K, who has a direct connection (§1.21) to Block Lead Sunita, would also see Sunita here. Each option shows multi-assignment context per §C1.7 — citizens pick which hat the leader should wear.</p>
+
+  <div class="group-title">B · Route · review · submit</div>
+
+  <!-- =============== SCREEN CARD 3 · §C1.7 Routing target picker =============== -->
+  <div class="screen-card citizen">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#F8FAFC"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#0E7490">‹  तपशील</text>
+        <text x="248" y="76" text-anchor="end" font-family="Manrope" font-size="9" font-weight="700" fill="#0E7490">मराठी ▾</text>
+
+        <!-- step strip -->
+        <g transform="translate(22,92)">
+          <circle cx="6" cy="6" r="5" fill="#16A34A"/>
+          <text x="6" y="9" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#fff">✓</text>
+          <line x1="14" y1="6" x2="68" y2="6" stroke="#16A34A" stroke-width="1"/>
+          <circle cx="76" cy="6" r="5" fill="#16A34A"/>
+          <text x="76" y="9" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#fff">✓</text>
+          <line x1="84" y1="6" x2="138" y2="6" stroke="#16A34A" stroke-width="1"/>
+          <circle cx="146" cy="6" r="5" fill="#D4A017"/>
+          <text x="146" y="9" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#0D2461">3</text>
+          <line x1="154" y1="6" x2="208" y2="6" stroke="#CBD5E1" stroke-width="1"/>
+          <circle cx="216" cy="6" r="5" fill="#fff" stroke="#CBD5E1"/>
+          <text x="216" y="9" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="700" fill="#94A3B8">4</text>
+        </g>
+
+        <text x="22" y="138" font-family="Manrope" font-size="16" font-weight="800" fill="#0D2461">कोणाकडे पाठवायची?</text>
+        <text x="22" y="154" font-family="Inter" font-size="9" fill="#475569">तुमची तक्रार खाली दिलेल्यांपैकी एकाकडे जाईल</text>
+
+        <!-- §C1.9 designation smart suggestion (gold, top) -->
+        <rect x="14" y="170" width="252" height="84" rx="10" fill="#FFF5DC" stroke="#D4A017" stroke-width="1.5"/>
+        <rect x="14" y="170" width="100" height="14" rx="7" fill="#D4A017"/>
+        <text x="64" y="180" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#0D2461">⚡ शिफारस · §C1.9</text>
+
+        <circle cx="38" cy="216" r="14" fill="#1C3FA3"/>
+        <text x="38" y="220" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#FBE7B0">A</text>
+        <text x="60" y="206" font-family="Inter" font-size="10" font-weight="800" fill="#0D2461">अनिल पाटील</text>
+        <text x="60" y="218" font-family="Inter" font-size="7" fill="#B58610">नगरसेवक · वार्ड 47 · PMC (पाण्यासाठी अधिकारी)</text>
+        <text x="60" y="228" font-family="Inter" font-size="6.5" fill="#475569">+ जिल्हा अध्यक्ष NCP · दुसरी भूमिका · §C1.7</text>
+        <text x="60" y="240" font-family="Inter" font-size="6.5" font-weight="700" fill="#15803D">पाण्याचा अधिकार + पक्ष दबाव दोन्ही</text>
+
+        <circle cx="240" cy="216" r="8" fill="#fff" stroke="#D4A017"/>
+
+        <!-- default Sakhi (selected) -->
+        <text x="22" y="278" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">तुमची प्राथमिक सखी · डीफॉल्ट</text>
+
+        <rect x="14" y="286" width="252" height="74" rx="10" fill="#CFFAFE" stroke="#0E7490" stroke-width="1.5"/>
+        <circle cx="38" cy="320" r="14" fill="#16A34A"/>
+        <text x="38" y="324" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#fff">P</text>
+        <text x="60" y="310" font-family="Inter" font-size="10" font-weight="800" fill="#0D2461">सखी प्रिया</text>
+        <text x="60" y="322" font-family="Inter" font-size="7" fill="#0E7490">Booth Volunteer · वाकड वार्ड 47</text>
+        <text x="60" y="333" font-family="Inter" font-size="6.5" fill="#475569">तुमच्या CRN सोबत बांधलेली · 0.4 km दूर · 92% SLA</text>
+        <text x="60" y="346" font-family="Inter" font-size="6.5" font-weight="700" fill="#15803D">सर्वात जलद · सहसा 4 तासांत</text>
+        <circle cx="240" cy="320" r="8" fill="#0E7490"/>
+        <circle cx="240" cy="320" r="3.5" fill="#fff"/>
+
+        <!-- direct connection example (Sunita) -->
+        <text x="22" y="378" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">तुमचे डायरेक्ट कनेक्शन · §1.21</text>
+
+        <rect x="14" y="386" width="252" height="74" rx="10" fill="#fff" stroke="#E2E8F0"/>
+        <circle cx="38" cy="420" r="14" fill="#0E7490"/>
+        <text x="38" y="424" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#fff">S</text>
+        <text x="60" y="410" font-family="Inter" font-size="10" font-weight="800" fill="#0D2461">सुनीता जोशी</text>
+        <text x="60" y="422" font-family="Inter" font-size="7" fill="#475569">Block Lead हवेली · NCP</text>
+        <text x="60" y="433" font-family="Inter" font-size="6.5" fill="#7C3AED">+ ZP सदस्य · हवेली · दुसरी भूमिका · §C1.7</text>
+        <text x="60" y="446" font-family="Inter" font-size="6.5" font-weight="700" fill="#7C3AED">तुमची डायरेक्ट कनेक्शन · सहसा 1 दिवस</text>
+        <circle cx="240" cy="420" r="8" fill="#fff" stroke="#CBD5E1"/>
+
+        <!-- §C1.7 assignment context note -->
+        <rect x="14" y="472" width="252" height="40" rx="8" fill="#EDE9FE" stroke="#DDD6FE"/>
+        <text x="22" y="486" font-family="Manrope" font-size="6.5" font-weight="800" fill="#7C3AED" letter-spacing="0.5">📋 अनेक भूमिका? · §C1.7</text>
+        <text x="22" y="498" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">कोणत्या भूमिकेत तक्रार पाहावी ते निवडा</text>
+        <text x="22" y="508" font-family="Inter" font-size="6.5" fill="#7C3AED">अनिल · "नगरसेवक म्हणून" vs "जिल्हा अध्यक्ष म्हणून" — वेगळी जबाबदारी</text>
+
+        <!-- next CTA -->
+        <rect x="14" y="524" width="252" height="32" rx="16" fill="#D4A017"/>
+        <text x="140" y="544" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#0D2461">सखी प्रियाला पाठवा · Continue</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§C1.7 · Routing-target picker &nbsp;+&nbsp; §C1.9 · Designation smart suggestion</span>
+      <h4>Three-tier picker: gold designation-smart Anil · default Sakhi (selected) · purple direct-connection Sunita</h4>
+      <p class="body">The picker that makes the routing decision visible. The gold §C1.9 designation-smart suggestion at the top — Anil Patil — is shown <em>because Lakshmi picked water category</em> and Anil is the Nagar Sevak of Ward 47 (his external designation per §2.13 gives him civic authority for civic-jurisdiction issues). The italic line "पाण्याचा अधिकार + पक्ष दबाव दोन्ही" (water authority + party pressure both) is the value prop. Below: the default selected Sakhi Priya with hard data — 0.4 km away, 92% SLA. Below that: the §1.21 direct connection Sunita as a purple option. Each option shows the §C1.7 multi-assignment context — Anil could be picked "as Nagar Sevak" or "as District Lead" (different scope of authority); Sunita similarly. The purple §C1.7 explainer at the bottom makes the multi-hat reality legible.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Tap any option → radio-select; CTA label updates to reflect choice ("Continue · to Sunita")</li>
+        <li>Tap an option's secondary role chip (e.g., "+ जिल्हा अध्यक्ष म्हणून") → opens §C1.7 sub-picker for which hat that person wears</li>
+        <li>Long-press an option → person's full profile (recent SLA, scope, relevant external designations)</li>
+        <li>§C1.9 gold suggestion includes a "why" tooltip — "Anil is the elected Nagar Sevak for your ward · civic-jurisdiction match"</li>
+        <li><em>Continue</em> → §C1.4 preview screen (next page)</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>If no direct connections (§1.21) → that section hidden; just default + designation-suggest shown</li>
+        <li>If anonymous mode (§C1.6) → picker restricted to female Sakhis only; designation-suggest hidden (anonymous = no civic-authority routing)</li>
+        <li>If chosen leader is on leave (§5.24) → Acting holder shown with "Acting [name] for [substantive on leave]" badge</li>
+        <li>If category doesn't have a designation-jurisdiction match (e.g., "Other") → §C1.9 gold suggestion suppressed; default Sakhi shown bigger</li>
+        <li>If picker shows only the default Sakhi (no §C1.9 match, no §1.21 connection) → simplified single-option flow with auto-continue option</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C1 Citizen Raise a Grievance</span><span>05 &middot; Mobile · part 2a</span></div>
+</section>
+
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 2 (cont.)</span><h2>Confirm &amp; submit &middot; preview with auto-routed worker visible</h2></div><div class="label">§C1.4</div></div>
+  <div class="rule"></div>
+
+  <!-- =============== SCREEN CARD 4 · §C1.4 Preview =============== -->
+  <div class="screen-card citizen">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#F8FAFC"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#0E7490">‹  रूट</text>
+        <text x="248" y="76" text-anchor="end" font-family="Manrope" font-size="9" font-weight="700" fill="#0E7490">मराठी ▾</text>
+
+        <!-- step strip -->
+        <g transform="translate(22,92)">
+          <circle cx="6" cy="6" r="5" fill="#16A34A"/>
+          <text x="6" y="9" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#fff">✓</text>
+          <line x1="14" y1="6" x2="68" y2="6" stroke="#16A34A" stroke-width="1"/>
+          <circle cx="76" cy="6" r="5" fill="#16A34A"/>
+          <text x="76" y="9" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#fff">✓</text>
+          <line x1="84" y1="6" x2="138" y2="6" stroke="#16A34A" stroke-width="1"/>
+          <circle cx="146" cy="6" r="5" fill="#16A34A"/>
+          <text x="146" y="9" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#fff">✓</text>
+          <line x1="154" y1="6" x2="208" y2="6" stroke="#D4A017" stroke-width="1"/>
+          <circle cx="216" cy="6" r="5" fill="#D4A017"/>
+          <text x="216" y="9" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#0D2461">4</text>
+        </g>
+
+        <text x="22" y="138" font-family="Manrope" font-size="16" font-weight="800" fill="#0D2461">अंतिम तपासणी</text>
+        <text x="22" y="154" font-family="Inter" font-size="9" fill="#475569">पाठवण्यापूर्वी एकदा पहा</text>
+
+        <!-- Category + ticket summary -->
+        <rect x="14" y="170" width="252" height="48" rx="10" fill="#fff" stroke="#E2E8F0"/>
+        <rect x="14" y="170" width="3" height="48" fill="#0E7490"/>
+        <text x="24" y="186" font-family="Manrope" font-size="14" fill="#0E7490">💧</text>
+        <text x="44" y="186" font-family="Inter" font-size="10" font-weight="800" fill="#0D2461">पाणी · Water</text>
+        <text x="24" y="202" font-family="Inter" font-size="9" font-weight="700" fill="#0D2461">तुटलेली पाण्याची टाकी · वाकड लेन 7</text>
+        <text x="24" y="212" font-family="Inter" font-size="6.5" fill="#475569">8 घरांना पाणी नाही · 2 दिवसांपासून</text>
+
+        <!-- attached evidence -->
+        <text x="22" y="234" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">जोडलेले · ATTACHED</text>
+        <g transform="translate(14,242)">
+          <rect x="0" y="0" width="60" height="44" rx="6" fill="#1F2937"/>
+          <rect x="0" y="0" width="60" height="44" rx="6" fill="url(#tealG)" opacity="0.5"/>
+          <text x="30" y="26" text-anchor="middle" font-family="Manrope" font-size="14" fill="#fff">📷</text>
+          <text x="30" y="38" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#fff">PHOTO</text>
+
+          <rect x="64" y="0" width="60" height="44" rx="6" fill="#0E7490"/>
+          <text x="94" y="26" text-anchor="middle" font-family="Manrope" font-size="14" fill="#fff">🎙</text>
+          <text x="94" y="38" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#fff">VOICE 8s</text>
+
+          <rect x="128" y="0" width="60" height="44" rx="6" fill="#16A34A"/>
+          <text x="158" y="26" text-anchor="middle" font-family="Manrope" font-size="14" fill="#fff">📍</text>
+          <text x="158" y="38" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#fff">GPS ±4m</text>
+
+          <rect x="192" y="0" width="60" height="44" rx="6" fill="#FFF5DC" stroke="#FBE7B0"/>
+          <text x="222" y="26" text-anchor="middle" font-family="Manrope" font-size="14" fill="#B58610">EN</text>
+          <text x="222" y="38" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#B58610">TRANSL</text>
+        </g>
+
+        <!-- routing decision · big card -->
+        <text x="22" y="306" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">कोणाकडे जाणार · GOING TO</text>
+
+        <rect x="14" y="314" width="252" height="86" rx="10" fill="url(#greenG)"/>
+        <circle cx="42" cy="356" r="20" fill="#FBE7B0"/>
+        <text x="42" y="362" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#15803D">P</text>
+        <text x="74" y="338" font-family="Inter" font-size="11" font-weight="800" fill="#fff">सखी प्रिया</text>
+        <text x="74" y="352" font-family="Inter" font-size="8" fill="#DCFCE7">Booth Volunteer · वाकड वार्ड 47</text>
+        <text x="74" y="364" font-family="Inter" font-size="7" fill="#FBE7B0">92% SLA · 0.4 km दूर · सहसा 4 तासांत</text>
+        <text x="74" y="376" font-family="Inter" font-size="6.5" fill="#DCFCE7">तुमच्या CRN सोबत बांधलेली · §3.5 ऑटो-रूटिंग</text>
+        <text x="74" y="388" font-family="Inter" font-size="6.5" fill="#FBE7B0">तिच्या क्यू मध्ये 8 सेकंदात पोहोचेल</text>
+
+        <!-- privacy note -->
+        <rect x="14" y="408" width="252" height="36" rx="8" fill="#E6ECFB" stroke="#C7D3F0"/>
+        <text x="22" y="422" font-family="Manrope" font-size="6.5" font-weight="800" fill="#1C3FA3" letter-spacing="0.5">🔒 गोपनीयता</text>
+        <text x="22" y="434" font-family="Inter" font-size="7" fill="#0D2461">तुमचा फोन प्लॅटफॉर्म-मास्क केलेला · सखी फक्त NCP नंबर पाहेल</text>
+
+        <!-- estimated outcome banner -->
+        <rect x="14" y="450" width="252" height="46" rx="8" fill="#DCFCE7" stroke="#BBF7D0"/>
+        <text x="22" y="464" font-family="Manrope" font-size="6.5" font-weight="800" fill="#15803D" letter-spacing="0.5">अंदाजे निकाल · ESTIMATED OUTCOME</text>
+        <text x="22" y="478" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">SLA · 48 तास · पाणी श्रेणी · अनेकदा 18 तासांत</text>
+        <text x="22" y="488" font-family="Inter" font-size="6.5" fill="#15803D">वाकडमधल्या मागच्या 14 पाण्याच्या तक्रारी सरासरी 16h मध्ये निकाल</text>
+
+        <!-- Edit / Submit row -->
+        <rect x="14" y="504" width="76" height="40" rx="20" fill="#fff" stroke="#CBD5E1"/>
+        <text x="52" y="528" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="700" fill="#475569">‹ संपादन</text>
+
+        <rect x="96" y="504" width="170" height="40" rx="20" fill="#D4A017"/>
+        <text x="181" y="528" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#0D2461">पाठवा · Submit ↑</text>
+
+        <text x="140" y="552" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#94A3B8">पाठवल्यावर रद्द करता येणार नाही</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§C1.4 · Confirm &amp; submit · the transparency moment</span>
+      <h4>Full ticket preview · attached evidence chips · big green routing card · estimated outcome with historical SLA</h4>
+      <p class="body">The penultimate screen — and arguably the most important for citizen trust. Lakshmi sees the entire ticket as it will look when submitted: category, description summary, attached evidence (photo · voice · GPS · translation chips), and the green hero card showing exactly which worker is about to receive it. The card includes Sakhi Priya's photo placeholder, her assignment, her recent SLA performance, distance, and the "8 seconds to her queue" promise. The privacy note in blue confirms platform-masked phone (Sakhi sees a NCP-platform number, not Lakshmi's personal cell). The green estimated-outcome banner uses historical data ("मागच्या 14 पाण्याच्या तक्रारी सरासरी 16h मध्ये निकाल") to set realistic expectations. Edit-or-Submit row: light Edit button preserves work; the big gold Submit makes the action confident.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Tap any evidence chip → preview that piece (photo opens full-screen, voice plays, GPS shows on map)</li>
+        <li>Tap routing card → re-opens §C1.7 picker if user changes mind</li>
+        <li>Tap "अंदाजे निकाल" → expands to show the SLA breakdown calculation</li>
+        <li><em>संपादन / Edit</em> → returns to capture screen with all data preserved</li>
+        <li><em>Submit</em> → optimistic UI shows §C1.5 success screen immediately; backend processes async</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>If submitting offline → tracking ID issued local-first with "syncing" pill; final ID confirmed on reconnect</li>
+        <li>If routing decision changes between this screen and submit (rare race) → soft modal explains, citizen reconfirms</li>
+        <li>If estimated outcome is poor (e.g., ward has 60% SLA-breach rate for this category) → amber banner replaces green with realistic warning</li>
+        <li>If MCC active and category touches restricted area → no block (citizen grievances always allowed), but routing may exclude designation-suggested politicians per §6.26 quirks</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C1 Citizen Raise a Grievance</span><span>06 &middot; Mobile · part 2b</span></div>
+</section>
+
+<!-- ================== SECTION 3 · MOBILE · PART 3 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 3 of 4</span><h2>Success + tracking ID &middot; the "your voice was heard" moment</h2></div><div class="label">§C1.5 · the closing of the 90-second arc</div></div>
+  <div class="rule"></div>
+  <p class="lede">7:12:48 PM Lakshmi taps Submit. 7:12:54 PM the success screen renders. By 7:12:56 PM the SMS arrives. The screen is engineered for emotional confidence: tracking ID large, worker name + photo larger, ETA explicit, two next-step CTAs (track this ticket, raise another). The transparency-by-design ethos peaks here — Lakshmi knows who has her ticket before she puts her phone down.</p>
+
+  <div class="group-title">C · Success · anonymous variant</div>
+
+  <!-- =============== SCREEN CARD 5 · §C1.5 Success =============== -->
+  <div class="screen-card citizen">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="url(#tealG)"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <!-- progress complete -->
+        <g transform="translate(22,68)">
+          <circle cx="6" cy="6" r="5" fill="#FBE7B0"/>
+          <text x="6" y="9" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#0D2461">✓</text>
+          <line x1="14" y1="6" x2="68" y2="6" stroke="#FBE7B0" stroke-width="1"/>
+          <circle cx="76" cy="6" r="5" fill="#FBE7B0"/>
+          <text x="76" y="9" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#0D2461">✓</text>
+          <line x1="84" y1="6" x2="138" y2="6" stroke="#FBE7B0" stroke-width="1"/>
+          <circle cx="146" cy="6" r="5" fill="#FBE7B0"/>
+          <text x="146" y="9" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#0D2461">✓</text>
+          <line x1="154" y1="6" x2="208" y2="6" stroke="#FBE7B0" stroke-width="1"/>
+          <circle cx="216" cy="6" r="5" fill="#FBE7B0"/>
+          <text x="216" y="9" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#0D2461">✓</text>
+        </g>
+
+        <!-- celebratory check -->
+        <circle cx="140" cy="138" r="36" fill="rgba(212,160,23,0.18)" stroke="#FBE7B0" stroke-width="2"/>
+        <text x="140" y="154" text-anchor="middle" font-family="Manrope" font-size="34" font-weight="800" fill="#FBE7B0">✓</text>
+
+        <!-- title -->
+        <text x="140" y="198" text-anchor="middle" font-family="Manrope" font-size="18" font-weight="800" fill="#fff">तुमची तक्रार पाठवली</text>
+        <text x="140" y="214" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="600" fill="#FBE7B0">Your grievance was sent</text>
+
+        <!-- Tracking ID card -->
+        <rect x="22" y="232" width="236" height="60" rx="12" fill="rgba(255,255,255,0.12)" stroke="#FBE7B0" stroke-width="1.5"/>
+        <text x="32" y="250" font-family="Manrope" font-size="6.5" font-weight="800" fill="#FBE7B0" letter-spacing="0.6">तुमचा ट्रॅकिंग नंबर · TRACKING ID</text>
+        <text x="140" y="278" text-anchor="middle" font-family="JetBrains Mono" font-size="22" font-weight="800" fill="#fff">T-5103</text>
+
+        <!-- assigned worker · hero card -->
+        <rect x="22" y="306" width="236" height="78" rx="12" fill="#fff"/>
+        <text x="32" y="322" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">कोणाकडे जात आहे</text>
+
+        <circle cx="46" cy="356" r="20" fill="#16A34A"/>
+        <text x="46" y="362" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#fff">P</text>
+
+        <text x="74" y="346" font-family="Inter" font-size="12" font-weight="800" fill="#0D2461">सखी प्रिया</text>
+        <text x="74" y="358" font-family="Inter" font-size="8" fill="#475569">Booth Vol · वाकड वार्ड 47</text>
+        <text x="74" y="370" font-family="Inter" font-size="7" fill="#15803D">8 सेकंदात तिच्या क्यू मध्ये पोहोचली</text>
+
+        <!-- ETA banner -->
+        <rect x="22" y="396" width="236" height="34" rx="8" fill="rgba(212,160,23,0.18)" stroke="#D4A017"/>
+        <text x="32" y="410" font-family="Manrope" font-size="6.5" font-weight="800" fill="#FBE7B0" letter-spacing="0.5">अंदाजे ETA</text>
+        <text x="32" y="422" font-family="Inter" font-size="10" font-weight="800" fill="#fff">उद्या सकाळी 11 वा · within 18h</text>
+
+        <!-- SMS confirmation -->
+        <rect x="22" y="440" width="236" height="32" rx="8" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.2)"/>
+        <text x="32" y="454" font-family="Manrope" font-size="6.5" font-weight="800" fill="#FBE7B0" letter-spacing="0.5">📩 SMS पाठवला</text>
+        <text x="32" y="466" font-family="Inter" font-size="7.5" fill="#fff">"T-5103 · सखी प्रिया हाताळत आहे · ETA उद्या 11 वा"</text>
+
+        <!-- Two CTAs -->
+        <g transform="translate(22,482)">
+          <rect x="0" y="0" width="112" height="40" rx="20" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.4)"/>
+          <text x="56" y="24" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="800" fill="#fff">+ नवीन तक्रार</text>
+
+          <rect x="120" y="0" width="116" height="40" rx="20" fill="#D4A017"/>
+          <text x="178" y="24" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="800" fill="#0D2461">ट्रॅक करा →</text>
+        </g>
+
+        <text x="140" y="544" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#cdd6f4">§C2 मध्ये कधीही पुन्हा पहा · status updates</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§C1.5 · Success + tracking ID · the 90-second arc closes</span>
+      <h4>Big check · tracking ID · worker reveal with photo + name · ETA + SMS confirmation · 2 next-step CTAs</h4>
+      <p class="body">The screen the citizen experiences as "this worked". The 4-step progress checkmarks at the top all turn gold. The big check inside the soft circle gives emotional confirmation. The tracking ID — <code>T-5103</code> — is rendered large in JetBrains Mono for clarity. Below, the white worker card breaks the dark hero background visually: Sakhi Priya's photo placeholder, her assignment, the green "8 seconds to her queue" promise. ETA banner in gold gives an explicit time expectation ("उद्या सकाळी 11 वा · within 18h") — the citizen knows when to expect movement. SMS confirmation visible on screen — Lakshmi sees the same message she'll find in her SMS inbox in 2 seconds. Two CTAs: light "+ नवीन तक्रार" for citizens with another issue to file; bold gold "ट्रॅक करा →" leading to §C2 timeline view for the just-submitted ticket.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Tracking ID long-press → copy to clipboard with toast</li>
+        <li>Worker card tap → §C3 representative profile for Sakhi Priya (read-only, includes recent CSAT, scope)</li>
+        <li><em>+ नवीन तक्रार</em> → back to §C1.1 category picker with fresh state; previous ticket survives</li>
+        <li><em>ट्रॅक करा</em> → §C2 timeline for T-5103 with status pills + next-update expected</li>
+        <li>Pull-down on tracking card → share intra-org (family, neighbour with same issue can reference T-5103)</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>If offline submit → tracking shows "TEMP-x · syncing..." until network restores; final ID replaces; SMS deferred</li>
+        <li>If routing changed between submit + landing (rare) → still shows current worker accurately</li>
+        <li>If MCC affected the routing (e.g., suggested civic-authority leader unavailable) → fallback to default Sakhi with explainer</li>
+        <li>SMS delivery failure (carrier issue) → in-app banner suggests screenshot for backup</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C1 Citizen Raise a Grievance</span><span>07 &middot; Mobile · part 3a</span></div>
+</section>
+
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 3 (cont.)</span><h2>Anonymous variant &middot; women-safety routes to female Sakhis only</h2></div><div class="label">§C1.6 + §C1.8 · the privacy-by-design escape hatch</div></div>
+  <div class="rule"></div>
+
+  <!-- =============== SCREEN CARD 6 · §C1.6 Anonymous variant =============== -->
+  <div class="screen-card anon">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#F8FAFC"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#7C3AED">✕  बंद</text>
+        <rect x="200" y="64" width="54" height="18" rx="9" fill="#7C3AED"/>
+        <text x="227" y="76" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#fff">🔒 अनामिक</text>
+
+        <!-- title -->
+        <text x="22" y="106" font-family="Manrope" font-size="16" font-weight="800" fill="#0D2461">अनामिक तक्रार</text>
+        <text x="22" y="122" font-family="Inter" font-size="9" fill="#475569">तुमचे नाव लपवले जाईल · §C1.6</text>
+
+        <!-- privacy promise banner -->
+        <rect x="14" y="138" width="252" height="86" rx="10" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.5"/>
+        <text x="22" y="156" font-family="Manrope" font-size="6.5" font-weight="800" fill="#7C3AED" letter-spacing="0.5">🔒 आमची गोपनीयता वचने</text>
+
+        <text x="22" y="172" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">✓ तुमचे नाव सखीला दिसणार नाही</text>
+        <text x="22" y="184" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">✓ फक्त स्त्री सखीकडे जाईल · §C1.8</text>
+        <text x="22" y="196" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">✓ महिला आघाडी असेल तर तिथे प्राथमिकता</text>
+        <text x="22" y="208" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">✓ नंतर तुम्ही नाव उघड करू शकता · ऐच्छिक</text>
+
+        <!-- category restricted -->
+        <text x="22" y="246" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">अनामिक श्रेणी · §C1.8 WING-ROUTABLE</text>
+
+        <g transform="translate(14,254)">
+          <rect x="0" y="0" width="124" height="56" rx="8" fill="#EDE9FE" stroke="#7C3AED"/>
+          <text x="62" y="22" text-anchor="middle" font-family="Manrope" font-size="20">⚠</text>
+          <text x="62" y="40" text-anchor="middle" font-family="Manrope" font-size="8" font-weight="800" fill="#0D2461">महिला सुरक्षा</text>
+          <text x="62" y="50" text-anchor="middle" font-family="Inter" font-size="6" fill="#7C3AED">→ Mahila Aghadi</text>
+
+          <rect x="128" y="0" width="124" height="56" rx="8" fill="#fff" stroke="#E2E8F0"/>
+          <text x="190" y="22" text-anchor="middle" font-family="Manrope" font-size="20">📢</text>
+          <text x="190" y="40" text-anchor="middle" font-family="Manrope" font-size="8" font-weight="800" fill="#0D2461">छळ · दबाव</text>
+          <text x="190" y="50" text-anchor="middle" font-family="Inter" font-size="6" fill="#475569">→ female Sakhi</text>
+
+          <rect x="0" y="60" width="124" height="56" rx="8" fill="#fff" stroke="#E2E8F0"/>
+          <text x="62" y="82" text-anchor="middle" font-family="Manrope" font-size="20">🎓</text>
+          <text x="62" y="100" text-anchor="middle" font-family="Manrope" font-size="8" font-weight="800" fill="#0D2461">महाविद्यालय</text>
+          <text x="62" y="110" text-anchor="middle" font-family="Inter" font-size="6" fill="#475569">→ Yuva Aghadi</text>
+
+          <rect x="128" y="60" width="124" height="56" rx="8" fill="#fff" stroke="#E2E8F0"/>
+          <text x="190" y="82" text-anchor="middle" font-family="Manrope" font-size="20">🌾</text>
+          <text x="190" y="100" text-anchor="middle" font-family="Manrope" font-size="8" font-weight="800" fill="#0D2461">शेती</text>
+          <text x="190" y="110" text-anchor="middle" font-family="Inter" font-size="6" fill="#475569">→ Farmers Cell</text>
+        </g>
+
+        <!-- selected category recap -->
+        <rect x="14" y="386" width="252" height="44" rx="10" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.5"/>
+        <text x="22" y="400" font-family="Manrope" font-size="6.5" font-weight="800" fill="#7C3AED" letter-spacing="0.5">निवडलेले · CHOSEN</text>
+        <text x="22" y="414" font-family="Inter" font-size="10" font-weight="800" fill="#0D2461">महिला सुरक्षा · निवासी छळ</text>
+        <text x="22" y="424" font-family="Inter" font-size="6.5" fill="#7C3AED">तुमचा तक्रार महिला आघाडीच्या सखींकडेच जाईल</text>
+
+        <!-- routing preview -->
+        <rect x="14" y="438" width="252" height="60" rx="10" fill="#fff" stroke="#DDD6FE"/>
+        <text x="22" y="452" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">जाणाऱ्या सखी · WILL ROUTE TO</text>
+
+        <circle cx="38" cy="478" r="14" fill="#7C3AED"/>
+        <text x="38" y="482" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#fff">A</text>
+
+        <text x="60" y="472" font-family="Inter" font-size="9.5" font-weight="800" fill="#0D2461">सखी अनिता</text>
+        <text x="60" y="482" font-family="Inter" font-size="7" fill="#7C3AED">Mahila Aghadi · वाकड वार्ड 48 · senior tag</text>
+        <text x="60" y="492" font-family="Inter" font-size="6.5" fill="#475569">तुमचे नाव तिला दिसणार नाही · फक्त वार्ड + तपशील</text>
+
+        <!-- continue CTA -->
+        <rect x="14" y="510" width="252" height="40" rx="20" fill="#7C3AED"/>
+        <text x="140" y="534" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#fff">अनामिक तक्रार सुरू करा · §C1.2 →</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§C1.6 · Anonymous variant &nbsp;+&nbsp; §C1.8 · Wing-aware routing</span>
+      <h4>Privacy promise · restricted-category grid · pre-routed female Sakhi · purple theme throughout</h4>
+      <p class="body">The screen Priya Deshmukh reaches when she toggles Anonymous from the §C1.1 category picker for a domestic-harassment complaint. The purple theme is consistent through every screen of the anonymous flow — visual signal that this is a different mode. The privacy promise banner enumerates the four guarantees: name hidden, only female Sakhi, Mahila Aghadi priority, opt-in name reveal later. The 4 wing-routable categories (§C1.8) are visible: women-safety routes to Mahila Aghadi, college issues to Yuva Aghadi, farm issues to Farmers Cell — each anonymous-eligible category has a wing-specific routing target. The routing preview at the bottom names the actual female Sakhi (Anita in Wakad B-48, Mahila Aghadi assignment) who will receive — Priya sees the worker before submitting, just like in the standard flow, but without the citizen-side identity disclosure.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Category tile tap → selects + opens §C1.2 capture in purple-themed flow</li>
+        <li>Routing preview tap → optional alternative female Sakhi picker if multiple match the predicate</li>
+        <li>Privacy banner long-press → full §9 policy text on anonymous handling + audit rules</li>
+        <li><em>Continue</em> → §C1.2 capture screen with purple banner persistent throughout</li>
+        <li>At any later step → "reveal my name" option available; converts ticket to identified (Sakhi notified of change)</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>If no female Sakhi available in ward (rare) → escalates to female Block Lead with explainer; if none in sub-tree, to constituency-level Mahila convenor</li>
+        <li>If issue requires civic-authority intervention (e.g., needs Nagar Sevak signature) → anonymous flow allows "intermediary" mode where female Sakhi acts as proxy</li>
+        <li>Anonymous identity reveal later → §3.8 internal note stream captures the change with audit row; Sakhi sees historical messages with "(name disclosed at this point)" annotation</li>
+        <li>If category is NOT wing-routable (e.g., water complaint) → anonymous mode allowed but routes only to female Sakhi without wing-specific preference</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C1 Citizen Raise a Grievance</span><span>08 &middot; Mobile · part 3b</span></div>
+</section>
+
+<!-- ================== SECTION 5 · CAPABILITY CATALOG ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 5</span><h2>Capability catalog</h2></div><div class="label">All 9 §C1 capabilities</div></div>
+  <div class="rule"></div>
+  <p class="lede">Every §C1 capability mapped to the screen in this file. Nine capabilities cover the category-pick → capture → describe → route → submit → success arc, plus the anonymous variant and the spine-aware routing intelligences.</p>
+
+  <h3 style="margin-top:8pt;">Core grievance arc · C1.1 – C1.5</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:5%;">#</th><th style="width:22%;">Capability</th><th>Detail</th><th style="width:22%;">Screen in this file</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">C1.1</td><td><strong>Category picker</strong></td><td>12 default categories with icons · org-configurable via §9 · anonymous opt-in entry visible at top.</td><td>S3 · Part 1a · 12-icon grid</td></tr>
+      <tr><td class="mono">C1.2</td><td><strong>Photo / voice / location capture</strong></td><td>Camera + voice + GPS in one screen · auto-EXIF + GPS embedded · 30s voice limit · gallery upload fallback.</td><td>S3 · Part 1b · capture screen</td></tr>
+      <tr><td class="mono">C1.3</td><td><strong>Description + auto-translate</strong></td><td>Voice or text in Marathi/Hindi · auto-translates to English so Leads in chain can read · both versions stored.</td><td>S3 · Part 1b · description card</td></tr>
+      <tr><td class="mono">C1.4</td><td><strong>Confirm &amp; submit</strong></td><td>Preview with auto-routed worker · evidence chips · estimated outcome with historical SLA · transparent routing decision.</td><td>S3 · Part 2b · preview screen</td></tr>
+      <tr><td class="mono">C1.5</td><td><strong>Success + tracking ID</strong></td><td>Worker revealed with photo + name + ETA · SMS confirmation · deep-link to §C2 timeline.</td><td>S3 · Part 3a · success celebration</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">Anonymous &amp; routing intelligences · C1.6 – C1.9</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:5%;">#</th><th style="width:22%;">Capability</th><th>Detail</th><th style="width:22%;">Screen in this file</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">C1.6</td><td><strong>Anonymous variant</strong></td><td>For women-safety / harassment / sensitive issues · routes only to female workers · name hidden until citizen reveals.</td><td>S3 · Part 3b · anonymous flow</td></tr>
+      <tr><td class="mono">C1.7</td><td><strong>Routing-target picker shows assignment context</strong></td><td>Picker over <code>{primary worker} ∪ {direct connections}</code> · each option shows assignment context · citizen picks most-relevant hat.</td><td>S3 · Part 2a · 3-tier picker</td></tr>
+      <tr><td class="mono">C1.8</td><td><strong>Wing-aware anonymous routing</strong></td><td>Categories tagged wing-routable (women-safety, college, farm, minority) route anonymous grievances to corresponding wing's assignees.</td><td>S3 · Part 3b · wing-routable category grid</td></tr>
+      <tr><td class="mono">C1.9</td><td><strong>Designation-jurisdiction smart suggestion</strong></td><td>Civic-category picks (water, lighting, garbage) auto-suggest the worker who is also the ward's Nagar Sevak — civic-authority match.</td><td>S3 · Part 2a · gold Anil suggestion</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note" style="margin-top:14pt;"><strong>The §C1 design pattern.</strong> Each capability above contributes to a single user goal: <em>make Lakshmi confident her grievance was sent to the right person and will be acted on</em>. C1.1 → category. C1.2/C1.3 → evidence + description. C1.7+C1.9 → routing intelligence with citizen agency. C1.4 → transparency. C1.5 → emotional confirmation. C1.6+C1.8 → privacy when needed. The 9 capabilities together create the 90-second arc that turns "broken water tank" into "T-5103 with Sakhi Priya, ETA tomorrow 11 AM" — and turn a citizen's grievance into the entry point for every other Citizen feature.</div>
+
+  <div class="pagefoot"><span>§C1 Citizen Raise a Grievance</span><span>09 &middot; Capability catalog</span></div>
+</section>
+
+<!-- ================== SECTION 6 · PERMISSION MATRIX ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 6</span><h2>Permission matrix</h2></div><div class="label">Persona × §C1 action</div></div>
+  <div class="rule"></div>
+  <p class="lede">Citizens own every §C1 action (their own grievance). Workers (Sakhi · Ground) raise on-behalf via the Leader-app §3.2 mirror. Leads supervise the §3 receiving queue. Top Leader configures categories + routing rules via §9. Wing convenors handle anonymous wing-routed traffic. Public has no §C1 surface — only the public verify pages (§7.9) and the Citizen App.</p>
+
+  <h3 style="margin-top:8pt;">Citizen-side grievance actions</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:30%;">Action</th><th class="center" style="width:13%;">Citizen</th><th class="center" style="width:13%;">Sakhi / Ground</th><th class="center" style="width:13%;">Lead</th><th class="center" style="width:13%;">Top Leader</th><th class="center" style="width:14%;">Wing convenor</th></tr></thead>
+    <tbody>
+      <tr><td>Pick category (§C1.1)</td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">via §3.2 on-behalf</span></td><td class="center"><span class="pill ok">via §3.2</span></td><td class="center"><span class="pill warn">rare</span></td><td class="center"><span class="pill ok">wing scope</span></td></tr>
+      <tr><td>Capture photo / voice / location (§C1.2)</td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">on citizen's behalf</span></td><td class="center"><span class="pill ok">via §3.2</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">wing</span></td></tr>
+      <tr><td>Pick routing target (§C1.7)</td><td class="center"><span class="pill ok">own pick</span></td><td class="center"><span class="pill warn">defaults · explain to citizen</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill warn">wing options</span></td></tr>
+      <tr><td>Submit grievance (§C1.4 + §C1.5)</td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">via §3.2</span></td><td class="center"><span class="pill ok">via §3.2</span></td><td class="center"><span class="pill warn">rare</span></td><td class="center"><span class="pill ok">wing</span></td></tr>
+      <tr><td>Anonymous variant (§C1.6)</td><td class="center"><span class="pill ok">own choice</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Reveal identity later (anonymous → identified)</td><td class="center"><span class="pill ok">own only</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">Receiving + supervising the grievance</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:30%;">Action</th><th class="center" style="width:13%;">Citizen</th><th class="center" style="width:13%;">Sakhi / Ground</th><th class="center" style="width:13%;">Lead</th><th class="center" style="width:13%;">Top Leader</th><th class="center" style="width:14%;">Wing convenor</th></tr></thead>
+    <tbody>
+      <tr><td>Receive ticket in §3.6 queue</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">if routed</span></td><td class="center"><span class="pill ok">sub-tree visibility</span></td><td class="center"><span class="pill warn">escalated only</span></td><td class="center"><span class="pill ok">wing-routed</span></td></tr>
+      <tr><td>See citizen identity (non-anonymous)</td><td class="center"><span class="pill ok">own</span></td><td class="center"><span class="pill ok">if handler</span></td><td class="center"><span class="pill ok">if sub-tree</span></td><td class="center"><span class="pill ok">org</span></td><td class="center"><span class="pill ok">if wing-routed</span></td></tr>
+      <tr><td>See citizen identity (anonymous)</td><td class="center"><span class="pill bad">— hidden</span></td><td class="center"><span class="pill bad">— hidden unless revealed</span></td><td class="center"><span class="pill bad">— hidden</span></td><td class="center"><span class="pill bad">— hidden</span></td><td class="center"><span class="pill bad">— hidden</span></td></tr>
+      <tr><td>Reassign within sub-tree (§3.11)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">sub-tree</span></td><td class="center"><span class="pill ok">org</span></td><td class="center"><span class="pill ok">wing</span></td></tr>
+      <tr><td>Configure 12-category catalog (§9)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill warn">wing-variant only</span></td></tr>
+      <tr><td>Configure routing rules (§9.18 / §3.5)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Audit anonymous grievance trail (§9.8)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">Compliance</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="pagefoot"><span>§C1 Citizen Raise a Grievance</span><span>10 &middot; Permission matrix</span></div>
+</section>
+
+<!-- ================== SECTION 7 · HOW CONNECTS ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 7</span><h2>How §C1 connects to the rest of the platform</h2></div><div class="label">Reads · writes · worked examples</div></div>
+  <div class="rule"></div>
+  <p class="lede">§C1 is the front-door entry for citizens into the §3 grievance system. It reads CRN from §C0, reads spine + designations from §2, reads routing rules from §3.5/§9.18, and writes a ticket into §3 that lands in a worker's §3.6 queue within seconds.</p>
+
+  <div class="grid-2" style="margin-top:6pt;">
+    <div class="card tinted" style="padding:14pt 16pt;">
+      <h3 style="color:var(--gold-2); font-size:11pt;">§C1 reads from…</h3>
+      <table style="margin-top:6pt;">
+        <thead><tr><th style="width:24%;">Source</th><th>What §C1 needs</th></tr></thead>
+        <tbody>
+          <tr><td><strong>§C0 Get Started</strong></td><td>· CRN for citizen identity attachment to ticket<br/>· Ward binding for §3.5 routing scope<br/>· Default primary worker (Sakhi) for §C1.7 default option</td></tr>
+          <tr><td><strong>§2 Spine</strong></td><td>· Wing assignments (§C1.8 wing-routable + §C1.6 Mahila preference)<br/>· External designations (§C1.9 civic-authority match)<br/>· Multi-assignment context (§C1.7 picker hat options)</td></tr>
+          <tr><td><strong>§3 Grievance</strong></td><td>· §3.4 category catalog (the 12 + org-configured)<br/>· §3.5 auto-routing rules (ward + category + specialty + sensitivity)<br/>· §3.23 designation-jurisdiction matching (mirror of §C1.9)<br/>· §3.19 wing-aware routing for sensitive categories</td></tr>
+          <tr><td><strong>§1 Members</strong></td><td>· §1.21 direct citizen connections for §C1.7 alternative routing options<br/>· Sakhi profile (photo, SLA history) for §C1.4 preview transparency</td></tr>
+          <tr><td><strong>§9 Settings</strong></td><td>· §9.10 geography (ward binding)<br/>· §9.18 routing rules editor (configurable)<br/>· §9.14 MCC awareness (routing exclusions during MCC)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card gold" style="padding:14pt 16pt;">
+      <h3 style="color:var(--navy); font-size:11pt;">§C1 writes to…</h3>
+      <table style="margin-top:6pt;">
+        <thead><tr><th style="width:24%;">Destination</th><th>What §C1 produces</th></tr></thead>
+        <tbody>
+          <tr><td><strong>§3 Grievance</strong></td><td>· New ticket row with citizen CRN, category, attachments, GPS, description (both MR + EN), chosen routing target<br/>· Lands in worker §3.6 queue within 8s<br/>· §3.8 internal note stream initialised<br/>· §3.9 SLA clock starts</td></tr>
+          <tr><td><strong>§C2 My Grievances</strong></td><td>· Ticket appears in citizen's §C2.1 list with status "Received"<br/>· §C2.2 timeline initialised<br/>· Push notification + SMS confirmation</td></tr>
+          <tr><td><strong>§5 Chat</strong></td><td>· §3.8 internal note thread can later spawn §5 DM if §1.24 citizen connection exists<br/>· Anonymous grievances do not spawn DMs unless citizen reveals identity</td></tr>
+          <tr><td><strong>§1 Members</strong></td><td>· Worker's §1.12 scorecard initialises with this ticket as pending<br/>· Worker-assisted grievances (Sakhi via §3.2) attribute correctly under §1.34</td></tr>
+          <tr><td><strong>§9 Audit</strong></td><td>· §9.8 append-only audit row · including routing-decision snapshot<br/>· Anonymous grievances have a separate audit class with restricted query access</td></tr>
+          <tr><td><strong>§10 Voter ops</strong></td><td>· EPIC-related grievances can spawn §10.4 anomaly reports if voter-roll issues<br/>· Citizen's ward binding informs §10.2 voter-detail cross-link</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h3 style="margin-top:14pt;">Two worked examples</h3>
+  <div class="rule"></div>
+  <div class="card" style="padding:12pt 14pt; margin-top:6pt;">
+    <h4>Example 1 — Lakshmi's water complaint · 90-second arc · Sakhi Priya receives T-5103 in 8 seconds · resolved 16 hours later · CSAT 5/5</h4>
+    <p class="micro" style="margin-top:4pt;">7:11 PM: Lakshmi notices the broken water tank outside her house. Opens app (§C0.5 home), taps red Grievance tile. 7:11:10 PM: category picker (§C1.1) renders; she taps Water (पाणी). 7:11:25 PM: capture screen (§C1.2) opens camera; she snaps the broken tank; voice-records 8s in Marathi describing the problem; auto-transcribed and translated to EN per §C1.3. GPS auto-attaches at 18.5912, 73.7717 (Wakad Lane 7). 7:12:00 PM: routing-target picker (§C1.7); gold §C1.9 suggestion of Anil Patil (Nagar Sevak Ward 47); she picks the default Sakhi Priya for speed. 7:12:30 PM: preview screen (§C1.4) shows ticket summary with Sakhi Priya as recipient, 92% SLA, 0.4 km away, ETA 18 hours; she taps Submit. 7:12:48 PM: success screen (§C1.5) shows T-5103 with Sakhi Priya. 7:12:56 PM: SMS arrives. 7:12:56 PM also: Sakhi Priya's Leader-app §3.6 queue pings with T-5103 — 8 seconds end-to-end. Sakhi visits next morning 9 AM; tank vendor arrives 11 AM; replacement complete 1 PM. 1:08 PM: Sakhi marks resolved with photo proof via §3.7; SMS to Lakshmi confirms. Lakshmi opens §C2 (next feature) at 1:15 PM, sees the green resolution, taps 5-star CSAT — feeds §4.11 worker recognition. <strong>Touch-points:</strong> §C0.5 → §C1.1 → §C1.2 → §C1.3 → §C1.7 → §C1.9 evaluated → §C1.4 → §C1.5 → §3.6 routing → §3.7 status flow → §C2 timeline → §C2.5 CSAT. <strong>Audit:</strong> 1 ticket create row + 1 routing-decision snapshot + 1 SLA-start row + 4 status transitions + 1 CSAT row · all hash-chained in §9.8.</p>
+  </div>
+  <div class="card" style="padding:12pt 14pt; margin-top:10pt;">
+    <h4>Example 2 — Priya Deshmukh files anonymous harassment complaint · routes to Mahila Sakhi only · resolved confidentially · 2 weeks later reveals identity for police FIR</h4>
+    <p class="micro" style="margin-top:4pt;">14 May 9:42 PM: Priya Deshmukh, 28-year-old Yuva voter in Wakad Ward 47, files a harassment complaint against a stalker in her neighbourhood. Opens §C0.5 home, taps Grievance, toggles ON the §C1.6 anonymous variant from §C1.1 category picker — entire flow re-renders in purple theme. Picks Women Safety (§C1.8 wing-routable category). Photo skipped (would compromise privacy); voice recorded; description text-entered in Marathi. §C1.7 routing picker shows female Sakhis only — Sakhi Anita (Wakad B-48, Mahila Aghadi assignment, senior tag) is the recommended match per §C1.8 wing routing. §C1.4 preview confirms Anita will see ticket without Priya's name; only "anonymous citizen · Wakad B-47 · women-safety". §C1.5 success: T-5142 issued, ETA 24h. Anita receives ticket; her §3.6 queue shows "anonymous · women-safety" with purple priority pill; she calls Priya via platform-masked number (Anita sees a NCP-platform line, not Priya's number). Conversation happens in §3.8 internal notes (anonymous-mode notes stored separately from identifiable streams). Anita coordinates with local Mahila Aghadi convenor (§5.20 wing chat); they file a discreet community-watch action. 28 May (2 weeks later): the stalker incident escalates; Priya needs a police FIR which requires her identity. She opens T-5142 via §C2 timeline, taps "Reveal my identity" — modal confirms the consequence, she confirms with PIN — ticket converts to identified; Anita sees the §3.8 internal note thread now annotated "identity revealed at 14:22 IST 28 May"; police FIR filed with full evidence chain; §9.8 audit preserves both the anonymous phase and the reveal moment. <strong>Touch-points:</strong> §C1.1 anonymous toggle → §C1.6 + §C1.8 wing routing → §C1.7 female-only picker → §3.19 wing-routing → §3.8 anonymous notes → §C2 timeline reveal → §9.8 audit preserves both phases. <strong>Critical property:</strong> the citizen had agency at every step — privacy when needed, identity reveal when needed, both options preserved across the lifecycle.</p>
+  </div>
+
+  <div class="note" style="margin-top:14pt;"><strong>The §C1 connective property.</strong> §C1 is the surface where the citizen's lived experience becomes a tracked record in the platform's spine. Before §C1, Lakshmi's broken water tank is just a leaky tap; after §C1.5, it's T-5103 with a named handler + ETA + SLA + audit row. The 8-second routing from §C1.5 submit to §3.6 worker queue is the physical demonstration that the platform is one system, not two. The §C1.7 + §C1.9 spine-aware routing intelligences are what differentiate §C1 from a generic complaint form — they translate the citizen's choice of category into a structured assignment-context decision that the §3 system can act on with precision.</div>
+
+  <div class="pagefoot"><span>§C1 Citizen Raise a Grievance</span><span>11 &middot; How this connects</span></div>
+</section>
+
+<!-- ================== SECTION 8 · EDGE CASES &amp; SCENARIOS ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 8</span><h2>Edge cases &amp; scenarios</h2></div><div class="label">Audit against themes · Citizen-side</div></div>
+  <div class="rule"></div>
+  <p class="lede">Scenarios pulled from <code>NCPConnect_Hierarchy_Scenarios.html</code> plus operational edges raised during the §C1 spec pass. <span class="pill ok">✓ covered</span> · <span class="pill warn">◐ partial</span> · <span class="pill bad">✗ gap</span>.</p>
+
+  <h3 style="margin-top:12pt;">A · Citizen + worker lifecycle</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §C1 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">A.6</td><td>Default Sakhi on leave when grievance raised</td><td>§5.24 Acting substitution; §C1.7 picker shows "Acting Asha for Priya on leave" with explainer; routing proceeds normally.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">A.13</td><td>Suggested civic-authority leader (§C1.9) takes Acting role</td><td>Suggestion text updates to "Anil P (Acting Nagar Sevak)" with provenance; routing preserves the substitution.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">A.20</td><td>Citizen changes phone during open grievance (§C0.10 migration)</td><td>CRN portable; open grievances follow; new device gets push + SMS to new number; Sakhi sees no disruption.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">B · Special categories &amp; ad-hoc</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §C1 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">B.4</td><td>Disciplinary complaint against a worker (Sakhi misconduct)</td><td>§3.25 confidential category routing applies; routes to Disciplinary Committee ad-hoc unit only, not the regular sub-tree; anonymous mode strongly suggested.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">B.6</td><td>EDT-related complaint on poll day (booth issue)</td><td>During election cycle, §10 EPIC-anomaly / booth-issue categories route via §10.21 — Election I/C of that VS, not normal Sakhi chain.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">C + E · Time, history, operational</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §C1 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">C.4</td><td>As-of-date grievance replay</td><td>§9.17 + §9.8. Per-ticket: original routing decision preserved with as-of-date assignment context per §3.24.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">C.6</td><td>MCC active when civic-authority suggestion fires</td><td>§9.14 MCC doesn't block grievance submission; designation-suggested politicians (Nagar Sevak) may have restricted compose abilities for response but can receive and route.</td><td class="center"><span class="pill warn">◐ MCC-aware politician response UX pending</span></td></tr>
+      <tr><td class="mono">E.5</td><td>Bulk citizen complaints about same issue (water main burst)</td><td>System auto-detects category + ward cluster · suggests "join existing T-5103" to citizens reporting same issue · per §3.17 bulk merge applied at Lead end.</td><td class="center"><span class="pill warn">◐ cluster-detect citizen-side UX pending</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">F · Privacy &amp; integrity</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §C1 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">F.1</td><td>Compromised citizen phone → fake grievances flood Sakhi queue</td><td>Rate-limit per CRN (max 3 active grievances at once · max 10 in 24h); anomaly detector flags burst patterns; suspicious volume → CRN cool-off + Sakhi alert.</td><td class="center"><span class="pill warn">◐ anomaly detector v2 pending</span></td></tr>
+      <tr><td class="mono">F.2</td><td>Anonymous grievance contains photo that reveals identity</td><td>Pre-submit ML scan for face / nameplate / EXIF GPS-identifying-home; warning shown to citizen with redact-or-skip option.</td><td class="center"><span class="pill warn">◐ pre-submit privacy scan UX pending</span></td></tr>
+      <tr><td class="mono">F.3</td><td>Coercion: relative forces citizen to file fake grievance against opposition</td><td>SMS confirmation to citizen's phone provides audit trail; §C2 reopen + cancellation always available; Sakhi can flag suspected coercion via §3.8 internal note → §9.8 audit.</td><td class="center"><span class="pill warn">◐ coercion-flag UX pending</span></td></tr>
+      <tr><td class="mono">F.4</td><td>Anonymous identity reveal mid-resolution (Priya files FIR scenario)</td><td>§C2 timeline shows "anonymous through [date], identified after" annotation; §3.8 notes split clearly; §9.8 audit preserves both phases for legal use.</td><td class="center"><span class="pill ok">✓ covered · Worked example 2</span></td></tr>
+      <tr><td class="mono">F.5</td><td>Mass grievance harvesting (rival party uses fake CRNs)</td><td>§C0.10 migration + §C1 rate-limit + IP-based volume cap; sustained pattern → Compliance review + temporary IP block.</td><td class="center"><span class="pill warn">◐ ML scoring v2 pending</span></td></tr>
+      <tr><td class="mono">F.6</td><td>Citizen wants to retract a grievance after submit (cancel window)</td><td>§C2.4 cancellation within first 30 min if Sakhi hasn't acknowledged; after acknowledgment, retraction requires Sakhi confirmation.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="grid-3" style="margin-top:14pt;">
+    <div class="card green">
+      <h4>Coverage summary</h4>
+      <p class="micro" style="margin-top:4pt;"><strong>6 covered</strong> · <strong>6 partial</strong> · <strong>0 policy gaps</strong>. Anonymous + identity-reveal pattern (worked example 2) is the most validated design point.</p>
+    </div>
+    <div class="card amber">
+      <h4>Must-decide items</h4>
+      <p class="micro" style="margin-top:4pt;">1) MCC-aware politician response (C.6). &nbsp; 2) Cluster-detect for bulk same-issue grievances (E.5). &nbsp; 3) Pre-submit privacy scan for anonymous (F.2). &nbsp; 4) Coercion-flag UX (F.3). &nbsp; 5) ML-based mass-harvesting detection (F.5). &nbsp; 6) Per-CRN rate-limit defaults (F.1 anomaly v2).</p>
+    </div>
+    <div class="card red">
+      <h4>Cross-feature dependencies</h4>
+      <p class="micro" style="margin-top:4pt;">§C1 partials depend on: §3 system-side cluster detection (E.5), §1 device-attestation v2 (F.1), §9 ML moderation v2 (F.2 + F.5), external coercion-detection signals from §5 chat behaviour patterns.</p>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C1 Citizen Raise a Grievance</span><span>12 &middot; Edge cases &amp; scenarios</span></div>
+</section>
+
+<!-- ================== APPENDIX · END NOTE ================== -->
+<section class="page pad" style="background:#0D2461; color:#fff; min-height:265mm;">
+  <div style="padding:14mm 8mm 0;">
+  <span class="eyebrow" style="color:var(--gold-bg);">End of §C1</span>
+  <h2 style="color:#fff; font-size:24pt; margin-top:6pt; max-width:170mm;">90 seconds. 5 taps. T-5103.</h2>
+  <h2 style="color:var(--gold-bg); font-size:18pt; margin-top:4pt; max-width:170mm; font-weight:600;">The citizen's voice becomes a tracked record routed by the spine.</h2>
+  <div class="rule" style="background:var(--gold); margin-top:10pt;"></div>
+  <p style="font-size:11pt; line-height:1.6; color:#E6ECFB; max-width:170mm; margin-top:14pt;">
+    §C0 created the CRN. §C1 turns that CRN into action — Lakshmi's broken water tank becomes T-5103 in Sakhi Priya's queue in 8 seconds, with a transparent routing decision (Sakhi over Anil) that the citizen made herself based on her trade-off (speed vs civic authority). The 9 capabilities together produce the 90-second arc that defines whether the Citizen App is useful or decorative: category pick (icon grid), capture (photo + voice + GPS in one screen), describe (auto-translate Marathi → English), route (designation-smart + multi-assignment context + direct connections), preview (transparent worker reveal with SLA), submit (tracking ID in 8s), succeed (SMS confirmation). The anonymous variant (§C1.6 + §C1.8) is the privacy-by-design escape hatch for women-safety, harassment, and opposition-pressure cases — routes only to female Sakhis with Mahila Aghadi preference, name hidden until citizen chooses to reveal.
+  </p>
+  <p style="font-size:11pt; line-height:1.6; color:#E6ECFB; max-width:170mm; margin-top:10pt;">
+    Next: <strong style="color:#FBE7B0;">§C2 My Grievances</strong> — the tracking surface where Lakshmi watches T-5103 progress from Received → Routed → Acknowledged → In Progress → Resolved. 13 screens; all-tickets list with status pills; per-ticket timeline showing each handler's assignment context (§C2.6 transparency); add-comment / add-photo to open tickets; reopen flow within X days if "not resolved"; CSAT rating (§C2.5) that feeds the worker's §4.11 scorecard; reopen preserves original assignment context per §C2.8. The feature that closes the loop on §C1's promise.
+  </p>
+
+  <div style="margin-top:24pt; display:flex; gap:14pt; flex-wrap:wrap;">
+    <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); border-radius:10pt; padding:14pt; min-width:200pt;">
+      <div style="font-family:'Manrope'; font-size:8pt; color:var(--gold-bg); letter-spacing:0.14em; font-weight:700;">JUST BUILT</div>
+      <div style="font-family:'Manrope'; font-size:14pt; font-weight:700; color:#fff; margin-top:4pt;">citizen-c1-grievance.html</div>
+      <div style="font-size:9pt; color:#cdd6f4; margin-top:3pt;">15 screens · 9 capabilities · 90-second arc · anonymous variant · v2 layout</div>
+    </div>
+    <div style="background:rgba(212,160,23,0.18); border:1px solid var(--gold); border-radius:10pt; padding:14pt; min-width:200pt;">
+      <div style="font-family:'Manrope'; font-size:8pt; color:var(--gold-bg); letter-spacing:0.14em; font-weight:700;">UP NEXT</div>
+      <div style="font-family:'Manrope'; font-size:14pt; font-weight:700; color:#fff; margin-top:4pt;">citizen-c2-my-grievances.html</div>
+      <div style="font-size:9pt; color:#cdd6f4; margin-top:3pt;">13 screens · timeline · status pills · CSAT · reopen · handler assignment context</div>
+    </div>
+  </div>
+
+  <div style="margin-top:24pt; padding:14pt; background:rgba(14,116,144,0.18); border-radius:10pt; border:1px solid rgba(14,116,144,0.4);">
+    <div style="font-family:'Manrope'; font-size:8pt; color:var(--gold-bg); letter-spacing:0.14em; font-weight:700;">CITIZEN APP · 2 OF 8</div>
+    <div style="font-family:'Inter'; font-size:9.5pt; color:#E6ECFB; margin-top:6pt; line-height:1.5;">
+      ✓ §C0 Get Started · ✓ §C1 Grievance · ○ §C2 My Grievances · ○ §C3 Representatives · ○ §C4 Schemes · ○ §C5 Events · ○ §C6 SOS · ○ §C7 Profile
+      <br/><span style="color:#FBE7B0;">130 screens total · the citizen-side complement to the 510-screen Leader App · 2 features down, 6 to go.</span>
+    </div>
+  </div>
+
+  <p style="font-size:8.5pt; color:#94A3B8; margin-top:30pt; max-width:170mm;">NCPConnect &middot; §C1 Citizen Raise a Grievance &middot; per-feature walkthrough &middot; v2 layout &middot; 2026-05-22 &middot; build queue 13 / 20.</p>
+  </div>
+</section>
+
+</body>
+</html>

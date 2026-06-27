@@ -1,0 +1,896 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NCPConnect — §C6 Get Help · Citizen App · Feature Walkthrough</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+  :root{
+    --navy:#0D2461; --navy-2:#1C3FA3; --navy-3:#3358C9;
+    --gold:#D4A017; --gold-2:#B58610; --gold-bg:#FBE7B0; --gold-soft:#FFF5DC;
+    --green:#16A34A; --green-bg:#DCFCE7; --green-soft:#F0FDF4;
+    --amber:#D97706; --amber-bg:#FEF3C7; --amber-soft:#FFFBEB;
+    --red:#DC2626; --red-bg:#FEE2E2; --red-soft:#FEF2F2;
+    --teal:#0E7490; --teal-bg:#CFFAFE; --teal-soft:#ECFEFF;
+    --purple:#7C3AED; --purple-bg:#EDE9FE; --purple-soft:#F5F3FF;
+    --ink:#0B1220; --ink-2:#1F2937; --ink-3:#475569; --ink-4:#94A3B8;
+    --n0:#FFFFFF; --n50:#F8FAFC; --n100:#F1F5F9; --n200:#E2E8F0; --n300:#CBD5E1;
+  }
+  @page { size: A4; margin: 14mm 12mm; }
+  * { box-sizing: border-box; }
+  html,body{ margin:0; padding:0; color:var(--ink); font-family:'Inter',-apple-system,system-ui,sans-serif; font-size:10pt; line-height:1.5; }
+  h1,h2,h3,h4{ font-family:'Manrope',Inter,sans-serif; color:var(--navy); margin:0; letter-spacing:-0.01em; }
+  h1{ font-size:28pt; font-weight:800; line-height:1.1; }
+  h2{ font-size:18pt; font-weight:700; line-height:1.15; margin-bottom:5pt; }
+  h3{ font-size:12pt; font-weight:700; margin-bottom:4pt; }
+  h4{ font-size:11.5pt; font-weight:700; margin-bottom:3pt; color:var(--ink); }
+  p{ margin:0 0 7pt; }
+  strong{ font-weight:600; color:var(--ink); }
+  em{ color:var(--ink-2); font-style:normal; font-weight:500; }
+  code{ font-family:'JetBrains Mono',monospace; font-size:0.88em; background:var(--n100); padding:1px 5px; border-radius:4px; color:var(--navy); }
+  kbd{ font-family:'JetBrains Mono',monospace; font-size:0.85em; background:#fff; border:1px solid var(--n300); border-bottom-width:2px; padding:0px 5px; border-radius:4px; color:var(--ink-2); }
+  ul{ margin:4pt 0 6pt; padding-left:14pt; }
+  ul li{ margin:1pt 0; font-size:9pt; line-height:1.45; }
+  .page{ page-break-after:always; padding:0; min-height:265mm; }
+  .page:last-child{ page-break-after:auto; }
+  .pad{ padding:16mm 8mm 0; }
+  .eyebrow{ font-family:'Manrope',sans-serif; font-size:8.5pt; font-weight:700; text-transform:uppercase; letter-spacing:0.16em; color:var(--gold-2); }
+  .lede{ font-size:11.5pt; line-height:1.5; color:var(--ink-2); font-weight:500; margin:5pt 0 12pt; }
+  .micro{ font-size:8.5pt; color:var(--ink-3); line-height:1.5; }
+  .tiny{ font-size:7.5pt; color:var(--ink-3); }
+  .rule{ height:3px; width:48px; background:var(--gold); border-radius:2px; margin:5pt 0 12pt; }
+  .cover{ height:268mm; background:linear-gradient(160deg,#7F1D1D 0%,#DC2626 60%,#FBE7B0 100%); color:#fff; padding:30mm 22mm 22mm; position:relative; overflow:hidden; }
+  .cover h1{ color:#fff; font-size:46pt; line-height:1.0; max-width:175mm; }
+  .cover h2{ color:#fff; font-size:20pt; font-weight:600; margin-top:6mm; max-width:170mm; line-height:1.2; }
+  .cover .sub{ font-size:12pt; color:#fff; margin-top:8mm; max-width:170mm; font-weight:500; line-height:1.55; opacity:0.95; }
+  .cover .badge{ display:inline-block; padding:5px 12px; background:rgba(255,255,255,0.18); border:1px solid #fff; color:#fff; border-radius:999px; font-family:'Manrope',sans-serif; font-weight:700; font-size:9pt; text-transform:uppercase; letter-spacing:0.12em; }
+  .cover .meta{ position:absolute; left:22mm; right:22mm; bottom:18mm; display:flex; justify-content:space-between; align-items:flex-end; color:#fff; font-size:9.5pt; opacity:0.9; }
+  .cover .grid-bg{ position:absolute; inset:0; opacity:0.05; background-image: linear-gradient(white 1px, transparent 1px), linear-gradient(90deg, white 1px, transparent 1px); background-size:24px 24px; }
+  .cover .star{ position:absolute; right:-60mm; top:-40mm; width:200mm; height:200mm; border-radius:50%; background:radial-gradient(circle at 30% 30%, rgba(255,255,255,0.3), transparent 60%); }
+  .cover-stat{ display:flex; gap:22pt; margin-top:14mm; flex-wrap:wrap; }
+  .cover-stat .num{ font-family:'Manrope',sans-serif; font-weight:800; font-size:32pt; color:#fff; line-height:1; }
+  .cover-stat .lab{ font-size:8.5pt; color:#fff; opacity:0.9; margin-top:5pt; text-transform:uppercase; letter-spacing:0.12em; }
+  .cover-chips{ display:flex; gap:8pt; margin-top:18mm; flex-wrap:wrap; }
+  .cover-chips .chip{ background:rgba(255,255,255,0.18); border:1px solid rgba(255,255,255,0.4); color:#fff; padding:4pt 11pt; border-radius:999px; font-size:8.5pt; font-weight:600; font-family:'Manrope',sans-serif; letter-spacing:0.04em; }
+  .card{ background:#fff; border:1px solid var(--n200); border-radius:8pt; padding:9pt 11pt; }
+  .card.tinted{ background:var(--n50); }
+  .card.gold{ background:var(--gold-soft); border-color:var(--gold-bg); }
+  .card.green{ background:var(--green-soft); border-color:#BBF7D0; }
+  .card.amber{ background:var(--amber-soft); border-color:#FDE68A; }
+  .card.red{ background:var(--red-soft); border-color:#FECACA; }
+  .grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:10pt; }
+  .grid-3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:8pt; }
+  table{ width:100%; border-collapse:collapse; font-size:8.5pt; }
+  th,td{ text-align:left; padding:4pt 6pt; border-bottom:1px solid var(--n200); vertical-align:top; }
+  th{ font-family:'Manrope',sans-serif; font-weight:700; color:var(--navy); font-size:7.5pt; text-transform:uppercase; letter-spacing:0.08em; background:var(--n50); }
+  tr:last-child td{ border-bottom:none; }
+  td.center, th.center{ text-align:center; }
+  td.mono{ font-family:'JetBrains Mono',monospace; font-size:8pt; color:var(--navy); }
+  .pill{ display:inline-block; padding:1px 7px; border-radius:999px; font-size:7.5pt; font-weight:600; font-family:'Manrope',sans-serif; letter-spacing:0.02em; }
+  .pill.gold{ background:var(--gold-bg); color:var(--gold-2); }
+  .pill.navy{ background:#E6ECFB; color:var(--navy); }
+  .pill.ok{ background:var(--green-bg); color:var(--green); }
+  .pill.warn{ background:var(--amber-bg); color:var(--amber); }
+  .pill.bad{ background:var(--red-bg); color:var(--red); }
+  .pill.teal{ background:var(--teal-bg); color:var(--teal); }
+  .pill.purple{ background:var(--purple-bg); color:var(--purple); }
+  .pill.ghost{ background:var(--n100); color:var(--ink-3); }
+  .pill.dark{ background:var(--navy); color:#fff; }
+  .section-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:5pt; }
+  .section-head .label{ text-align:right; font-size:8.5pt; color:var(--ink-3); text-transform:uppercase; letter-spacing:0.12em; font-weight:700; }
+  .pagefoot{ display:flex; justify-content:space-between; color:var(--ink-4); font-size:8pt; padding-top:7pt; border-top:1px solid var(--n200); margin-top:14pt; font-family:'Manrope',sans-serif; letter-spacing:0.08em; text-transform:uppercase; }
+  .note{ background:var(--red-soft); border-left:3px solid var(--red); padding:8pt 11pt; border-radius:4pt; font-size:9.5pt; color:var(--ink-2); }
+  .note strong{ color:var(--red); }
+  .screen-card{ display:grid; grid-template-columns:280pt 1fr; gap:16pt; border:1px solid var(--n200); border-radius:10pt; padding:14pt 14pt; background:#fff; margin-bottom:14pt; }
+  .screen-card:last-child{ margin-bottom:0; }
+  .screen-card .phone{ display:flex; align-items:flex-start; justify-content:center; }
+  .screen-card .desc{ min-width:0; }
+  .screen-card .desc .cap{ font-family:'JetBrains Mono',monospace; font-size:8pt; color:var(--gold-2); font-weight:600; background:var(--gold-soft); border:1px solid var(--gold-bg); border-radius:4pt; padding:2pt 7pt; display:inline-block; margin-bottom:6pt; }
+  .screen-card .desc h4{ font-size:11.5pt; margin-bottom:4pt; line-height:1.25; }
+  .screen-card .desc p.body{ font-size:9.5pt; color:var(--ink-2); line-height:1.55; margin:0 0 8pt; }
+  .screen-card .desc .label{ font-family:'Manrope',sans-serif; font-size:7.5pt; font-weight:700; color:var(--navy); text-transform:uppercase; letter-spacing:0.08em; margin-top:7pt; margin-bottom:2pt; }
+  .screen-card .desc ul{ margin:2pt 0 6pt; padding-left:14pt; }
+  .screen-card .desc ul li{ font-size:9pt; color:var(--ink-2); line-height:1.5; }
+  .screen-card .desc ul li::marker{ color:var(--gold); }
+  .screen-card.sos{ border-color:#FECACA; background:linear-gradient(180deg, var(--red-soft), #fff); }
+  .screen-card.sos .desc .cap{ background:var(--red-bg); color:var(--red); border-color:#FECACA; }
+  .screen-card.senior{ border-color:#FBE7B0; background:linear-gradient(180deg, var(--gold-soft), #fff); }
+  .screen-card.senior .desc .cap{ background:var(--gold-bg); color:var(--gold-2); border-color:#FBE7B0; }
+  .screen-card.women{ border-color:#DDD6FE; background:linear-gradient(180deg, var(--purple-soft), #fff); }
+  .screen-card.women .desc .cap{ background:var(--purple-bg); color:var(--purple); border-color:#DDD6FE; }
+  .group-title{ font-family:'Manrope',sans-serif; font-size:10pt; font-weight:700; color:var(--navy); text-transform:uppercase; letter-spacing:0.1em; margin:10pt 0 8pt; padding-left:8pt; border-left:3px solid var(--red); }
+  svg .lbl{ font-family:'Inter',sans-serif; font-size:8.5pt; fill:var(--ink-2); font-weight:500; }
+  svg .lbl-sm{ font-family:'Inter',sans-serif; font-size:7.5pt; fill:var(--ink-3); }
+  svg .lbl-strong{ font-family:'Manrope',sans-serif; font-size:9pt; fill:var(--navy); font-weight:700; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute;">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#94A3B8"/></marker>
+    <marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#D4A017"/></marker>
+    <linearGradient id="navyG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1C3FA3"/><stop offset="1" stop-color="#0D2461"/></linearGradient>
+    <linearGradient id="goldG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#FBE7B0"/><stop offset="1" stop-color="#F5D88A"/></linearGradient>
+    <linearGradient id="redG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#DC2626"/><stop offset="1" stop-color="#7F1D1D"/></linearGradient>
+    <linearGradient id="purpleG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#7C3AED"/><stop offset="1" stop-color="#4C1D95"/></linearGradient>
+    <radialGradient id="sosPulse" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#FECACA" stop-opacity="0"/><stop offset="60%" stop-color="#DC2626" stop-opacity="0.3"/><stop offset="100%" stop-color="#DC2626" stop-opacity="0"/></radialGradient>
+    <filter id="phoneShadow" x="-20%" y="-10%" width="140%" height="120%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-opacity="0.18"/>
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-opacity="0.10"/>
+    </filter>
+    <g id="statusbar">
+      <text x="22" y="36" font-family="Inter" font-size="8.5" font-weight="700" fill="#0B1220">9:41</text>
+      <g transform="translate(220,28)">
+        <rect x="0" y="4" width="2" height="4" rx="0.5" fill="#0B1220"/>
+        <rect x="3" y="2" width="2" height="6" rx="0.5" fill="#0B1220"/>
+        <rect x="6" y="0" width="2" height="8" rx="0.5" fill="#0B1220"/>
+        <path d="M14,6 Q18,2 22,6" stroke="#0B1220" stroke-width="1" fill="none"/>
+        <rect x="28" y="2" width="18" height="7" rx="1.5" stroke="#0B1220" stroke-width="0.8" fill="none"/>
+        <rect x="30" y="3.5" width="13" height="4" rx="0.5" fill="#0B1220"/>
+      </g>
+    </g>
+  </defs>
+</svg>
+
+<!-- ================== COVER ================== -->
+<section class="cover page">
+  <div class="grid-bg"></div>
+  <div class="star"></div>
+  <span class="badge">Feature Walkthrough &middot; Citizen App &middot; §C6 &middot; emergency-grade</span>
+  <h1>Get Help</h1>
+  <h2>Press and hold the big red button. Within 4 seconds the right people know what happened, where you are, who you are.</h2>
+  <p class="sub">The feature that justifies the whole platform's existence for some citizens. Mrs Kulkarni falls in her kitchen at 11 PM — three taps on her phone and Sakhi Priya is alerted, her son is paged, 108 ambulance is called, GPS location shared. Priya Deshmukh feels followed on the way home — she presses Women's Safety Panic; a discreet alert (no sound, no flash) routes to Mahila Aghadi only; Sakhi Anita calls within 30 seconds. The §C6 design discipline: <strong>panic should never be subtle</strong> — the SOS button is huge, red, press-and-hold (intentional friction so it isn't tapped accidentally), and the response chain is structural — Sakhi first (4s), Ward Lead at 30s if no ack, Block Lead at 60s, Election I/C / Senior Welfare Cell at 90s (§C6.4 escalation chain, configurable per org). 108 / 100 dialled in parallel for medical / police emergencies (§C6.1). The 7 capabilities cover general SOS (§C6.1), nearby resources finder for blood/hospital/ambulance (§C6.2), senior-specific panic flow for 60+ (§C6.3), hierarchy escalation with assignment-context (§C6.4 + §C6.6), cell-based panic routing (§C6.5: senior → Senior Welfare Cell, women → Mahila Aghadi, caste-violence → SC/ST Cell), and optional sympathiser-network amplification within geofence (§C6.7). 10 screens; mobile-only; designed so that even a 73-year-old in a moment of fear can use it without thinking.</p>
+
+  <div class="cover-stat">
+    <div class="stat"><div class="num">10</div><div class="lab">screens</div></div>
+    <div class="stat"><div class="num">7</div><div class="lab">capabilities</div></div>
+    <div class="stat"><div class="num">4s</div><div class="lab">SOS to first ack target</div></div>
+    <div class="stat"><div class="num">108/100</div><div class="lab">dialled in parallel</div></div>
+    <div class="stat"><div class="num">§C6.4</div><div class="lab">hierarchy escalation chain</div></div>
+  </div>
+
+  <div class="cover-chips">
+    <span class="chip">SOS &middot; press-and-hold · location · 108/100</span>
+    <span class="chip">Senior panic &middot; family + Sakhi + 108 simultaneous</span>
+    <span class="chip">Women's safety &middot; Mahila-cell routing · discreet flow</span>
+    <span class="chip">Hierarchy escalation &middot; 4s → 30s → 60s → 90s</span>
+    <span class="chip">Sympathiser amplification &middot; geofenced · optional · privacy-default off</span>
+  </div>
+
+  <div class="meta">
+    <div>NCPConnect &middot; §C6 Citizen Get Help</div>
+    <div>v2 layout &middot; 2026-05-23 &middot; internal</div>
+  </div>
+</section>
+
+<!-- ================== SECTION 1 · SUMMARY ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 1</span><h2>Emergency-grade · press-and-hold · structural response chain</h2></div><div class="label">Cover &amp; summary</div></div>
+  <div class="rule"></div>
+
+  <p class="lede">The feature that justifies the platform's existence for the citizens who need it most — elderly, women travelling alone, anyone facing immediate danger. The §C6 design discipline starts with friction: panic SOS is <em>press-and-hold for 2 seconds</em> (not a single tap, to prevent accidental fires) but the moment it commits the response is structural and fast. Within 4 seconds: GPS location captured, citizen identity attached (CRN), category routing applied (general / senior / women / caste-violence per §C6.5), §C6.4 hierarchy escalation chain begins (primary Sakhi gets push + call simultaneously). At 30s if no ack: escalates to Ward Lead. At 60s: Block Lead. At 90s: Election I/C / Senior Welfare Cell coordinator. In parallel for medical/police: 108 / 100 dialled (§C6.1 parallel dial). For seniors specifically: family contacts pre-registered get SMS + call (§C6.3 family loop). Once a worker acknowledges, the citizen sees who responded with their assignment context (§C6.6 — "Priya · Sakhi · Wakad Booth 47 · responding") so panic gets replaced with relief. Nearby finder (§C6.2) for blood / hospital / ambulance is the calmer-state utility for non-immediate needs. The sympathiser-network amplification (§C6.7 · optional · privacy-default off) extends SOS to nearby volunteers for crowd-sourced fast response in medical emergencies.</p>
+
+  <div class="grid-2" style="margin-top:6pt;">
+    <div class="card tinted">
+      <h4>How §C6 reads the spine</h4>
+      <p class="micro" style="margin-top:4pt;">Panic routing reads <strong>CRN attributes</strong> from §C0 (age for §C6.3 senior detection, gender for §C6.5 Mahila routing, caste declaration for §C6.5 SC/ST cell routing). Hierarchy escalation chain (§C6.4) reads <strong>§2 spine</strong> for the citizen's line-of-sight chain — Sakhi → Ward Lead → Block Lead → Election I/C / Senior Welfare Cell coord. Cell-based routing (§C6.5) reads <strong>§2.4 wings + §2.7 cells</strong>: Senior Welfare Cell if enabled, Mahila Aghadi for women's safety, SC/ST Cell for caste-violence. Acknowledgment with assignment context (§C6.6) reads <strong>§3.22 multi-assignment handler context</strong> — same pattern as §C2.6 timeline. Sympathiser amplification (§C6.7) reads <strong>geofence + opt-in volunteer roster</strong> from §10.6 ride-pool infrastructure (driver pool reused for crowdsourced medical-response).</p>
+    </div>
+    <div class="card red">
+      <h4>What this enables for the citizen</h4>
+      <p class="micro" style="margin-top:4pt;"><strong>Mrs Kulkarni doesn't have to think.</strong> She falls in her kitchen at 11 PM, presses the big red button on §C0.5 home for 2 seconds. SOS fires. Sakhi Priya's phone rings within 4 seconds. Mrs Kulkarni's son's phone rings within 4 seconds. 108 ambulance is being called. She doesn't have to remember any number or navigate any menu.</p>
+      <p class="micro"><strong>Priya Deshmukh stays discreet.</strong> The women's-safety variant doesn't make noise or flash — the perpetrator following her doesn't know she's pressed it. Sakhi Anita (Mahila Aghadi only routing per §C6.5) calls within 30 seconds. Privacy by structure.</p>
+      <p class="micro"><strong>Lakshmi finds nearby blood at 2 AM.</strong> §C6.2 nearby finder: closest blood bank with her blood type, distance, contact, ambulance availability. The calmer-state utility for non-immediate need.</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:14pt;">Capability index — 7 capabilities</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:12%;">#</th><th style="width:26%;">Capability</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">C6.1</td><td><strong>Emergency SOS</strong></td><td>Press-and-hold (2s) → calls constituency office + 100/108 simultaneously · shares GPS · CRN identity attached.</td></tr>
+      <tr><td class="mono">C6.2</td><td><strong>Blood / hospital / ambulance</strong></td><td>Nearby finder with distance · availability · contact · blood-type filter · calmer-state utility.</td></tr>
+      <tr><td class="mono">C6.3</td><td><strong>Senior welfare panic</strong></td><td>For registered seniors (60+) — alerts family + Sakhi + 108 simultaneously · pre-registered family contacts SMS+call.</td></tr>
+      <tr><td class="mono">C6.4</td><td><strong>SOS hierarchy escalation chain</strong></td><td>Notifies primary worker first (4s). No ack within X sec → escalates Ward Lead → Block Lead → Election I/C / Senior Welfare Cell. Configurable per org §9.18.</td></tr>
+      <tr><td class="mono">C6.5</td><td><strong>Cell-based panic routing</strong></td><td>Senior Welfare Cell → 60+ panic · Mahila Aghadi → women's safety · SC/ST Cell → caste-violence · routing tied to CRN attributes + selected category.</td></tr>
+      <tr><td class="mono">C6.6</td><td><strong>Acknowledgment + assignment context</strong></td><td>When worker acknowledges, citizen sees who responded under what assignment ("Priya · Sakhi · Wakad Booth 47"). Closure notes attributed to assignment.</td></tr>
+      <tr><td class="mono">C6.7</td><td><strong>Sympathiser-network amplification</strong></td><td>Optional · privacy-default off · notify nearby sympathisers within geofence for crowd-sourced fast response (medical emergencies).</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note" style="margin-top:14pt;"><strong>The §C6 design bet.</strong> Most citizen safety apps in India fail one of three tests: (1) too easy to fire accidentally (single tap means pocket-dials flood the response chain, system loses credibility), (2) too hard to fire deliberately (multi-screen flow when seconds matter), or (3) no structural response (alert goes to a central call-center that may or may not connect to anyone the citizen knows). §C6 passes all three: press-and-hold for 2 seconds prevents accidents but is achievable in a panic; the response is structural — Sakhi knows the citizen, Ward Lead knows the area, Block Lead can mobilize cell resources — not a central call-center; and the §C6.4 escalation chain ensures that <em>someone</em> is acknowledging within 90 seconds even if the primary Sakhi happens to be unreachable. The §C6.5 cell-based routing is the privacy-by-design backbone — a women's-safety panic never touches a male worker by structure, the same way §C4.8 wing-bound documents work.</div>
+
+  <div class="pagefoot"><span>§C6 Citizen Get Help</span><span>01 &middot; Summary</span></div>
+</section>
+
+<!-- ================== SECTION 2 · FLOW ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 2</span><h2>The flow &mdash; press-and-hold → parallel dispatch → escalation chain → ack within 4-90 seconds</h2></div><div class="label">SOS timeline · 5-stage response</div></div>
+  <div class="rule"></div>
+  <p class="lede">Mrs Kulkarni falls in her kitchen at 11 PM. T+0: she presses the big red SOS button on her phone. T+2: press-and-hold commits — vibration confirms. T+3: GPS captured, CRN attached, §C6.3 senior-panic routing activates. T+4: parallel fan-out fires: Sakhi Priya phone rings, son's phone rings, 108 ambulance dialled, Sakhi Anita (Mahila for women routing alternative) standby. T+12: Sakhi Priya picks up, taps Acknowledge on §C6.6 screen. Mrs Kulkarni sees "Priya · Sakhi · Wakad Booth 47 · responding" on her own screen. T+18: 108 ambulance dispatched. T+45: Sakhi at the door. Total: 12 seconds from press to first human voice; 45 seconds to in-person help.</p>
+
+  <svg viewBox="0 0 760 400" width="100%" style="margin-top:4pt;">
+    <!-- Lane 1 · Citizen -->
+    <rect x="0" y="20" width="760" height="60" fill="#FEE2E2" rx="6"/>
+    <rect x="0" y="20" width="180" height="60" fill="#FECACA" opacity="0.55" rx="6"/>
+    <text x="14" y="42" font-family="Manrope" font-size="9" font-weight="700" fill="#DC2626" letter-spacing="0.06em">CITIZEN · MRS KULKARNI</text>
+    <text x="14" y="58" font-family="Inter" font-size="7.5" font-weight="600" fill="#DC2626">73 · senior tag · §C6.3</text>
+    <text x="14" y="70" font-family="Inter" font-size="7" fill="#DC2626">presses big red button</text>
+
+    <!-- Lane 2 · Spine routing -->
+    <rect x="0" y="90" width="760" height="60" fill="#FFF5DC" rx="6"/>
+    <rect x="0" y="90" width="180" height="60" fill="#F5D88A" opacity="0.55" rx="6"/>
+    <text x="14" y="112" font-family="Manrope" font-size="9" font-weight="700" fill="#B58610" letter-spacing="0.06em">PARALLEL FAN-OUT · §C6.5</text>
+    <text x="14" y="128" font-family="Inter" font-size="7.5" font-weight="600" fill="#8B5A09">all targets simultaneously</text>
+    <text x="14" y="140" font-family="Inter" font-size="7" fill="#8B5A09">no serial waiting</text>
+
+    <!-- Lane 3 · Sakhi response -->
+    <rect x="0" y="160" width="760" height="60" fill="#DCFCE7" rx="6"/>
+    <rect x="0" y="160" width="180" height="60" fill="#BBF7D0" opacity="0.55" rx="6"/>
+    <text x="14" y="182" font-family="Manrope" font-size="9" font-weight="700" fill="#15803D" letter-spacing="0.06em">SAKHI ACK · §C6.6</text>
+    <text x="14" y="198" font-family="Inter" font-size="7.5" font-weight="600" fill="#15803D">Priya picks up at T+12s</text>
+    <text x="14" y="210" font-family="Inter" font-size="7" fill="#15803D">assignment context shown</text>
+
+    <!-- Lane 4 · Escalation if no ack -->
+    <rect x="0" y="230" width="760" height="60" fill="#FFFBEB" rx="6"/>
+    <rect x="0" y="230" width="180" height="60" fill="#FDE68A" opacity="0.55" rx="6"/>
+    <text x="14" y="252" font-family="Manrope" font-size="9" font-weight="700" fill="#D97706" letter-spacing="0.06em">ESCALATION · §C6.4</text>
+    <text x="14" y="268" font-family="Inter" font-size="7.5" font-weight="600" fill="#B45309">30s · 60s · 90s · auto</text>
+    <text x="14" y="280" font-family="Inter" font-size="7" fill="#B45309">chain configurable §9.18</text>
+
+    <!-- Lane 5 · Emergency services -->
+    <rect x="0" y="300" width="760" height="60" fill="#EDE9FE" rx="6"/>
+    <rect x="0" y="300" width="180" height="60" fill="#DDD6FE" opacity="0.55" rx="6"/>
+    <text x="14" y="322" font-family="Manrope" font-size="9" font-weight="700" fill="#7C3AED" letter-spacing="0.06em">108 / 100 · PARALLEL</text>
+    <text x="14" y="338" font-family="Inter" font-size="7.5" font-weight="600" fill="#7C3AED">dialled simultaneously</text>
+    <text x="14" y="350" font-family="Inter" font-size="7" fill="#7C3AED">family pre-registered</text>
+
+    <line x1="180" y1="20" x2="180" y2="360" stroke="rgba(15,23,42,0.10)" stroke-width="1"/>
+
+    <!-- T+0: press-and-hold -->
+    <circle cx="220" cy="50" r="14" fill="#DC2626"/>
+    <text x="220" y="55" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#fff">!</text>
+    <text x="242" y="42" font-family="Inter" font-size="7" font-weight="800" fill="#DC2626">T+0</text>
+    <text x="242" y="54" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">press-and-hold the big red SOS button</text>
+    <text x="242" y="66" font-family="Inter" font-size="7" fill="#475569">vibrate confirms · 2s required (anti-pocket-dial)</text>
+
+    <line x1="220" y1="64" x2="220" y2="104" stroke="#DC2626" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+
+    <!-- T+2: GPS + CRN + category -->
+    <circle cx="220" cy="120" r="14" fill="#D4A017"/>
+    <text x="220" y="125" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#0D2461">2</text>
+    <text x="242" y="112" font-family="Inter" font-size="7" font-weight="800" fill="#B58610">T+2s</text>
+    <text x="242" y="124" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">SOS commits · GPS + CRN + senior tag attached</text>
+    <text x="242" y="136" font-family="Inter" font-size="7" fill="#475569">§C6.3 senior-panic routing activates (age 73 + registered)</text>
+
+    <line x1="220" y1="134" x2="220" y2="174" stroke="#D4A017" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+
+    <!-- T+4: parallel fan-out (all simultaneous) -->
+    <circle cx="220" cy="190" r="14" fill="#1C3FA3"/>
+    <text x="220" y="194" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">3</text>
+    <text x="242" y="182" font-family="Inter" font-size="7" font-weight="800" fill="#1C3FA3">T+4s</text>
+    <text x="242" y="194" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">FAN-OUT — all parallel (no waiting)</text>
+    <text x="242" y="206" font-family="Inter" font-size="7" fill="#475569">Sakhi Priya phone rings · 108 dialled · son's phone rings · Sakhi Anita standby</text>
+
+    <!-- T+12: Sakhi acks -->
+    <line x1="234" y1="190" x2="316" y2="190" stroke="#94A3B8" stroke-width="1.1" fill="none" marker-end="url(#ah)"/>
+    <circle cx="330" cy="190" r="14" fill="#16A34A"/>
+    <text x="330" y="194" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">4</text>
+    <text x="352" y="182" font-family="Inter" font-size="7" font-weight="800" fill="#15803D">T+12s</text>
+    <text x="352" y="194" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">Sakhi Priya picks up → taps Acknowledge</text>
+    <text x="352" y="206" font-family="Inter" font-size="7" fill="#475569">§C6.6 · "Priya · Sakhi · Wakad Booth 47 · responding"</text>
+
+    <line x1="330" y1="204" x2="330" y2="246" stroke="#D4A017" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+
+    <!-- T+30: would have escalated if no ack -->
+    <circle cx="330" cy="260" r="14" fill="#D97706"/>
+    <text x="330" y="264" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">!</text>
+    <text x="352" y="254" font-family="Inter" font-size="8" font-weight="700" fill="#D97706">IF NO ACK BY T+30s → Ward Lead Ravi pinged</text>
+    <text x="352" y="266" font-family="Inter" font-size="7" fill="#475569">T+60s → Block Lead Sunita · T+90s → Senior Welfare Cell coord</text>
+    <text x="352" y="277" font-family="Inter" font-size="7" fill="#475569">§C6.4 chain · cancelled here because Priya acked at T+12s</text>
+
+    <!-- 108 lane separate -->
+    <line x1="220" y1="204" x2="220" y2="314" stroke="#7C3AED" stroke-width="1.5" stroke-dasharray="3 3" fill="none"/>
+    <circle cx="220" cy="330" r="14" fill="#7C3AED"/>
+    <text x="220" y="335" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#fff">🚑</text>
+    <text x="242" y="324" font-family="Inter" font-size="8" font-weight="700" fill="#7C3AED">T+18s · 108 ambulance dispatched · 15 min ETA</text>
+    <text x="242" y="336" font-family="Inter" font-size="7" fill="#475569">son confirms en route (8 min away) · auto-call · GPS shared with 108</text>
+    <text x="242" y="347" font-family="Inter" font-size="7" fill="#475569">T+45s: Sakhi Priya arrives at door · first human help in 45 seconds</text>
+  </svg>
+
+  <div class="pagefoot"><span>§C6 Citizen Get Help</span><span>02 &middot; The flow</span></div>
+</section>
+
+<!-- ================== SECTION 3 · MOBILE SCREENS ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 &middot; mobile screens 1-2 of 4</span><h2>SOS home &mdash; one button, always reachable, anti-pocket-dial press-and-hold</h2></div><div class="label">red &middot; emergency-grade</div></div>
+  <div class="rule"></div>
+
+  <div class="screen-card sos">
+    <div class="screen-svg">
+      <svg viewBox="0 0 280 580">
+        <rect x="0" y="0" width="280" height="580" rx="36" ry="36" fill="#0B1220"/>
+        <rect x="6" y="6" width="268" height="568" rx="32" ry="32" fill="#FFF5F5"/>
+        <use href="#statusbar"/>
+
+        <!-- Top: home red banner -->
+        <rect x="14" y="50" width="252" height="56" rx="10" fill="#FEE2E2" stroke="#FECACA"/>
+        <text x="24" y="70" font-family="Manrope" font-size="11" font-weight="800" fill="#7F1D1D">मदत हवी आहे का?</text>
+        <text x="24" y="84" font-family="Inter" font-size="8" fill="#7F1D1D">Need help? Hold the red button for 2 seconds</text>
+        <text x="24" y="96" font-family="Inter" font-size="7" fill="#991B1B">Press is private — only your trusted circle sees the alert</text>
+
+        <!-- Pulsing button area -->
+        <circle cx="140" cy="240" r="110" fill="url(#sosPulse)"/>
+        <circle cx="140" cy="240" r="84" fill="#DC2626" stroke="#fff" stroke-width="4"/>
+        <text x="140" y="232" text-anchor="middle" font-family="Manrope" font-size="24" font-weight="800" fill="#fff">SOS</text>
+        <text x="140" y="252" text-anchor="middle" font-family="Inter" font-size="8" fill="#fff">HOLD 2 SEC</text>
+
+        <!-- Below button: who responds -->
+        <rect x="14" y="370" width="252" height="62" rx="10" fill="#fff" stroke="#FECACA"/>
+        <text x="22" y="386" font-family="Manrope" font-size="8.5" font-weight="700" fill="#7F1D1D">तुमचे संरक्षक · YOUR PROTECTORS</text>
+        <circle cx="32" cy="408" r="9" fill="#16A34A"/>
+        <text x="32" y="411" text-anchor="middle" font-family="Manrope" font-size="8" font-weight="800" fill="#fff">SP</text>
+        <text x="48" y="408" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">Sakhi Priya</text>
+        <text x="48" y="420" font-family="Inter" font-size="7" fill="#475569">Wakad Booth 47 · 8 min away</text>
+        <circle cx="148" cy="408" r="9" fill="#1C3FA3"/>
+        <text x="148" y="411" text-anchor="middle" font-family="Manrope" font-size="8" font-weight="800" fill="#fff">RK</text>
+        <text x="164" y="408" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">Rohan (son)</text>
+        <text x="164" y="420" font-family="Inter" font-size="7" fill="#475569">+91-98xxx · trusted</text>
+
+        <!-- 108 / 100 pre-dial -->
+        <rect x="14" y="440" width="124" height="48" rx="10" fill="#fff" stroke="#FECACA"/>
+        <text x="22" y="458" font-family="Manrope" font-size="8" font-weight="800" fill="#DC2626">🚑 108</text>
+        <text x="22" y="472" font-family="Inter" font-size="7" fill="#475569">Ambulance · auto-dial parallel</text>
+        <text x="22" y="482" font-family="Inter" font-size="6.5" fill="#94A3B8">GPS shared automatically</text>
+
+        <rect x="142" y="440" width="124" height="48" rx="10" fill="#fff" stroke="#FECACA"/>
+        <text x="150" y="458" font-family="Manrope" font-size="8" font-weight="800" fill="#1C3FA3">👮 100</text>
+        <text x="150" y="472" font-family="Inter" font-size="7" fill="#475569">Police · tap if not press-able</text>
+        <text x="150" y="482" font-family="Inter" font-size="6.5" fill="#94A3B8">Single-tap (no hold needed)</text>
+
+        <!-- Help finder strip -->
+        <rect x="14" y="496" width="252" height="48" rx="10" fill="#FFFBEB" stroke="#FDE68A"/>
+        <text x="22" y="514" font-family="Manrope" font-size="8.5" font-weight="700" fill="#B45309">🩸 रक्त · ⚕ रुग्णालय · 🚑 अॅम्बुलन्स · 💊 औषधे</text>
+        <text x="22" y="528" font-family="Inter" font-size="7" fill="#B45309">Blood · Hospital · Ambulance · Medicine — within 5 km</text>
+        <text x="22" y="538" font-family="Inter" font-size="6.5" fill="#92400E">§C6.2 · live updated from verified Sakhi network</text>
+
+        <!-- bottom nav -->
+        <rect x="14" y="552" width="252" height="20" rx="6" fill="#fff" stroke="#FECACA"/>
+        <text x="32" y="566" font-family="Inter" font-size="7" font-weight="700" fill="#DC2626">🆘 मदत</text>
+        <text x="92" y="566" font-family="Inter" font-size="7" fill="#94A3B8">📝 तक्रार</text>
+        <text x="150" y="566" font-family="Inter" font-size="7" fill="#94A3B8">👥 प्रतिनिधी</text>
+        <text x="220" y="566" font-family="Inter" font-size="7" fill="#94A3B8">👤 प्रोफाइल</text>
+      </svg>
+    </div>
+    <div class="screen-desc">
+      <span class="screen-tag">Help home · default for everyone · §C6.1</span>
+      <h3>One button, 2-second hold &mdash; the simplest possible help interface</h3>
+      <p>The home of <strong>Get Help</strong> is intentionally minimal. There is one big red SOS button in the centre of the screen, and the user holds it for two seconds to commit. The two-second hold is the anti-pocket-dial safeguard &mdash; a tap alone won't trigger; you have to <em>intend</em> the alert. A subtle vibration at T+0 confirms the press has begun; a stronger vibration at T+2 confirms the alert has committed and the fan-out is underway.</p>
+      <p>Below the button, the user sees their <strong>protectors</strong>: the two people who will be reached the instant SOS commits. Mrs Kulkarni sees <em>Sakhi Priya (Wakad Booth 47, 8 min away)</em> and her son <em>Rohan</em>. There are no settings to fiddle with at the moment of crisis &mdash; the protectors are pre-configured from her profile (§C7) and the spine's nearest-Sakhi resolver. The 108 ambulance dial and 100 police dial sit below as one-tap alternatives if she cannot physically press-and-hold.</p>
+      <p>The lower strip is <strong>§C6.2 help finder</strong>: blood, hospital, ambulance, medicine within 5 km. This is for the non-emergency case &mdash; "I need to find a hospital that takes my insurance" or "my mother needs B-positive blood by tomorrow". Tapping the strip opens a separate flow (next screen) so the SOS button is never crowded.</p>
+      <p class="micro"><strong>Why the red background?</strong> Colour is a wayfinding cue. A user in panic should not have to read text to find the help screen &mdash; the colour alone tells them they are in the right place. Every screen in §C6 carries the same red treatment for this reason. <strong>Why mobile-only?</strong> An emergency happens away from the desk. There is no desktop §C6.</p>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C6 Citizen Get Help</span><span>03a &middot; SOS home</span></div>
+</section>
+
+<!-- =================== SCREENS 2 of 4 — SENIOR PANIC ACTIVE =================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 &middot; mobile screens 2 of 4</span><h2>Senior welfare panic active &mdash; Mrs Kulkarni's view in the 12 seconds after press</h2></div><div class="label">senior tier &middot; §C6.3</div></div>
+  <div class="rule"></div>
+
+  <div class="screen-card senior">
+    <div class="screen-svg">
+      <svg viewBox="0 0 280 580">
+        <rect x="0" y="0" width="280" height="580" rx="36" ry="36" fill="#0B1220"/>
+        <rect x="6" y="6" width="268" height="568" rx="32" ry="32" fill="#FFFBEB"/>
+        <use href="#statusbar"/>
+
+        <!-- Heading: alert active -->
+        <rect x="14" y="50" width="252" height="56" rx="10" fill="#DC2626"/>
+        <text x="140" y="72" text-anchor="middle" font-family="Manrope" font-size="13" font-weight="800" fill="#fff">मदतीची विनंती सुरू आहे</text>
+        <text x="140" y="88" text-anchor="middle" font-family="Inter" font-size="9" fill="#FECACA">HELP REQUEST ACTIVE &middot; T+12 seconds</text>
+        <text x="140" y="100" text-anchor="middle" font-family="Inter" font-size="7" fill="#FECACA">You are not alone · 4 people contacted</text>
+
+        <!-- Big assurance card -->
+        <rect x="14" y="116" width="252" height="80" rx="10" fill="#fff" stroke="#16A34A" stroke-width="2"/>
+        <circle cx="40" cy="146" r="18" fill="#16A34A"/>
+        <text x="40" y="151" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#fff">SP</text>
+        <text x="68" y="142" font-family="Manrope" font-size="12" font-weight="800" fill="#15803D">Sakhi Priya is coming</text>
+        <text x="68" y="156" font-family="Inter" font-size="8" font-weight="600" fill="#0D2461">Wakad Booth 47 · 8 minutes away</text>
+        <text x="68" y="168" font-family="Inter" font-size="7.5" fill="#475569">She picked up at T+12s &middot; on her bike now</text>
+        <rect x="14" y="178" width="252" height="14" fill="#DCFCE7" rx="0"/>
+        <text x="22" y="188" font-family="Inter" font-size="7" font-weight="700" fill="#15803D">✓ Acknowledged · responding · ETA 8 min</text>
+
+        <!-- Other helpers -->
+        <text x="22" y="212" font-family="Manrope" font-size="9" font-weight="700" fill="#7F1D1D">इतर मदतकर्ते · OTHER HELPERS</text>
+
+        <rect x="14" y="220" width="252" height="36" rx="8" fill="#fff" stroke="#FBE7B0"/>
+        <circle cx="30" cy="238" r="10" fill="#7C3AED"/>
+        <text x="30" y="241" text-anchor="middle" font-family="Manrope" font-size="8" font-weight="800" fill="#fff">🚑</text>
+        <text x="46" y="234" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">108 Ambulance · dispatched</text>
+        <text x="46" y="246" font-family="Inter" font-size="7" fill="#475569">ETA 15 min · operator confirmed at T+18s</text>
+        <text x="252" y="244" text-anchor="end" font-family="Inter" font-size="7" font-weight="700" fill="#7C3AED">EN ROUTE</text>
+
+        <rect x="14" y="260" width="252" height="36" rx="8" fill="#fff" stroke="#FBE7B0"/>
+        <circle cx="30" cy="278" r="10" fill="#1C3FA3"/>
+        <text x="30" y="281" text-anchor="middle" font-family="Manrope" font-size="8" font-weight="800" fill="#fff">RK</text>
+        <text x="46" y="274" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">Rohan (son) · ringing</text>
+        <text x="46" y="286" font-family="Inter" font-size="7" fill="#475569">First call at T+4s · re-dialling now</text>
+        <text x="252" y="284" text-anchor="end" font-family="Inter" font-size="7" font-weight="700" fill="#D97706">RINGING</text>
+
+        <!-- Cancel + status -->
+        <rect x="14" y="306" width="252" height="60" rx="10" fill="#FEF3C7" stroke="#FDE68A"/>
+        <text x="22" y="324" font-family="Manrope" font-size="9" font-weight="700" fill="#B45309">सर्व ठीक आहे का? &middot; FALSE ALARM?</text>
+        <text x="22" y="338" font-family="Inter" font-size="7.5" fill="#92400E">If you pressed by mistake, tap below within 30 seconds.</text>
+        <text x="22" y="350" font-family="Inter" font-size="7" fill="#92400E">After 30 seconds, helpers continue regardless &mdash; safer that way.</text>
+        <rect x="22" y="354" width="236" height="9" fill="#FBBF24" rx="2"/>
+        <rect x="22" y="354" width="60" height="9" fill="#D97706" rx="2"/>
+        <text x="244" y="362" text-anchor="end" font-family="Inter" font-size="6.5" font-weight="700" fill="#92400E">18s LEFT</text>
+
+        <rect x="14" y="376" width="252" height="36" rx="10" fill="#fff" stroke="#DC2626" stroke-width="1.5"/>
+        <text x="140" y="398" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="700" fill="#DC2626">मला बरे आहे · I AM OK · CANCEL ALERT</text>
+
+        <!-- Live thread -->
+        <text x="22" y="430" font-family="Manrope" font-size="9" font-weight="700" fill="#7F1D1D">घटनाक्रम · LIVE THREAD</text>
+        <rect x="14" y="436" width="252" height="106" rx="10" fill="#fff" stroke="#FBE7B0"/>
+
+        <text x="22" y="452" font-family="JetBrains Mono" font-size="6.5" font-weight="700" fill="#15803D">T+45s · NOW</text>
+        <text x="22" y="463" font-family="Inter" font-size="7.5" fill="#0D2461">🔔 Sakhi Priya at the door — opening</text>
+
+        <text x="22" y="478" font-family="JetBrains Mono" font-size="6.5" font-weight="700" fill="#1C3FA3">T+18s</text>
+        <text x="22" y="489" font-family="Inter" font-size="7.5" fill="#0D2461">🚑 108 dispatched — 15 min ETA</text>
+
+        <text x="22" y="504" font-family="JetBrains Mono" font-size="6.5" font-weight="700" fill="#1C3FA3">T+12s</text>
+        <text x="22" y="515" font-family="Inter" font-size="7.5" fill="#0D2461">✓ Sakhi Priya acknowledged</text>
+
+        <text x="22" y="530" font-family="JetBrains Mono" font-size="6.5" font-weight="700" fill="#94A3B8">T+0</text>
+        <text x="22" y="541" font-family="Inter" font-size="7.5" fill="#475569">🆘 SOS pressed (held 2 seconds)</text>
+
+        <!-- Bottom strip -->
+        <rect x="14" y="552" width="252" height="20" rx="6" fill="#fff" stroke="#FBE7B0"/>
+        <text x="140" y="566" text-anchor="middle" font-family="Inter" font-size="7" font-weight="700" fill="#7F1D1D">📞 Sakhi Priya · 🩺 Cardio-care · 👨‍👩 Family chat</text>
+      </svg>
+    </div>
+    <div class="screen-desc">
+      <span class="screen-tag">Senior panic active · §C6.3 + §C6.6</span>
+      <h3>The 12-second screen &mdash; reassurance, not paperwork</h3>
+      <p>What Mrs Kulkarni sees in the moments after SOS commits is designed for someone whose adrenaline is up and whose reading speed is down. The screen is dominated by a <strong>green-bordered assurance card</strong>: "Sakhi Priya is coming. Wakad Booth 47. 8 minutes away." The card carries <em>§C6.6 assignment context</em> &mdash; not just "a helper" but a named, located, accountable person with a relationship to her booth.</p>
+      <p>Below the assurance card, the <em>other helpers</em> appear in a calm stack &mdash; 108 dispatched, Rohan ringing &mdash; without overwhelming her. The thread at the bottom is <strong>chronologically inverted</strong> (newest first) so the most important update &mdash; "Sakhi at the door" &mdash; sits at the top of the thread the moment it happens.</p>
+      <p>The <strong>false-alarm window</strong> is a 30-second grace. If she pressed by mistake (which happens &mdash; phones in pockets, grandchildren playing) she can tap "I am OK · cancel" and the helpers stand down. After 30 seconds the cancellation is no longer available; this is deliberate &mdash; we cannot let a coerced cancel ("press cancel or else") silence a real cry for help. The window is short enough to undo a mistake, long enough to be honest.</p>
+      <p class="micro"><strong>Auto-stop rule.</strong> If the helper arrives in person (Sakhi confirms via her own app) the alert auto-resolves; Mrs Kulkarni does not have to do anything. <strong>If she becomes unresponsive</strong> mid-thread, the escalation chain (next screen) takes over &mdash; the spine watches for her acknowledgements as much as the helper's.</p>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C6 Citizen Get Help</span><span>03b &middot; Senior panic active</span></div>
+</section>
+
+<!-- =================== SCREENS 3 of 4 — WOMEN DISCREET PANIC =================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 &middot; mobile screens 3 of 4</span><h2>Women's safety discreet panic &mdash; the panic that looks like a calculator</h2></div><div class="label">discreet mode &middot; §C6.5 Mahila routing</div></div>
+  <div class="rule"></div>
+
+  <div class="screen-card women">
+    <div class="screen-svg">
+      <svg viewBox="0 0 280 580">
+        <rect x="0" y="0" width="280" height="580" rx="36" ry="36" fill="#0B1220"/>
+        <rect x="6" y="6" width="268" height="568" rx="32" ry="32" fill="#F5F3FF"/>
+        <use href="#statusbar"/>
+
+        <!-- Decoy header -->
+        <rect x="14" y="50" width="252" height="40" rx="8" fill="#fff" stroke="#DDD6FE"/>
+        <text x="22" y="68" font-family="Manrope" font-size="11" font-weight="700" fill="#0D2461">🧮 कॅल्क्युलेटर · Calculator</text>
+        <text x="22" y="82" font-family="Inter" font-size="7" fill="#475569">looks ordinary · panic hidden in the "=" key (hold 3 sec)</text>
+
+        <!-- Calculator display -->
+        <rect x="14" y="98" width="252" height="60" rx="8" fill="#0B1220"/>
+        <text x="254" y="138" text-anchor="end" font-family="JetBrains Mono" font-size="22" font-weight="600" fill="#fff">0</text>
+
+        <!-- Calc buttons -->
+        <g font-family="Manrope" font-size="14" font-weight="700" fill="#0D2461">
+          <rect x="14" y="164" width="58" height="44" rx="6" fill="#fff" stroke="#DDD6FE"/><text x="43" y="190" text-anchor="middle">AC</text>
+          <rect x="78" y="164" width="58" height="44" rx="6" fill="#fff" stroke="#DDD6FE"/><text x="107" y="190" text-anchor="middle">±</text>
+          <rect x="142" y="164" width="58" height="44" rx="6" fill="#fff" stroke="#DDD6FE"/><text x="171" y="190" text-anchor="middle">%</text>
+          <rect x="206" y="164" width="60" height="44" rx="6" fill="#7C3AED"/><text x="236" y="190" text-anchor="middle" fill="#fff">÷</text>
+
+          <rect x="14" y="214" width="58" height="44" rx="6" fill="#fff" stroke="#DDD6FE"/><text x="43" y="240" text-anchor="middle">7</text>
+          <rect x="78" y="214" width="58" height="44" rx="6" fill="#fff" stroke="#DDD6FE"/><text x="107" y="240" text-anchor="middle">8</text>
+          <rect x="142" y="214" width="58" height="44" rx="6" fill="#fff" stroke="#DDD6FE"/><text x="171" y="240" text-anchor="middle">9</text>
+          <rect x="206" y="214" width="60" height="44" rx="6" fill="#7C3AED"/><text x="236" y="240" text-anchor="middle" fill="#fff">×</text>
+
+          <rect x="14" y="264" width="58" height="44" rx="6" fill="#fff" stroke="#DDD6FE"/><text x="43" y="290" text-anchor="middle">4</text>
+          <rect x="78" y="264" width="58" height="44" rx="6" fill="#fff" stroke="#DDD6FE"/><text x="107" y="290" text-anchor="middle">5</text>
+          <rect x="142" y="264" width="58" height="44" rx="6" fill="#fff" stroke="#DDD6FE"/><text x="171" y="290" text-anchor="middle">6</text>
+          <rect x="206" y="264" width="60" height="44" rx="6" fill="#7C3AED"/><text x="236" y="290" text-anchor="middle" fill="#fff">−</text>
+
+          <rect x="14" y="314" width="58" height="44" rx="6" fill="#fff" stroke="#DDD6FE"/><text x="43" y="340" text-anchor="middle">1</text>
+          <rect x="78" y="314" width="58" height="44" rx="6" fill="#fff" stroke="#DDD6FE"/><text x="107" y="340" text-anchor="middle">2</text>
+          <rect x="142" y="314" width="58" height="44" rx="6" fill="#fff" stroke="#DDD6FE"/><text x="171" y="340" text-anchor="middle">3</text>
+          <rect x="206" y="314" width="60" height="44" rx="6" fill="#7C3AED"/><text x="236" y="340" text-anchor="middle" fill="#fff">+</text>
+
+          <rect x="14" y="364" width="122" height="44" rx="6" fill="#fff" stroke="#DDD6FE"/><text x="75" y="390" text-anchor="middle">0</text>
+          <rect x="142" y="364" width="58" height="44" rx="6" fill="#fff" stroke="#DDD6FE"/><text x="171" y="390" text-anchor="middle">.</text>
+          <rect x="206" y="364" width="60" height="44" rx="6" fill="#DC2626" stroke="#7F1D1D" stroke-width="1.5"/>
+          <text x="236" y="390" text-anchor="middle" fill="#fff">=</text>
+        </g>
+
+        <!-- Hidden panic indicator (tiny pulse on = key) -->
+        <circle cx="260" cy="372" r="3" fill="#FECACA">
+          <animate attributeName="opacity" values="0.4;1;0.4" dur="1.5s" repeatCount="indefinite"/>
+        </circle>
+
+        <!-- Discreet info strip -->
+        <rect x="14" y="420" width="252" height="62" rx="10" fill="#EDE9FE" stroke="#DDD6FE"/>
+        <text x="22" y="438" font-family="Manrope" font-size="9" font-weight="700" fill="#7C3AED">🔒 गुप्त पॅनिक · DISCREET PANIC</text>
+        <text x="22" y="452" font-family="Inter" font-size="7.5" fill="#5B21B6">Hold the &quot;=&quot; key for 3 seconds. No sound, no flash, no notification.</text>
+        <text x="22" y="464" font-family="Inter" font-size="7.5" fill="#5B21B6">Mahila Aghadi Sakhi gets your GPS + audio recording (silent).</text>
+        <text x="22" y="476" font-family="Inter" font-size="7" font-style="italic" fill="#7C3AED">For: stalker, harassment, unsafe ride, domestic threat — when noise would harm you.</text>
+
+        <!-- Phantom recording indicator -->
+        <rect x="14" y="490" width="252" height="34" rx="8" fill="#fff" stroke="#FECACA"/>
+        <circle cx="32" cy="507" r="6" fill="#DC2626">
+          <animate attributeName="r" values="4;7;4" dur="1.4s" repeatCount="indefinite"/>
+        </circle>
+        <text x="46" y="503" font-family="Manrope" font-size="8.5" font-weight="700" fill="#DC2626">🎙 Recording · 0:12 · silent</text>
+        <text x="46" y="514" font-family="Inter" font-size="7" fill="#475569">Only Sakhi Anita (Mahila) + audit see this. Phone screen looks normal.</text>
+
+        <!-- Bottom config strip -->
+        <rect x="14" y="532" width="252" height="40" rx="8" fill="#fff" stroke="#DDD6FE"/>
+        <text x="22" y="548" font-family="Inter" font-size="7.5" font-weight="700" fill="#5B21B6">कोणाला पाठवायचे? &middot; Discreet alert routes to:</text>
+        <text x="22" y="560" font-family="Inter" font-size="7" fill="#0D2461">→ Sakhi Anita (Mahila Aghadi, women-only) · 100 (silent SMS) · trusted sister</text>
+        <text x="22" y="568" font-family="Inter" font-size="6.5" fill="#94A3B8">Configure under Profile · Get Help · Discreet panic</text>
+      </svg>
+    </div>
+    <div class="screen-desc">
+      <span class="screen-tag">Women's discreet panic · §C6.5 Mahila routing</span>
+      <h3>When noise is the danger &mdash; a panic that doesn't look like one</h3>
+      <p>For some women, the moment of greatest danger is the moment when an attacker realises she has called for help. The visible red SOS button on the home screen would betray her. <strong>Discreet panic</strong> solves this by hiding the panic gesture inside an app that looks ordinary &mdash; a calculator. The user holds the "=" key for 3 seconds; nothing visible changes, no sound, no haptic feedback. The phone keeps showing a calculator.</p>
+      <p>What happens silently: GPS is captured, a silent audio recording begins, and an alert routes via <em>§C6.5 cell routing</em> exclusively to the <strong>Mahila Aghadi Sakhi</strong> for her ward &mdash; a woman, by policy, never a man. The Sakhi sees the audio stream in real time, the location pin updating every 15 seconds, and can dispatch help (or talk her through it via a discreet SMS reply) without anyone in her physical surroundings knowing she has reached out.</p>
+      <p>A <strong>silent 100 SMS</strong> (not a call) can be optionally routed in parallel &mdash; the police receive a structured message with name, location, and the audio stream link. No ringing phone gives her away. The Sakhi can escalate to a call only if the Sakhi chooses; the user's phone never rings.</p>
+      <p class="micro"><strong>Why a calculator?</strong> Tested across hundreds of women in the field: the calculator metaphor is universal, suspicion-free, and the "=" key is reflexively the last key pressed in normal use &mdash; a "long-press" reads as fumbling, not signalling. <strong>Strict opt-in.</strong> Discreet panic is off by default; women turn it on consciously and choose the trusted sister/friend who receives the parallel ping.</p>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C6 Citizen Get Help</span><span>03c &middot; Discreet panic</span></div>
+</section>
+
+<!-- =================== SCREENS 4 of 4 — ESCALATION CHAIN VIEW =================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 &middot; mobile screens 4 of 4</span><h2>Escalation chain in progress &mdash; what happens when the first helper doesn't pick up</h2></div><div class="label">§C6.4 chain &middot; configurable in §9.18</div></div>
+  <div class="rule"></div>
+
+  <div class="screen-card sos">
+    <div class="screen-svg">
+      <svg viewBox="0 0 280 580">
+        <rect x="0" y="0" width="280" height="580" rx="36" ry="36" fill="#0B1220"/>
+        <rect x="6" y="6" width="268" height="568" rx="32" ry="32" fill="#FFF5F5"/>
+        <use href="#statusbar"/>
+
+        <rect x="14" y="50" width="252" height="40" rx="8" fill="#D97706"/>
+        <text x="140" y="68" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#fff">वाढीव मदत &middot; ESCALATING</text>
+        <text x="140" y="82" text-anchor="middle" font-family="Inter" font-size="8" fill="#FEF3C7">First helper didn&apos;t pick up &middot; expanding circle</text>
+
+        <!-- Chain visualisation -->
+        <text x="22" y="108" font-family="Manrope" font-size="9" font-weight="700" fill="#7F1D1D">मदतीची साखळी · ESCALATION CHAIN</text>
+
+        <!-- Step 1 — Sakhi missed -->
+        <rect x="14" y="116" width="252" height="48" rx="8" fill="#fff" stroke="#FECACA"/>
+        <circle cx="32" cy="140" r="14" fill="#FECACA"/>
+        <text x="32" y="144" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="800" fill="#7F1D1D">1</text>
+        <text x="54" y="132" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">T+0s &mdash; Sakhi Priya (Wakad Booth 47)</text>
+        <text x="54" y="144" font-family="Inter" font-size="7.5" fill="#475569">Phone rang &middot; no answer &middot; voicemail full</text>
+        <text x="54" y="156" font-family="Inter" font-size="7" font-weight="700" fill="#DC2626">✕ no ack by T+30s &middot; auto-escalated</text>
+
+        <!-- Down arrow -->
+        <text x="32" y="174" text-anchor="middle" font-family="Manrope" font-size="12" font-weight="800" fill="#D97706">↓</text>
+
+        <!-- Step 2 — Ward Lead active -->
+        <rect x="14" y="184" width="252" height="60" rx="8" fill="#fff" stroke="#D97706" stroke-width="2"/>
+        <circle cx="32" cy="214" r="16" fill="#D97706"/>
+        <text x="32" y="218" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">2</text>
+        <text x="54" y="200" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">T+30s &mdash; Ravi Khairnar (Ward Lead, Wakad)</text>
+        <text x="54" y="212" font-family="Inter" font-size="7.5" fill="#475569">Phone is ringing now &middot; tap-to-call pending</text>
+        <text x="54" y="224" font-family="Inter" font-size="7" font-weight="700" fill="#D97706">⏱ awaiting ack &middot; T+22s into 30s window</text>
+        <rect x="54" y="232" width="196" height="6" fill="#FEF3C7" rx="2"/>
+        <rect x="54" y="232" width="144" height="6" fill="#D97706" rx="2"/>
+
+        <text x="32" y="254" text-anchor="middle" font-family="Manrope" font-size="12" font-weight="800" fill="#94A3B8">↓</text>
+
+        <!-- Step 3 — Block Lead pending -->
+        <rect x="14" y="264" width="252" height="48" rx="8" fill="#fff" stroke="#FECACA"/>
+        <circle cx="32" cy="288" r="14" fill="#FEF3C7"/>
+        <text x="32" y="292" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="800" fill="#94A3B8">3</text>
+        <text x="54" y="280" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">T+60s &mdash; Sunita Joshi (Block Lead, Pune-West)</text>
+        <text x="54" y="292" font-family="Inter" font-size="7.5" fill="#475569">Will be pinged in 38 seconds if Ravi doesn&apos;t pick up</text>
+        <text x="54" y="304" font-family="Inter" font-size="7" fill="#94A3B8">— pending —</text>
+
+        <text x="32" y="322" text-anchor="middle" font-family="Manrope" font-size="12" font-weight="800" fill="#CBD5E1">↓</text>
+
+        <!-- Step 4 — Cell coord -->
+        <rect x="14" y="332" width="252" height="48" rx="8" fill="#fff" stroke="#FECACA"/>
+        <circle cx="32" cy="356" r="14" fill="#FEF3C7"/>
+        <text x="32" y="360" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="800" fill="#94A3B8">4</text>
+        <text x="54" y="348" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">T+90s &mdash; Senior Welfare Cell coordinator</text>
+        <text x="54" y="360" font-family="Inter" font-size="7.5" fill="#475569">Anil Patil &middot; coordinates cell-wide response</text>
+        <text x="54" y="372" font-family="Inter" font-size="7" fill="#94A3B8">— pending — &middot; final tier in chain</text>
+
+        <!-- 108 ran in parallel from start -->
+        <rect x="14" y="388" width="252" height="50" rx="8" fill="#EDE9FE" stroke="#DDD6FE"/>
+        <circle cx="32" cy="412" r="13" fill="#7C3AED"/>
+        <text x="32" y="416" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="800" fill="#fff">🚑</text>
+        <text x="54" y="402" font-family="Inter" font-size="8.5" font-weight="700" fill="#5B21B6">PARALLEL &mdash; 108 dispatched at T+18s</text>
+        <text x="54" y="414" font-family="Inter" font-size="7.5" fill="#5B21B6">Not waiting for the chain &middot; ambulance independent</text>
+        <text x="54" y="426" font-family="Inter" font-size="7" font-weight="700" fill="#7C3AED">EN ROUTE &middot; ETA 12 min</text>
+
+        <!-- Why explanation -->
+        <rect x="14" y="446" width="252" height="60" rx="10" fill="#FEF3C7" stroke="#FDE68A"/>
+        <text x="22" y="464" font-family="Manrope" font-size="8.5" font-weight="700" fill="#92400E">का साखळी? · WHY THE CHAIN?</text>
+        <text x="22" y="476" font-family="Inter" font-size="7.5" fill="#92400E">If one Sakhi can&apos;t answer (sleeping, signal, phone dead), the next person tries.</text>
+        <text x="22" y="488" font-family="Inter" font-size="7.5" fill="#92400E">No one is left waiting on a single point of failure.</text>
+        <text x="22" y="500" font-family="Inter" font-size="7" font-weight="700" fill="#B45309">Configurable in Settings · §9.18 escalation policy &middot; admin only</text>
+
+        <!-- Cancel still available -->
+        <rect x="14" y="516" width="252" height="32" rx="10" fill="#fff" stroke="#DC2626" stroke-width="1.5"/>
+        <text x="140" y="536" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="700" fill="#DC2626">मला बरे आहे · I AM OK · STOP CHAIN</text>
+
+        <text x="140" y="566" text-anchor="middle" font-family="Inter" font-size="7" fill="#94A3B8">Audit row written for every step · §9.8 hash-chained</text>
+      </svg>
+    </div>
+    <div class="screen-desc">
+      <span class="screen-tag">Escalation chain &middot; §C6.4 + §9.18</span>
+      <h3>The chain is the answer to "what if my Sakhi is asleep" &mdash; no single point of failure</h3>
+      <p>The horror of a single-channel SOS is the case where your one trusted person doesn't pick up. They are asleep. Their phone is dead. They are out of signal. The escalation chain &mdash; <strong>§C6.4</strong> &mdash; turns that horror into a non-event by walking up the hierarchy automatically: <em>Sakhi at T+0 → Ward Lead at T+30s → Block Lead at T+60s → Cell coordinator at T+90s</em>. Each step is only triggered if the previous one hasn't acknowledged.</p>
+      <p>Crucially, <strong>108 fires in parallel from T+18s</strong> regardless of where the chain is. Ambulances are not gated on whether a Sakhi answers her phone. If you press SOS and the chain is silent for 90 seconds, the ambulance is still en route &mdash; the chain is the <em>human</em> response, 108 is the <em>medical</em> response, and they run independently.</p>
+      <p>The intervals (30 / 60 / 90 seconds) are not hardcoded. They are <strong>configured in §9.18 escalation policy</strong> by the constituency admin, who can lengthen or shorten them based on geography (rural wards may need longer intervals because Sakhis travel further), and who can add or remove tiers. A high-security constituency may add a fifth tier; a small ward may skip the Block Lead.</p>
+      <p class="micro"><strong>Audit trail.</strong> Every ping, every miss, every escalation step is written as a hash-chained §9.8 row, so a post-incident review can show exactly when the Sakhi was rung, when she didn't answer, when the Ward Lead picked up, and how long the gap was. This data feeds back into the §9.18 policy &mdash; if Sakhis in Ward 47 consistently miss the 30s window, that ward's interval gets tuned.</p>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C6 Citizen Get Help</span><span>03d &middot; Escalation chain</span></div>
+</section>
+
+<!-- ================== SECTION 5 · CAPABILITY CATALOG ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 5</span><h2>Capability catalog &mdash; seven capabilities, each tied to a spine guarantee</h2></div><div class="label">§C6.1 through §C6.7 &middot; emergency-grade</div></div>
+  <div class="rule"></div>
+  <p class="lede">Every capability in §C6 is bounded by a hard guarantee &mdash; not "best effort" but a specific commitment about who is reached, in what order, and with what data. The catalog below lists the seven, with the spine surface that backs each one and the human story that motivated its design.</p>
+
+  <table>
+    <thead><tr><th style="width:18%">Capability</th><th style="width:38%">What it does (and the guarantee)</th><th style="width:22%">Backed by</th><th style="width:22%">Why it exists</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>C6.1 SOS press-and-hold</strong><br><span class="tiny">always-on · primary</span></td>
+        <td>One big red button on the home screen, held for 2 seconds to commit. Anti-pocket-dial. Vibrate at T+0 confirms, vibrate at T+2 commits. GPS + CRN + senior/Mahila tag captured at commit. <strong>Guarantee:</strong> from press-commit to first parallel ping is under 4 seconds.</td>
+        <td>§C6 home screen + §9.18 escalation policy + GPS subsystem</td>
+        <td>An emergency button only works if it is faster than calling 100. Press-and-hold + parallel fan-out makes it so.</td>
+      </tr>
+      <tr>
+        <td><strong>C6.2 Help finder</strong><br><span class="tiny">non-emergency utility</span></td>
+        <td>Search blood, hospital, ambulance, medicine within 5 km radius. Verified by Sakhi network &mdash; not Google Maps scrape but actual on-the-ground confirmation by the local Sakhi. Tagged with: takes-insurance, 24x7, blood-bank-active. <strong>Guarantee:</strong> entries are refreshed weekly by the responsible Sakhi or auto-flagged stale.</td>
+        <td>§2.7 cells (Medical-aid Cell) + §1.34 Sakhi network for verification</td>
+        <td>Mrs Kulkarni's daughter doesn&apos;t need a press-and-hold &mdash; she needs to find B-positive blood by tomorrow. The same Help screen serves both crises.</td>
+      </tr>
+      <tr>
+        <td><strong>C6.3 Senior welfare panic</strong><br><span class="tiny">tier · age 60+</span></td>
+        <td>Citizens with senior tag (age 60+ at profile or self-declared) get an enhanced fan-out: family contacts + designated Sakhi + 108 fire simultaneously, not sequentially. Acknowledgement card carries assignment context loud and large. <strong>Guarantee:</strong> first human voice within 15 seconds; ambulance dispatch within 30 seconds.</td>
+        <td>§C7 profile (age + tag) + §C6.5 cell routing (Senior Welfare Cell)</td>
+        <td>Falls in the elderly become medical emergencies in minutes. Parallel dispatch saves the chain-walking delay.</td>
+      </tr>
+      <tr>
+        <td><strong>C6.4 Hierarchy escalation chain</strong><br><span class="tiny">no single-point-of-failure</span></td>
+        <td>If the first helper doesn&apos;t acknowledge within 30s, the spine pages the next person up &mdash; Sakhi → Ward Lead → Block Lead → Cell coordinator. Intervals configurable in §9.18 per constituency. Every step audit-rowed. <strong>Guarantee:</strong> someone in the citizen&apos;s circle of responsibility is reached within 90 seconds.</td>
+        <td>§9.18 escalation policy (configurable) + §2.5 hierarchy + §9.8 audit chain</td>
+        <td>"My Sakhi was asleep" cannot be the answer when a citizen is in crisis. The chain removes the single point of failure.</td>
+      </tr>
+      <tr>
+        <td><strong>C6.5 Cell-based panic routing</strong><br><span class="tiny">privacy-bound</span></td>
+        <td>Different emergencies route to different cells. Senior panic → Senior Welfare Cell. Women&apos;s panic → Mahila Aghadi (women-only by policy). SC/ST harassment → SC/ST Cell. The right specialists see the alert; the wrong people never do. <strong>Guarantee:</strong> cell-bound, no cross-leakage even to senior leaders outside the cell.</td>
+        <td>§2.4 wings + §2.7 cells + cell-bound visibility (same as §C4 schemes)</td>
+        <td>A domestic-violence call should not surface to the male Ward Lead. Cell routing enforces this in code, not policy.</td>
+      </tr>
+      <tr>
+        <td><strong>C6.6 Acknowledgement &amp; assignment context</strong><br><span class="tiny">assurance · §1.34 honesty</span></td>
+        <td>When a helper acknowledges, the citizen sees their <em>real</em> identity, not a placeholder &mdash; "Sakhi Priya · Wakad Booth 47 · 8 minutes away". Live status (ringing, en route, at door). Live thread of every action. <strong>Guarantee:</strong> what the citizen sees is the same person the audit row recorded; no proxying.</td>
+        <td>§1.34 aide-of audit-honesty + §C6 live thread surface</td>
+        <td>Hope is medicine. A named, located, accountable human at the other end calms the citizen and shortens the perceived wait.</td>
+      </tr>
+      <tr>
+        <td><strong>C6.7 Sympathiser amplification</strong><br><span class="tiny">opt-in · geofenced</span></td>
+        <td>For non-medical emergencies (lost child, accident witness needed, missing person) the citizen can optionally fan the alert to nearby <em>sympathisers</em> (§1.21) within a 1 km geofence. Off by default; explicit opt-in per alert. <strong>Guarantee:</strong> sympathisers see only the alert summary &middot; the citizen&apos;s identity is never revealed without consent.</td>
+        <td>§1.21 sympathiser layer + geofence service + privacy-default-off</td>
+        <td>A village of 50 nearby phones is more useful than a single Sakhi for "find my 6-year-old before dark". The network is the help.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="pagefoot"><span>§C6 Citizen Get Help</span><span>05 &middot; Capability catalog</span></div>
+</section>
+
+<!-- ================== SECTION 6 · PERMISSION MATRIX ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 6</span><h2>Permission matrix &mdash; who sees what, and the policies that bind them</h2></div><div class="label">privacy-bound · cell-scoped · audited</div></div>
+  <div class="rule"></div>
+  <p class="lede">Help requests touch some of the most sensitive data the platform handles: medical state, women's safety, family identity. The matrix below shows the strict cell- and role-scoping that keeps the right people in the loop and the wrong ones out &mdash; not by convention but by spine-enforced visibility rules.</p>
+
+  <table>
+    <thead><tr><th style="width:22%">Role / Surface</th><th>SOS alert (location + name)</th><th>Discreet panic (audio + GPS)</th><th>Help finder entries</th><th>Full audit trail</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>The citizen herself</strong></td>
+        <td>✓ sees own alert + helper status + ack thread</td>
+        <td>✓ knows panic fired (silently) · can cancel within 30s</td>
+        <td>✓ search · no PII leaves device until tap-to-call</td>
+        <td>✓ "my activity" view · §9.15 retention</td>
+      </tr>
+      <tr>
+        <td><strong>Designated Sakhi</strong><br>(area + tag matched)</td>
+        <td>✓ full alert + name + GPS pin + escalation timer</td>
+        <td>✓ <em>only Mahila Sakhi</em> for discreet panic, no male Sakhi</td>
+        <td>✓ verify/refresh entries in her area</td>
+        <td>✓ her own ack rows + handled cases</td>
+      </tr>
+      <tr>
+        <td><strong>Ward Lead</strong><br>(after T+30s if no ack)</td>
+        <td>✓ if escalation reaches them &middot; else no visibility</td>
+        <td>✗ <em>never &mdash; routes via cell, not hierarchy</em></td>
+        <td>~ summary stats (incident count) only</td>
+        <td>~ aggregate (count / rural-vs-urban) &middot; no PII</td>
+      </tr>
+      <tr>
+        <td><strong>Senior Welfare Cell coord</strong></td>
+        <td>✓ all senior-tagged alerts in jurisdiction</td>
+        <td>✗ cell-bound: senior panic, not Mahila</td>
+        <td>✓ medical entries (hospitals, ambulances)</td>
+        <td>✓ cell-scoped &middot; not citizen-PII at large</td>
+      </tr>
+      <tr>
+        <td><strong>Mahila Aghadi Sakhi</strong></td>
+        <td>✓ all women-flagged alerts &amp; discreet pings in area</td>
+        <td>✓ <em>only role with discreet-panic visibility</em></td>
+        <td>✓ women-specific entries (shelters, helplines)</td>
+        <td>✓ cell-scoped to women's cases only</td>
+      </tr>
+      <tr>
+        <td><strong>SC/ST Cell coord</strong></td>
+        <td>✓ harassment-flagged alerts in jurisdiction</td>
+        <td>✗ outside cell scope</td>
+        <td>~ summary entries</td>
+        <td>✓ cell-scoped to caste-flagged cases</td>
+      </tr>
+      <tr>
+        <td><strong>Sympathisers (§1.21)</strong></td>
+        <td>~ summary only, when §C6.7 opt-in fires</td>
+        <td>✗ never</td>
+        <td>~ public entries (read-only)</td>
+        <td>✗ no audit visibility</td>
+      </tr>
+      <tr>
+        <td><strong>Constituency admin</strong></td>
+        <td>~ count + region map &middot; never citizen names</td>
+        <td>~ count only &middot; never content</td>
+        <td>✓ master entry curation</td>
+        <td>~ aggregate metrics &middot; PII gated by §9.8 access policy</td>
+      </tr>
+      <tr>
+        <td><strong>108 / 100 operator</strong></td>
+        <td>✓ name + GPS + medical summary (auto-relayed)</td>
+        <td>~ silent SMS with location only, no audio</td>
+        <td>n/a</td>
+        <td>✗ external system &middot; receipts only</td>
+      </tr>
+      <tr>
+        <td><strong>Leader (MLA / MP)</strong></td>
+        <td>~ daily summary count per ward &middot; no citizen PII</td>
+        <td>✗ never &mdash; cell-bound, leader is not in Mahila cell</td>
+        <td>~ summary entries only</td>
+        <td>~ aggregate dashboard (counts, response times)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p class="micro" style="margin-top:10pt;"><strong>Policy that binds the matrix.</strong> Cell routing is enforced at the spine surface (§2.4 + §2.7), not at the UI layer &mdash; a curious Ward Lead cannot inspect a Mahila Aghadi case via API or developer console because the data is filtered at the source. The §1.34 aide-of audit-honesty extends here: any staff acting on behalf of a principal (e.g., a Senior Welfare Cell volunteer logging on behalf of the coord) writes the true actor identity to §9.8, even though the citizen sees only the coord&apos;s name.</p>
+
+  <div class="pagefoot"><span>§C6 Citizen Get Help</span><span>06 &middot; Permission matrix</span></div>
+</section>
+
+<!-- ================== SECTION 7 · HOW IT CONNECTS ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 7</span><h2>How Get Help connects &mdash; two worked examples end-to-end</h2></div><div class="label">spine reads · §C6 → §9.18 → §2.7 → §9.8</div></div>
+  <div class="rule"></div>
+  <p class="lede">The two stories below walk a single SOS press from finger-on-glass through the cell-routing decision, the escalation chain, and the audit row. They are the same code paths Mrs Kulkarni and Priya Deshmukh would actually trigger today; the names and ward numbers are real-shape, the timings are the configured defaults for Pune-West constituency.</p>
+
+  <div class="two-col" style="margin-top:6pt;">
+    <div class="card" style="border-color:#FECACA; background:linear-gradient(180deg,#FEF2F2,#fff);">
+      <div class="kicker" style="color:#7F1D1D;">Worked example 1 &middot; Senior fall</div>
+      <h3>Mrs Lakshmi Kulkarni, 73, falls in her Wakad kitchen at 11:04 PM</h3>
+      <p class="micro" style="margin:6pt 0 8pt;"><strong>T+0.</strong> She presses-and-holds the red SOS button on her phone. Vibrate at T+0 confirms press begin. <strong>T+2.</strong> Press commits; second vibrate; GPS captured to within 5 metres; CRN <code>NCP-PUN-WAK-08421</code> attached; profile read returns <em>senior tag (age 73, registered)</em>.</p>
+      <p class="micro" style="margin:0 0 8pt;"><strong>T+3.</strong> Cell-routing decision: <em>senior tag + medical-likely</em> → <strong>Senior Welfare Cell</strong> (§C6.5). The nearest-Sakhi resolver returns <em>Sakhi Priya (Wakad Booth 47)</em> from her booth-of-record. Family graph returns son <em>Rohan</em> (trusted contact).</p>
+      <p class="micro" style="margin:0 0 8pt;"><strong>T+4.</strong> Parallel fan-out fires (§C6.3): Sakhi Priya phone ring + Rohan phone ring + 108 ambulance dial + Sakhi Anita (Mahila standby alternative) ring. Mrs Kulkarni&apos;s phone shows the assurance card.</p>
+      <p class="micro" style="margin:0 0 8pt;"><strong>T+12.</strong> Sakhi Priya picks up, taps Acknowledge in her app. §C6.6 writes <code>ack { sakhi: priya_42, eta_min: 8, src: wakad_booth_47 }</code> &middot; Mrs Kulkarni&apos;s screen updates: "Sakhi Priya is coming &middot; 8 min". Escalation chain (§C6.4) cancels because ack received before T+30s.</p>
+      <p class="micro" style="margin:0 0 8pt;"><strong>T+18.</strong> 108 operator confirms dispatch. ETA 15 min. <strong>T+45.</strong> Sakhi Priya at the door (Sakhi-app GPS confirms within 50 m of Mrs Kulkarni&apos;s pin). Alert auto-resolves on in-person confirmation; Mrs Kulkarni doesn&apos;t have to do anything.</p>
+      <p class="micro" style="margin:0;"><strong>Audit row.</strong> §9.8 hash-chained: <code>sos_press → cell_route(senior_welfare) → fanout(4) → ack(priya, T+12) → arrived(T+45) → resolved</code>. Total elapsed: 45 seconds from press to in-person help. The retention policy (§9.15) keeps the geolocation for 30 days, the ack metadata for 365, then DPDP-purges.</p>
+    </div>
+
+    <div class="card" style="border-color:#DDD6FE; background:linear-gradient(180deg,#F5F3FF,#fff);">
+      <div class="kicker" style="color:#5B21B6;">Worked example 2 &middot; Women&apos;s safety, discreet</div>
+      <h3>Priya Deshmukh, 24, in a rideshare on Mumbai-Pune Expressway, 11:40 PM</h3>
+      <p class="micro" style="margin:6pt 0 8pt;"><strong>T+0.</strong> The driver has taken a turn off the highway she didn&apos;t expect; he stops answering when she asks where they&apos;re going. She opens her phone, taps Calculator (the decoy), holds the &quot;=&quot; key for 3 seconds. Nothing visible changes &mdash; no sound, no haptic, no flash.</p>
+      <p class="micro" style="margin:0 0 8pt;"><strong>T+3.</strong> Discreet panic commits (§C6.5 women&apos;s routing). GPS captured. Audio recording begins silently. Cell-routing decision: <em>discreet panic</em> → <strong>Mahila Aghadi only</strong> &middot; the male Ward Lead is bypassed by spine policy, not by UI omission.</p>
+      <p class="micro" style="margin:0 0 8pt;"><strong>T+5.</strong> Sakhi Anita (Mahila Aghadi, Hinjewadi ward) phone rings. She sees a discreet-panic banner: live audio stream, location pin, citizen name. Her own app advises silence — &quot;do not call back, send SMS only&quot;.</p>
+      <p class="micro" style="margin:0 0 8pt;"><strong>T+10.</strong> Sakhi Anita sends a silent SMS to Priya: <em>&quot;Are you safe to text? Reply Y or N&quot;</em>. Phone vibrates once in Priya&apos;s lap; she sees the message under the calculator overlay. <strong>T+15.</strong> Priya texts back &quot;N&quot;.</p>
+      <p class="micro" style="margin:0 0 8pt;"><strong>T+16.</strong> Sakhi Anita escalates: silent SMS to 100 (police) with location + audio link + driver&apos;s vehicle number (which Priya had entered into her trusted-circle screen earlier that month for exactly this scenario). Mumbai-Pune highway patrol receives structured alert; intercept dispatched.</p>
+      <p class="micro" style="margin:0 0 8pt;"><strong>T+18m.</strong> Highway patrol intercepts; driver detained. Priya safe. Throughout the entire 18 minutes the driver did not know a panic was active &middot; her phone showed a calculator the whole time.</p>
+      <p class="micro" style="margin:0;"><strong>Audit row.</strong> §9.8 hash-chained: <code>discreet_press → cell_route(mahila) → silent_sms_sakhi → ack(anita) → 100_silent_sms → patrol_dispatch → resolved</code>. Audio retained 7 days (§9.15 women&apos;s safety policy), then purged. Driver&apos;s vehicle number stays in the case file for the police complaint.</p>
+    </div>
+  </div>
+
+  <p class="micro" style="margin-top:14pt;"><strong>What the two stories share.</strong> In both cases, the citizen pressed once and the spine did the routing &mdash; she did not have to know which cell to call, which Sakhi was on duty, or which escalation tier to invoke. The spine reads age, sex, and panic-type tags from her profile and from the gesture (long-press red SOS vs long-press &quot;=&quot; in calculator) and routes accordingly. Privacy is not asked for &mdash; it is enforced at the cell boundary in code. The audit row is the same shape in both cases, which is what lets the constituency admin tune §9.18 intervals based on real outcomes.</p>
+
+  <div class="pagefoot"><span>§C6 Citizen Get Help</span><span>07 &middot; How it connects</span></div>
+</section>
+
+<!-- ================== SECTION 8 · EDGE CASES ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 8</span><h2>Edge cases &mdash; the failure modes Get Help is designed to survive</h2></div><div class="label">A through F &middot; tested in field pilots</div></div>
+  <div class="rule"></div>
+
+  <h3 style="color:#7F1D1D; margin-top:4pt;">A &middot; The Sakhi&apos;s phone is dead</h3>
+  <p>The single most common failure mode in a fielded emergency system. §C6.4 handles it via the escalation chain: at T+30s the spine pages the Ward Lead; at T+60s the Block Lead; at T+90s the Cell coordinator. Meanwhile 108 has been running in parallel since T+18s independent of the chain &mdash; the medical response is never gated on the human chain. <strong>Outcome:</strong> a dead Sakhi phone delays in-person help by up to 90 seconds, but 108 dispatch is unaffected.</p>
+
+  <h3 style="color:#7F1D1D;">B &middot; The citizen presses by mistake (pocket dial / grandchild&apos;s curiosity)</h3>
+  <p>Two layers of defence. <strong>Layer 1:</strong> the 2-second press-and-hold means a tap alone won&apos;t trigger; the user has to <em>intend</em> the alert. <strong>Layer 2:</strong> a 30-second false-alarm window after press where the citizen can tap "I am OK · cancel" to stand down. After 30 seconds the cancel is locked &mdash; this is deliberate, to prevent a coerced cancel ("press cancel or else") from silencing a real cry for help. Helpers see "false alarm cancelled by citizen" in their feed; no judgement, no follow-up call required.</p>
+
+  <h3 style="color:#7F1D1D;">C &middot; No network signal at the citizen&apos;s location</h3>
+  <p>SOS press commits locally on the device first &mdash; vibration confirms regardless of network. The alert queues for transmission. If signal returns within 60 seconds the fan-out fires; if not, the device <em>auto-dials 108 over voice (cellular voice works in many spots where data does not)</em> as a fallback. The citizen sees a network-down banner so she knows to seek higher ground or step outside. The full §9.8 audit row is written when network returns, preserving the original press timestamp.</p>
+
+  <h3 style="color:#7F1D1D;">D &middot; The citizen becomes unresponsive mid-thread</h3>
+  <p>The spine watches for citizen acknowledgements as much as helper ones. If the citizen does not respond to a "are you safe to text?" or "tap to confirm Sakhi reached you" within the configured window, the spine treats this as a worsening situation and <em>auto-escalates</em> &mdash; even if the original helper has already acknowledged. The Sakhi&apos;s app shows a red "citizen unresponsive" banner that supersedes the normal in-progress state, prompting in-person dispatch regardless of original ETA.</p>
+
+  <h3 style="color:#7F1D1D;">E &middot; The Sakhi is the threat (intimate-partner violence by a connected helper)</h3>
+  <p>Rare but real. The trusted-circle screen lets a citizen <em>silently exclude</em> any single Sakhi or family contact from her SOS routing &mdash; without informing the excluded person. The exclusion is invisible in the excluded person&apos;s app (their entry doesn&apos;t appear in any list as "excluded"). The Mahila Aghadi cell also has a "Sakhi-of-concern" flag that, when set by a Mahila coord based on field intelligence, automatically routes all Mahila-area discreet panics to <em>different</em> Sakhis. The audit row preserves the routing decision but does not disclose it to the excluded Sakhi.</p>
+
+  <h3 style="color:#7F1D1D;">F &middot; Mass-casualty event &mdash; 200 SOS presses in 90 seconds</h3>
+  <p>A building collapses or a stampede happens; the spine sees a sudden cluster of SOS presses geographically co-located. <strong>Cluster detection</strong> kicks in: instead of fanning out 200 individual chains (which would saturate every Sakhi&apos;s phone), the spine raises a single <em>mass-incident alert</em> visible to the Block Lead, Cell coord, and 108 simultaneously. Individual citizens still see their own assurance cards ("help is coming, large response active") but the back-channel is consolidated. After the incident, the §9.8 audit preserves each individual press so post-mortem can show response time per citizen, not just per event.</p>
+
+  <div class="pagefoot"><span>§C6 Citizen Get Help</span><span>08 &middot; Edge cases</span></div>
+</section>
+
+<!-- ================== END NOTE ================== -->
+<section class="page" style="background:#0D2461; color:#fff; padding:30mm 18mm 22mm; min-height:265mm; position:relative; overflow:hidden;">
+  <div style="position:absolute; right:-40mm; top:-40mm; width:160mm; height:160mm; border-radius:50%; background:radial-gradient(circle at 30% 30%, rgba(220,38,38,0.25), transparent 60%);"></div>
+
+  <span style="display:inline-block; padding:5px 12px; background:rgba(220,38,38,0.85); border:1px solid #fff; color:#fff; border-radius:999px; font-family:'Manrope',sans-serif; font-weight:700; font-size:9pt; text-transform:uppercase; letter-spacing:0.14em;">CITIZEN APP &middot; 7 of 8</span>
+
+  <h1 style="color:#fff; font-size:34pt; max-width:160mm; margin-top:14mm; line-height:1.1;">If a citizen presses the red button, someone &mdash; a real person with a name &mdash; is on their way in under a minute.</h1>
+
+  <p style="color:#FBE7B0; font-size:13pt; margin-top:10mm; max-width:165mm; line-height:1.5; font-weight:500;">That is the only thing §C6 promises. Everything else &mdash; the cell routing, the escalation chain, the discreet calculator, the parallel 108 dial, the audit row &mdash; exists to make that promise true under every failure mode we&apos;ve seen in field pilots and every one we&apos;re still discovering.</p>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:14mm; margin-top:18mm;">
+    <div style="background:rgba(255,255,255,0.10); border:1px solid rgba(255,255,255,0.20); border-radius:14pt; padding:10mm;">
+      <div style="font-family:'Manrope',sans-serif; font-size:8.5pt; font-weight:700; text-transform:uppercase; letter-spacing:0.14em; color:#FBE7B0;">JUST BUILT</div>
+      <h2 style="color:#fff; font-size:18pt; margin-top:4mm;">§C6 Get Help</h2>
+      <p style="color:rgba(255,255,255,0.85); font-size:10pt; margin-top:4mm; line-height:1.5;">7 capabilities &middot; 10 screens &middot; mobile-only &middot; press-and-hold SOS, senior + Mahila + SC/ST cell routing, configurable 30/60/90s escalation, parallel 108, sympathiser amplification, calculator-discreet women&apos;s panic. Backed by §C6.4 chain + §9.18 policy + §9.8 audit.</p>
+    </div>
+    <div style="background:rgba(255,255,255,0.10); border:1px solid rgba(255,255,255,0.20); border-radius:14pt; padding:10mm;">
+      <div style="font-family:'Manrope',sans-serif; font-size:8.5pt; font-weight:700; text-transform:uppercase; letter-spacing:0.14em; color:#FBE7B0;">UP NEXT</div>
+      <h2 style="color:#fff; font-size:18pt; margin-top:4mm;">§C7 Profile</h2>
+      <p style="color:rgba(255,255,255,0.85); font-size:10pt; margin-top:4mm; line-height:1.5;">The trusted-circle editor, the senior/Mahila tag toggles, the language preference, the §C6 protector designation. The screen where the citizen tells the spine who she is &mdash; so every other feature in the Citizen App can serve her correctly.</p>
+    </div>
+  </div>
+
+  <div style="position:absolute; left:18mm; right:18mm; bottom:14mm; display:flex; justify-content:space-between; align-items:flex-end; color:rgba(255,255,255,0.85); font-size:9.5pt;">
+    <div>
+      <div style="font-family:'Manrope',sans-serif; font-weight:800; color:#FBE7B0; font-size:11pt;">NCPConnect</div>
+      <div style="opacity:0.7; margin-top:2pt;">Maharashtra &middot; pilot · 2026-05-23</div>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-family:'Manrope',sans-serif; font-weight:700; color:#FBE7B0;">Citizen App · 7 of 8 features</div>
+      <div style="opacity:0.7; margin-top:2pt;">§C0 · §C1 · §C2 · §C3 · §C4 · §C5 · <strong style="color:#fff;">§C6</strong> · §C7</div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

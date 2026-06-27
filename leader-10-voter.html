@@ -1,0 +1,1940 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NCPConnect — §10 Voter List Management · Feature Walkthrough</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+  :root{
+    --navy:#0D2461; --navy-2:#1C3FA3; --navy-3:#3358C9;
+    --gold:#D4A017; --gold-2:#B58610; --gold-bg:#FBE7B0; --gold-soft:#FFF5DC;
+    --green:#16A34A; --green-bg:#DCFCE7; --green-soft:#F0FDF4;
+    --amber:#D97706; --amber-bg:#FEF3C7; --amber-soft:#FFFBEB;
+    --red:#DC2626; --red-bg:#FEE2E2; --red-soft:#FEF2F2;
+    --teal:#0E7490; --teal-bg:#CFFAFE; --teal-soft:#ECFEFF;
+    --purple:#7C3AED; --purple-bg:#EDE9FE; --purple-soft:#F5F3FF;
+    --ink:#0B1220; --ink-2:#1F2937; --ink-3:#475569; --ink-4:#94A3B8;
+    --n0:#FFFFFF; --n50:#F8FAFC; --n100:#F1F5F9; --n200:#E2E8F0; --n300:#CBD5E1;
+  }
+  @page { size: A4; margin: 14mm 12mm; }
+  * { box-sizing: border-box; }
+  html,body{ margin:0; padding:0; color:var(--ink); font-family:'Inter',-apple-system,system-ui,sans-serif; font-size:10pt; line-height:1.5; }
+  h1,h2,h3,h4{ font-family:'Manrope',Inter,sans-serif; color:var(--navy); margin:0; letter-spacing:-0.01em; }
+  h1{ font-size:28pt; font-weight:800; line-height:1.1; }
+  h2{ font-size:18pt; font-weight:700; line-height:1.15; margin-bottom:5pt; }
+  h3{ font-size:12pt; font-weight:700; margin-bottom:4pt; }
+  h4{ font-size:11.5pt; font-weight:700; margin-bottom:3pt; color:var(--ink); }
+  p{ margin:0 0 7pt; }
+  strong{ font-weight:600; color:var(--ink); }
+  em{ color:var(--ink-2); font-style:normal; font-weight:500; }
+  code{ font-family:'JetBrains Mono',monospace; font-size:0.88em; background:var(--n100); padding:1px 5px; border-radius:4px; color:var(--navy); }
+  kbd{ font-family:'JetBrains Mono',monospace; font-size:0.85em; background:#fff; border:1px solid var(--n300); border-bottom-width:2px; padding:0px 5px; border-radius:4px; color:var(--ink-2); }
+  ul{ margin:4pt 0 6pt; padding-left:14pt; }
+  ul li{ margin:1pt 0; font-size:9pt; line-height:1.45; }
+  .page{ page-break-after:always; padding:0; min-height:265mm; }
+  .page:last-child{ page-break-after:auto; }
+  .pad{ padding:16mm 8mm 0; }
+  .eyebrow{ font-family:'Manrope',sans-serif; font-size:8.5pt; font-weight:700; text-transform:uppercase; letter-spacing:0.16em; color:var(--gold-2); }
+  .lede{ font-size:11.5pt; line-height:1.5; color:var(--ink-2); font-weight:500; margin:5pt 0 12pt; }
+  .micro{ font-size:8.5pt; color:var(--ink-3); line-height:1.5; }
+  .tiny{ font-size:7.5pt; color:var(--ink-3); }
+  .rule{ height:3px; width:48px; background:var(--gold); border-radius:2px; margin:5pt 0 12pt; }
+  .cover{ height:268mm; background:linear-gradient(160deg,#0D2461 0%,#1C3FA3 60%,#3358C9 100%); color:#fff; padding:30mm 22mm 22mm; position:relative; overflow:hidden; }
+  .cover h1{ color:#fff; font-size:46pt; line-height:1.0; max-width:175mm; }
+  .cover h2{ color:var(--gold-bg); font-size:20pt; font-weight:600; margin-top:6mm; max-width:170mm; line-height:1.2; }
+  .cover .sub{ font-size:12pt; color:#E6ECFB; margin-top:8mm; max-width:170mm; font-weight:500; line-height:1.55; }
+  .cover .badge{ display:inline-block; padding:5px 12px; background:rgba(212,160,23,0.18); border:1px solid var(--gold); color:var(--gold-bg); border-radius:999px; font-family:'Manrope',sans-serif; font-weight:700; font-size:9pt; text-transform:uppercase; letter-spacing:0.12em; }
+  .cover .meta{ position:absolute; left:22mm; right:22mm; bottom:18mm; display:flex; justify-content:space-between; align-items:flex-end; color:#cdd6f4; font-size:9.5pt; }
+  .cover .grid-bg{ position:absolute; inset:0; opacity:0.05; background-image: linear-gradient(white 1px, transparent 1px), linear-gradient(90deg, white 1px, transparent 1px); background-size:24px 24px; }
+  .cover .star{ position:absolute; right:-60mm; top:-40mm; width:200mm; height:200mm; border-radius:50%; background:radial-gradient(circle at 30% 30%, rgba(212,160,23,0.4), transparent 60%); }
+  .cover-stat{ display:flex; gap:22pt; margin-top:14mm; flex-wrap:wrap; }
+  .cover-stat .num{ font-family:'Manrope',sans-serif; font-weight:800; font-size:32pt; color:var(--gold); line-height:1; }
+  .cover-stat .lab{ font-size:8.5pt; color:#cdd6f4; margin-top:5pt; text-transform:uppercase; letter-spacing:0.12em; }
+  .cover-chips{ display:flex; gap:8pt; margin-top:18mm; flex-wrap:wrap; }
+  .cover-chips .chip{ background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18); color:#E6ECFB; padding:4pt 11pt; border-radius:999px; font-size:8.5pt; font-weight:600; font-family:'Manrope',sans-serif; letter-spacing:0.04em; }
+  .card{ background:#fff; border:1px solid var(--n200); border-radius:8pt; padding:9pt 11pt; }
+  .card.tinted{ background:var(--n50); }
+  .card.gold{ background:var(--gold-soft); border-color:var(--gold-bg); }
+  .card.green{ background:var(--green-soft); border-color:#BBF7D0; }
+  .card.amber{ background:var(--amber-soft); border-color:#FDE68A; }
+  .card.red{ background:var(--red-soft); border-color:#FECACA; }
+  .grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:10pt; }
+  .grid-3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:8pt; }
+  table{ width:100%; border-collapse:collapse; font-size:8.5pt; }
+  th,td{ text-align:left; padding:4pt 6pt; border-bottom:1px solid var(--n200); vertical-align:top; }
+  th{ font-family:'Manrope',sans-serif; font-weight:700; color:var(--navy); font-size:7.5pt; text-transform:uppercase; letter-spacing:0.08em; background:var(--n50); }
+  tr:last-child td{ border-bottom:none; }
+  td.center, th.center{ text-align:center; }
+  td.mono{ font-family:'JetBrains Mono',monospace; font-size:8pt; color:var(--navy); }
+  .pill{ display:inline-block; padding:1px 7px; border-radius:999px; font-size:7.5pt; font-weight:600; font-family:'Manrope',sans-serif; letter-spacing:0.02em; }
+  .pill.gold{ background:var(--gold-bg); color:var(--gold-2); }
+  .pill.navy{ background:#E6ECFB; color:var(--navy); }
+  .pill.ok{ background:var(--green-bg); color:var(--green); }
+  .pill.warn{ background:var(--amber-bg); color:var(--amber); }
+  .pill.bad{ background:var(--red-bg); color:var(--red); }
+  .pill.teal{ background:var(--teal-bg); color:var(--teal); }
+  .pill.purple{ background:var(--purple-bg); color:var(--purple); }
+  .pill.ghost{ background:var(--n100); color:var(--ink-3); }
+  .pill.dark{ background:var(--navy); color:#fff; }
+  .section-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:5pt; }
+  .section-head .label{ text-align:right; font-size:8.5pt; color:var(--ink-3); text-transform:uppercase; letter-spacing:0.12em; font-weight:700; }
+  .pagefoot{ display:flex; justify-content:space-between; color:var(--ink-4); font-size:8pt; padding-top:7pt; border-top:1px solid var(--n200); margin-top:14pt; font-family:'Manrope',sans-serif; letter-spacing:0.08em; text-transform:uppercase; }
+  .note{ background:var(--gold-soft); border-left:3px solid var(--gold); padding:8pt 11pt; border-radius:4pt; font-size:9.5pt; color:var(--ink-2); }
+  .note strong{ color:var(--navy); }
+  .screen-card{ display:grid; grid-template-columns:280pt 1fr; gap:16pt; border:1px solid var(--n200); border-radius:10pt; padding:14pt 14pt; background:#fff; margin-bottom:14pt; }
+  .screen-card:last-child{ margin-bottom:0; }
+  .screen-card .phone{ display:flex; align-items:flex-start; justify-content:center; }
+  .screen-card .desc{ min-width:0; }
+  .screen-card .desc .cap{ font-family:'JetBrains Mono',monospace; font-size:8pt; color:var(--gold-2); font-weight:600; background:var(--gold-soft); border:1px solid var(--gold-bg); border-radius:4pt; padding:2pt 7pt; display:inline-block; margin-bottom:6pt; }
+  .screen-card .desc h4{ font-size:11.5pt; margin-bottom:4pt; line-height:1.25; }
+  .screen-card .desc p.body{ font-size:9.5pt; color:var(--ink-2); line-height:1.55; margin:0 0 8pt; }
+  .screen-card .desc .label{ font-family:'Manrope',sans-serif; font-size:7.5pt; font-weight:700; color:var(--navy); text-transform:uppercase; letter-spacing:0.08em; margin-top:7pt; margin-bottom:2pt; }
+  .screen-card .desc ul{ margin:2pt 0 6pt; padding-left:14pt; }
+  .screen-card .desc ul li{ font-size:9pt; color:var(--ink-2); line-height:1.5; }
+  .screen-card .desc ul li::marker{ color:var(--gold); }
+  .screen-card.lead{ border-color:#C7D3F0; background:linear-gradient(180deg, var(--n50), #fff); }
+  .screen-card.lead .desc .cap{ background:#E6ECFB; color:var(--navy); border-color:#C7D3F0; }
+  .screen-card.top{ border-color:#FBE7B0; background:linear-gradient(180deg, var(--gold-soft), #fff); }
+  .screen-card.top .desc .cap{ background:#FBE7B0; color:var(--gold-2); border-color:var(--gold); }
+  .group-title{ font-family:'Manrope',sans-serif; font-size:10pt; font-weight:700; color:var(--navy); text-transform:uppercase; letter-spacing:0.1em; margin:10pt 0 8pt; padding-left:8pt; border-left:3px solid var(--gold); }
+  .desk-card{ border:1px solid var(--n200); border-radius:10pt; padding:12pt 14pt; background:#fff; margin-bottom:14pt; }
+  .desk-card .top-row{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:5pt; }
+  .desk-card .cap{ font-family:'JetBrains Mono',monospace; font-size:8pt; color:var(--navy); font-weight:600; background:#E6ECFB; border:1px solid #C7D3F0; border-radius:4pt; padding:2pt 7pt; display:inline-block; }
+  .desk-card h4{ font-size:12pt; margin:2pt 0 4pt; }
+  .desk-card p.body{ font-size:9.5pt; color:var(--ink-2); line-height:1.55; margin:0 0 6pt; }
+  .desk-card .label{ font-family:'Manrope',sans-serif; font-size:7.5pt; font-weight:700; color:var(--navy); text-transform:uppercase; letter-spacing:0.08em; margin-top:5pt; margin-bottom:1pt; }
+  .desk-card ul{ margin:1pt 0 4pt; padding-left:14pt; }
+  .desk-card ul li{ font-size:9pt; color:var(--ink-2); line-height:1.5; }
+  .desk-card ul li::marker{ color:var(--gold); }
+  .desk-card.tier-top{ border-color:#FBE7B0; }
+  .desk-card.tier-top .cap{ background:var(--gold-bg); color:var(--gold-2); border-color:var(--gold); }
+  svg .lbl{ font-family:'Inter',sans-serif; font-size:8.5pt; fill:var(--ink-2); font-weight:500; }
+  svg .lbl-sm{ font-family:'Inter',sans-serif; font-size:7.5pt; fill:var(--ink-3); }
+  svg .lbl-strong{ font-family:'Manrope',sans-serif; font-size:9pt; fill:var(--navy); font-weight:700; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute;">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#94A3B8"/></marker>
+    <marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#D4A017"/></marker>
+    <linearGradient id="navyG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1C3FA3"/><stop offset="1" stop-color="#0D2461"/></linearGradient>
+    <linearGradient id="goldG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#FBE7B0"/><stop offset="1" stop-color="#F5D88A"/></linearGradient>
+    <linearGradient id="chromeG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#F1F5F9"/><stop offset="1" stop-color="#E2E8F0"/></linearGradient>
+    <filter id="phoneShadow" x="-20%" y="-10%" width="140%" height="120%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-opacity="0.18"/>
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-opacity="0.10"/>
+    </filter>
+    <filter id="browserShadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-opacity="0.12"/>
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-opacity="0.08"/>
+    </filter>
+    <g id="statusbar">
+      <text x="22" y="36" font-family="Inter" font-size="8.5" font-weight="700" fill="#0B1220">9:41</text>
+      <g transform="translate(220,28)">
+        <rect x="0" y="4" width="2" height="4" rx="0.5" fill="#0B1220"/>
+        <rect x="3" y="2" width="2" height="6" rx="0.5" fill="#0B1220"/>
+        <rect x="6" y="0" width="2" height="8" rx="0.5" fill="#0B1220"/>
+        <path d="M14,6 Q18,2 22,6" stroke="#0B1220" stroke-width="1" fill="none"/>
+        <rect x="28" y="2" width="18" height="7" rx="1.5" stroke="#0B1220" stroke-width="0.8" fill="none"/>
+        <rect x="30" y="3.5" width="13" height="4" rx="0.5" fill="#0B1220"/>
+      </g>
+    </g>
+    <g id="browserchrome">
+      <rect x="0" y="0" width="720" height="32" fill="url(#chromeG)"/>
+      <circle cx="14" cy="16" r="5" fill="#FF5F57"/>
+      <circle cx="30" cy="16" r="5" fill="#FEBC2E"/>
+      <circle cx="46" cy="16" r="5" fill="#28C840"/>
+      <rect x="220" y="8" width="280" height="16" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+    </g>
+  </defs>
+</svg>
+
+<!-- ================== COVER ================== -->
+<section class="cover page">
+  <div class="grid-bg"></div>
+  <div class="star"></div>
+  <span class="badge">Feature Walkthrough &middot; Leader App &middot; §10</span>
+  <h1>Voter List Management</h1>
+  <h2>Booth-level political operations stop being heroic improvisation. The election-day command center is one screen, refreshed every 60 seconds.</h2>
+  <p class="sub">A booth has 800–1,200 voters; a Vidhan Sabha has 168 booths and 142,000 voters; a Lok Sabha segment is six such constituencies. §10 is where the platform turns that scale into something a Sakhi can act on door-by-door and a Top Leader can command from a war-room TV. Between elections the feature is quiet — outreach tracking, EPIC anomaly cleanup, voter coverage analytics. On election day it becomes the loudest surface in the platform: live turnout counter every 60s, slip-delivery tracking, ride-dispatch for elderly voters, vote-intent capture (if enabled and pre-MCC), opposition activity logging, and the single org-wide command center that lets the MLA see every booth's status with one heatmap. Every action is booth-bound; every booth is a leaf of the §2 spine; every election cycle spawns an Election-Day Team ad-hoc unit (§2.7) that auto-archives post-result. MCC awareness (§9.14) seals vote-intent during the restricted window. The feature where everything §0–§9 configured comes into action on the one day that matters.</p>
+
+  <div class="cover-stat">
+    <div class="stat"><div class="num">52</div><div class="lab">screens</div></div>
+    <div class="stat"><div class="num">27</div><div class="lab">capabilities</div></div>
+    <div class="stat"><div class="num">M + D + TV</div><div class="lab">poll-day war-room</div></div>
+    <div class="stat"><div class="num">60s</div><div class="lab">turnout refresh</div></div>
+    <div class="stat"><div class="num">§2.7</div><div class="lab">EDT ad-hoc unit</div></div>
+  </div>
+
+  <div class="cover-chips">
+    <span class="chip">Ground &middot; booth list · slip delivery · ride request · EPIC report</span>
+    <span class="chip">Lead &middot; sub-tree coverage · breach alerts · D2D heatmap</span>
+    <span class="chip">Top &middot; constituency-wide command · EPIC sync · vote-intent (pre-MCC only)</span>
+    <span class="chip">EDT &middot; ad-hoc unit per booth · auto-archive post-result</span>
+    <span class="chip">War-room TV &middot; live turnout heatmap · alert stream</span>
+  </div>
+
+  <div class="meta">
+    <div>NCPConnect &middot; §10 Voter List Management</div>
+    <div>v2 layout &middot; 2026-05-22 &middot; internal</div>
+  </div>
+</section>
+
+<!-- ================== SECTION 1 · SUMMARY ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 1</span><h2>The election-cycle-heavy feature — quiet between elections, loud on poll day</h2></div><div class="label">Cover &amp; summary</div></div>
+  <div class="rule"></div>
+
+  <p class="lede">§10 has two distinct usage modes. <strong>Between elections</strong>: routine outreach tracking, EPIC anomaly cleanup (duplicate / dead / missing / wrong-booth), voter segmentation, coverage analytics by booth and ward — used by Booth Committee standing members at a steady cadence. <strong>During an election cycle</strong>: Election-Day Teams (§2.7 ad-hoc units) spin up per booth with Booth Coordinator + Booth Agent + Polling Agent + Counter Agent + Runner + Hospitality roles; pre-poll outreach intensifies; MCC restrictions (§9.14) seal vote-intent data; ride-dispatch for elderly voters becomes live; the org-wide command center activates. On poll day itself, the live turnout counter updates every 60s, the booth heatmap shows where the party is winning the ground game, and the issue queue auto-routes from booth volunteers to the Election In-Charge of that Vidhan Sabha. The architecture is booth-bound — every voter row links to a polling booth geography node, every booth has a standing Booth Committee that carries over into the EDT, every D2D outreach action attributes to the worker's election-day assignment for clean post-election analytics. Wing-driven segmentation (Mahila Aghadi → women voters, Yuva → under-30, SC/ST Cell → reserved-community outreach) means the right worker reaches the right voter. The constituency-wide command center filters by constituency master (§2 Layer 2), useful when boundaries cut across districts.</p>
+
+  <div class="grid-2" style="margin-top:6pt;">
+    <div class="card tinted">
+      <h4>How §10 reads the spine</h4>
+      <p class="micro" style="margin-top:4pt;">Every voter row binds to a polling-booth <strong>geography node</strong> (§9.10 LGD master). Every booth has a standing <strong>Booth Committee</strong> assignment (§2.5) plus, during an election cycle, an <strong>Election-Day Team ad-hoc unit</strong> (§2.7 + §10.19). The EDT inherits Booth Cmt members by default per §10.25 — override allowed. <strong>Wing-driven segmentation</strong> (§10.20) routes Mahila to women voters, Yuva to under-30, SC/ST Cell to reserved-community outreach. <strong>EPIC anomaly routing</strong> (§10.21) goes to Election In-Charge of that Vidhan Sabha during election cycles, to standing Booth President otherwise. <strong>Multi-assignment attribution</strong> (§10.22) — workers on election day operate under their EDT assignment, not their everyday role. <strong>MCC sealing</strong> (§9.14 + §10.13) — vote-intent capture disabled during MCC window; data sealed; access audit-bumped. <strong>Pre-election vacancy alert</strong> (§10.26) — booths with vacant Booth President or under-strength rosters trigger fill-the-slot campaigns before election day.</p>
+    </div>
+    <div class="card gold">
+      <h4>What this enables for the party</h4>
+      <p class="micro" style="margin-top:4pt;"><strong>Booth-level political operations stop being heroic improvisation.</strong> Election day becomes an executable plan everyone can see, not a frantic morning of WhatsApp messages and printed lists.</p>
+      <p class="micro"><strong>Pre-election preparation has structure.</strong> Vacancy alerts ensure no booth is unmanned. Wing-driven outreach respects who-talks-to-whom realities. EDT continuity from Booth Cmt saves manual assembly.</p>
+      <p class="micro"><strong>Top Leader runs poll-day from one screen.</strong> Constituency-wide command center, drilling to any booth in seconds, live turnout heatmap, ride-dispatch queue, opposition activity log. The war-room TV makes the picture legible to staffers across the room.</p>
+      <p class="micro"><strong>Post-election analytics are honest.</strong> Multi-assignment attribution means EDT performance separates cleanly from everyday-role performance.</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:14pt;">Capability index — 27 capabilities in five bands</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:20%;">Band</th><th style="width:14%;">Capabilities</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Worker booth ops</strong></td><td class="mono">10.1 – 10.6</td><td>My booth voter list (sorted by household, live status) &middot; voter detail (EPIC, contact, family link, outreach history) &middot; mark outreach (called/visited/committed/no-answer) &middot; EPIC anomaly reporter (dup/dead/missing/wrong-booth) &middot; election-day slip delivery &middot; ride request for elderly.</td></tr>
+      <tr><td><strong>Lead sub-tree ops</strong></td><td class="mono">10.7 – 10.14</td><td>Voter coverage dashboard &middot; voter segmentation (age/gender/community/livelihood) &middot; outreach progress map (heatmap of covered booths + gaps) &middot; EPIC anomalies in my area &middot; election-day live dashboard &middot; booth performance ranking &middot; vote-intent score view (MCC-sealed when restricted) &middot; opposition activity log.</td></tr>
+      <tr><td><strong>Top constituency-wide</strong></td><td class="mono">10.15 – 10.18</td><td>Constituency-wide voter analytics &middot; election-day org-wide command center &middot; booth-vs-booth comparison &middot; voter list import / sync with ECI EPIC files.</td></tr>
+      <tr><td><strong>EDT &amp; spine-aware</strong></td><td class="mono">10.19 – 10.22 · 10.25 – 10.26</td><td>Election-day team as ad-hoc unit &middot; wing-driven voter segmentation outreach &middot; designation-driven anomaly routing &middot; multi-assignment election-day attribution &middot; Booth-Cmt → EDT continuity &middot; pre-election vacancy alert for booths.</td></tr>
+      <tr><td><strong>Cross-feature integration</strong></td><td class="mono">10.23 · 10.24 · 10.27</td><td>Constituency-wide command (VS/LS filter) &middot; voter coverage analytics by assignment unit &middot; election-cycle ride-request escalation (links to C6 SOS infrastructure).</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note" style="margin-top:14pt;"><strong>The §10 design bet.</strong> Most party platforms treat voter management as a CSV-import-and-print-PDF tool. §10 treats voter ops as <em>real-time operational telemetry tied to the org chart</em> — every action attributable to a specific worker's specific assignment, every booth a measurable unit, every election cycle a structured campaign with a beginning and an archived-clean end. The trade-off is that the platform must understand election cycles deeply enough to spin up EDTs, seal vote-intent during MCC, escalate ride-requests, and run the command center under load. The payoff is that the party can answer "what was our booth coverage in Khed-7 on poll day 2024" with a SQL query instead of a Tuesday-night phone call to whoever was Booth President at the time.</div>
+
+  <div class="pagefoot"><span>§10 Voter List Management</span><span>01 &middot; Summary</span></div>
+</section>
+
+<!-- ================== SECTION 2 · FLOW ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 2</span><h2>The flow — quiet weekday outreach → election cycle ramp-up → poll-day command → post-result archive</h2></div><div class="label">8-step election lifecycle</div></div>
+  <div class="rule"></div>
+  <p class="lede">A booth's life follows the election cycle. Quiet days: Sakhi marks D2D outreach against her Wakad B-47 roll of 942 voters. Cycle begins (T-90): EDT ad-hoc units spin up per booth; vacancy alerts fire (§10.26); Booth Cmt members continue into the EDT. MCC begins (T-45): vote-intent (§10.13) seals; outreach intensifies. Poll day: geo-fence check-in for EDT, live turnout counter, slip delivery, ride dispatch for elderly, opposition activity logging, command center on the war-room TV. Post-result (D+7): EDT archives per §5.22 / §10.19, transcripts preserved, post-election analytics published.</p>
+
+  <svg viewBox="0 0 760 400" width="100%" style="margin-top:4pt;">
+    <!-- Lane 1 · Worker -->
+    <rect x="0" y="20" width="760" height="60" fill="#F0FDF4" rx="6"/>
+    <rect x="0" y="20" width="180" height="60" fill="#BBF7D0" opacity="0.45" rx="6"/>
+    <text x="14" y="42" font-family="Manrope" font-size="9" font-weight="700" fill="#15803D" letter-spacing="0.06em">WORKER · BOOTH</text>
+    <text x="14" y="58" font-family="Inter" font-size="7.5" font-weight="600" fill="#15803D">Sakhi · Wakad B-47</text>
+    <text x="14" y="70" font-family="Inter" font-size="7" fill="#15803D">942 voters · 412 households</text>
+
+    <!-- Lane 2 · Lead -->
+    <rect x="0" y="90" width="760" height="60" fill="#CFFAFE" rx="6"/>
+    <rect x="0" y="90" width="180" height="60" fill="#A5F3FC" opacity="0.5" rx="6"/>
+    <text x="14" y="112" font-family="Manrope" font-size="9" font-weight="700" fill="#0E7490" letter-spacing="0.06em">LEAD · SUB-TREE</text>
+    <text x="14" y="128" font-family="Inter" font-size="7.5" font-weight="600" fill="#0E7490">Sunita · Block Lead</text>
+    <text x="14" y="140" font-family="Inter" font-size="7" fill="#0E7490">28 booths · 24,720 voters</text>
+
+    <!-- Lane 3 · Election I/C + EDT -->
+    <rect x="0" y="160" width="760" height="60" fill="#FFF5DC" rx="6"/>
+    <rect x="0" y="160" width="180" height="60" fill="#F5D88A" opacity="0.55" rx="6"/>
+    <text x="14" y="182" font-family="Manrope" font-size="9" font-weight="700" fill="#B58610" letter-spacing="0.06em">EDT · §2.7 AD-HOC</text>
+    <text x="14" y="198" font-family="Inter" font-size="7.5" font-weight="600" fill="#8B5A09">per booth · poll-day only</text>
+    <text x="14" y="210" font-family="Inter" font-size="7" fill="#8B5A09">spawns T-45 · archives D+7</text>
+
+    <!-- Lane 4 · Top + command -->
+    <rect x="0" y="230" width="760" height="60" fill="#E6ECFB" rx="6"/>
+    <rect x="0" y="230" width="180" height="60" fill="#C7D3F0" opacity="0.55" rx="6"/>
+    <text x="14" y="252" font-family="Manrope" font-size="9" font-weight="700" fill="#0D2461" letter-spacing="0.06em">TOP · CMD CENTER</text>
+    <text x="14" y="268" font-family="Inter" font-size="7.5" font-weight="600" fill="#1C3FA3">MLA Kiran Rao</text>
+    <text x="14" y="280" font-family="Inter" font-size="7" fill="#1C3FA3">VS scope · 168 booths · TV</text>
+
+    <!-- Lane 5 · Compliance + ECI -->
+    <rect x="0" y="300" width="760" height="60" fill="#EDE9FE" rx="6"/>
+    <rect x="0" y="300" width="180" height="60" fill="#DDD6FE" opacity="0.55" rx="6"/>
+    <text x="14" y="322" font-family="Manrope" font-size="9" font-weight="700" fill="#7C3AED" letter-spacing="0.06em">COMPLIANCE · MCC</text>
+    <text x="14" y="338" font-family="Inter" font-size="7.5" font-weight="600" fill="#7C3AED">§9.14 calendar · §10.13 seal</text>
+    <text x="14" y="350" font-family="Inter" font-size="7" fill="#7C3AED">ECI sync · audit bump</text>
+
+    <line x1="180" y1="20" x2="180" y2="360" stroke="rgba(15,23,42,0.10)" stroke-width="1"/>
+
+    <!-- Step 1 -->
+    <circle cx="240" cy="50" r="14" fill="#16A34A"/>
+    <text x="240" y="54" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">1</text>
+    <text x="262" y="46" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">Quiet days · §10.3 mark outreach D2D</text>
+    <text x="262" y="58" font-family="Inter" font-size="7" fill="#475569">Sakhi visits 8 households/day · marks called/visited/committed/no-answer</text>
+
+    <line x1="254" y1="50" x2="406" y2="50" stroke="#94A3B8" stroke-width="1.1" fill="none" marker-end="url(#ah)"/>
+
+    <!-- Step 2 -->
+    <circle cx="420" cy="50" r="14" fill="#16A34A"/>
+    <text x="420" y="54" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">2</text>
+    <text x="442" y="46" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">§10.4 reports EPIC anomaly</text>
+    <text x="442" y="58" font-family="Inter" font-size="7" fill="#475569">"Mr Sharma at house 47 not in roll" · routes to Booth Pres §10.21</text>
+
+    <!-- Step 3 (Lead view) -->
+    <line x1="420" y1="64" x2="420" y2="104" stroke="#94A3B8" stroke-width="1.1" stroke-dasharray="2 2" fill="none"/>
+    <circle cx="420" cy="120" r="14" fill="#0E7490"/>
+    <text x="420" y="124" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">3</text>
+    <text x="442" y="114" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">§10.7 + §10.9 Lead sees coverage map</text>
+    <text x="442" y="126" font-family="Inter" font-size="7" fill="#475569">Khed Block 62% D2D vs Haveli 91% · heatmap surfaces gap</text>
+    <text x="442" y="137" font-family="Inter" font-size="7" fill="#475569">nudges Khed Block Lead via §5 chat</text>
+
+    <line x1="420" y1="134" x2="420" y2="174" stroke="#D4A017" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+
+    <!-- Step 4 (EDT spawn) -->
+    <circle cx="420" cy="190" r="14" fill="#D4A017"/>
+    <text x="420" y="194" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#0D2461">4</text>
+    <text x="262" y="184" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">T-45: MCC begins · §9.14 + §10.19 EDT spawn</text>
+    <text x="262" y="196" font-family="Inter" font-size="7" fill="#475569">168 EDTs spawn per booth · §10.25 Booth Cmt members carry over</text>
+    <text x="262" y="207" font-family="Inter" font-size="7" fill="#475569">vote-intent sealed · ride-dispatch armed · vacancies §10.26 surface</text>
+
+    <line x1="406" y1="190" x2="254" y2="190" stroke="#94A3B8" stroke-width="1.1" fill="none" marker-end="url(#ah)"/>
+
+    <!-- Step 5 (poll day worker) -->
+    <circle cx="240" cy="190" r="14" fill="#D4A017"/>
+    <text x="240" y="194" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#0D2461">5</text>
+    <text x="262" y="222" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">Poll day: §10.11 live dashboard · §10.5 slip delivery</text>
+    <text x="262" y="234" font-family="Inter" font-size="7" fill="#475569">Sakhi (now EDT Runner) delivers 312 slips by 1 PM · §10.6 ride request fires</text>
+    <text x="262" y="244" font-family="Inter" font-size="7" fill="#475569">elderly Mrs Kulkarni rides from house 47 to booth at 2:30 PM</text>
+
+    <line x1="254" y1="190" x2="586" y2="190" stroke="#94A3B8" stroke-width="1.1" fill="none" marker-end="url(#ah)"/>
+
+    <!-- Step 6 (Top command) -->
+    <circle cx="600" cy="190" r="14" fill="#D4A017"/>
+    <text x="600" y="194" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#0D2461">6</text>
+    <line x1="600" y1="204" x2="600" y2="246" stroke="#D4A017" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+    <circle cx="600" cy="260" r="14" fill="#1C3FA3"/>
+    <text x="600" y="264" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">6</text>
+    <text x="442" y="254" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">§10.16 Top sees org-wide command on war-room TV</text>
+    <text x="442" y="266" font-family="Inter" font-size="7" fill="#475569">live turnout 47% by 3 PM · 168-booth heatmap · 6 booths red</text>
+    <text x="442" y="277" font-family="Inter" font-size="7" fill="#475569">3 ride-requests pending · 1 opposition counter-rally logged §10.14</text>
+
+    <line x1="586" y1="260" x2="434" y2="260" stroke="#94A3B8" stroke-width="1.1" fill="none" marker-end="url(#ah)"/>
+
+    <!-- Step 7 (Election I/C action) -->
+    <circle cx="420" cy="260" r="14" fill="#1C3FA3"/>
+    <text x="420" y="264" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">7</text>
+    <text x="262" y="290" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">Election I/C dispatches reinforcements to 6 red booths</text>
+    <text x="262" y="302" font-family="Inter" font-size="7" fill="#475569">via §5 chat to specific EDT groups · escalates 1 ride-request to Block Lead</text>
+
+    <line x1="420" y1="274" x2="420" y2="314" stroke="#D4A017" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+
+    <!-- Step 8 (Compliance + audit) -->
+    <circle cx="420" cy="330" r="14" fill="#7C3AED"/>
+    <text x="420" y="334" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">8</text>
+    <text x="442" y="324" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">D+7: §10.19 EDT archives · post-election analytics</text>
+    <text x="442" y="336" font-family="Inter" font-size="7" fill="#475569">per-booth coverage rate · slip-delivery completion · ride dispatch SLA</text>
+    <text x="442" y="347" font-family="Inter" font-size="7" fill="#475569">§10.22 attribution per EDT assignment · §9.8 audit row preserved</text>
+
+    <!-- vote-intent seal indicator -->
+    <line x1="254" y1="330" x2="240" y2="330" stroke="#94A3B8" stroke-width="1.1" stroke-dasharray="2 2" fill="none"/>
+    <circle cx="240" cy="330" r="14" fill="#DC2626"/>
+    <text x="240" y="335" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#fff">🔒</text>
+    <text x="262" y="378" font-family="Inter" font-size="7.5" font-weight="700" fill="#DC2626" font-style="italic">During MCC: §10.13 vote-intent sealed · access audit-bumped · §9.14 enforced</text>
+  </svg>
+
+  <div class="pagefoot"><span>§10 Voter List Management</span><span>02 &middot; The flow</span></div>
+</section>
+
+<!-- ================== SECTION 3 · MOBILE · PART 1 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 1 of 4</span><h2>My booth voter list &middot; household-sorted with live status pills</h2></div><div class="label">§10.1 + §10.3 + §10.8</div></div>
+  <div class="rule"></div>
+  <p class="lede">Sakhi Priya opens her booth voter list at Wakad B-47. The 942 voters are grouped by household (412 households), sorted by D2D priority (uncontacted first, then no-answer, then committed). Each row shows the voter's status pill, last contact, and the per-household summary (5-member family with 2 contacted, 3 to go). The strip at the top is her personal coverage score; the strip at the bottom is the household-level next-action.</p>
+
+  <div class="group-title">A · Ground worker — booth list, voter detail, slip + ride</div>
+
+  <!-- =============== SCREEN CARD 1 · §10.1 Booth list =============== -->
+  <div class="screen-card">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#F8FAFC"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#1C3FA3">‹  Home</text>
+        <text x="22" y="100" font-family="Manrope" font-size="15" font-weight="800" fill="#0D2461">My booth voters</text>
+        <text x="22" y="118" font-family="Inter" font-size="9" fill="#475569">Sakhi Priya · Wakad B-47 · 942 voters · 412 households</text>
+
+        <!-- coverage score strip -->
+        <rect x="14" y="128" width="252" height="46" rx="10" fill="url(#navyG)"/>
+        <text x="22" y="142" font-family="Manrope" font-size="6.5" font-weight="800" fill="#FBE7B0" letter-spacing="0.5">YOUR COVERAGE · §10.7</text>
+        <text x="22" y="160" font-family="Manrope" font-size="13" font-weight="800" fill="#fff">68% reached · 642 of 942</text>
+        <text x="22" y="170" font-family="Inter" font-size="7" fill="#cdd6f4">300 to go · 14 days to election</text>
+        <text x="252" y="166" text-anchor="end" font-family="JetBrains Mono" font-size="9" font-weight="800" fill="#FBE7B0">+22 today</text>
+
+        <!-- filter chips -->
+        <g transform="translate(22,184)">
+          <rect x="0" y="0" width="64" height="20" rx="10" fill="#0D2461"/>
+          <text x="32" y="13" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="700" fill="#fff">All 412</text>
+          <rect x="70" y="0" width="74" height="20" rx="10" fill="#fff" stroke="#CBD5E1"/>
+          <text x="107" y="13" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="600" fill="#475569">Uncovered 138</text>
+          <rect x="148" y="0" width="60" height="20" rx="10" fill="#fff" stroke="#CBD5E1"/>
+          <text x="178" y="13" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="600" fill="#475569">Segment ▾</text>
+          <rect x="212" y="0" width="44" height="20" rx="10" fill="#fff" stroke="#CBD5E1"/>
+          <text x="234" y="13" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="600" fill="#475569">Map</text>
+        </g>
+
+        <!-- search -->
+        <rect x="14" y="212" width="252" height="22" rx="11" fill="#fff" stroke="#CBD5E1"/>
+        <text x="22" y="227" font-family="Inter" font-size="8" fill="#94A3B8">⌕  search · EPIC · name · house no</text>
+
+        <!-- HH row 1: priority -->
+        <g transform="translate(14,242)">
+          <rect x="0" y="0" width="252" height="64" rx="8" fill="#fff" stroke="#FBE7B0" stroke-width="1.5"/>
+          <rect x="0" y="0" width="3" height="64" fill="#D4A017"/>
+          <text x="10" y="14" font-family="Manrope" font-size="6.5" font-weight="800" fill="#B58610" letter-spacing="0.5">HH 47 · BHONSLE · 4 VOTERS</text>
+          <text x="240" y="14" text-anchor="end" font-family="Inter" font-size="6.5" fill="#94A3B8">2 of 4 reached</text>
+
+          <text x="10" y="30" font-family="Inter" font-size="9" font-weight="700" fill="#0D2461">Lakshmi Bhonsle · 42 · F</text>
+          <text x="240" y="30" text-anchor="end" font-family="Manrope" font-size="6" font-weight="800" fill="#15803D">✓ visited 2d</text>
+
+          <text x="10" y="42" font-family="Inter" font-size="9" font-weight="700" fill="#0D2461">Ramesh Bhonsle · 45 · M</text>
+          <text x="240" y="42" text-anchor="end" font-family="Manrope" font-size="6" font-weight="800" fill="#15803D">✓ committed</text>
+
+          <text x="10" y="54" font-family="Inter" font-size="9" font-weight="700" fill="#B45309">+ 2 more · uncontacted →</text>
+        </g>
+
+        <!-- HH row 2: needs ride -->
+        <g transform="translate(14,314)">
+          <rect x="0" y="0" width="252" height="48" rx="8" fill="#fff" stroke="#FECACA" stroke-width="1.5"/>
+          <rect x="0" y="0" width="3" height="48" fill="#DC2626"/>
+          <text x="10" y="14" font-family="Manrope" font-size="6.5" font-weight="800" fill="#DC2626" letter-spacing="0.5">HH 52 · KULKARNI · NEEDS RIDE · §10.6</text>
+          <text x="10" y="30" font-family="Inter" font-size="9" font-weight="700" fill="#0D2461">Mrs Kulkarni · 73 · F · senior</text>
+          <text x="240" y="30" text-anchor="end" font-family="Manrope" font-size="6" font-weight="800" fill="#DC2626">arrange ride →</text>
+          <text x="10" y="42" font-family="Inter" font-size="7" fill="#475569">visited 18 May · confirmed will vote · poll-day pickup pre-arranged</text>
+        </g>
+
+        <!-- HH row 3: uncontacted -->
+        <g transform="translate(14,370)">
+          <rect x="0" y="0" width="252" height="48" rx="8" fill="#fff" stroke="#E2E8F0"/>
+          <rect x="0" y="0" width="3" height="48" fill="#94A3B8"/>
+          <text x="10" y="14" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">HH 58 · DESHMUKH · 3 VOTERS</text>
+          <text x="240" y="14" text-anchor="end" font-family="Inter" font-size="6.5" fill="#94A3B8">0 of 3 reached</text>
+          <text x="10" y="30" font-family="Inter" font-size="9" font-weight="700" fill="#0D2461">Priya Deshmukh · 28 · F</text>
+          <text x="240" y="30" text-anchor="end" font-family="Manrope" font-size="6" font-weight="800" fill="#7C3AED">YUVA · §10.20</text>
+          <text x="10" y="42" font-family="Inter" font-size="7" fill="#94A3B8">tap to start outreach · last visit attempt: never</text>
+        </g>
+
+        <!-- HH row 4 -->
+        <g transform="translate(14,426)">
+          <rect x="0" y="0" width="252" height="44" rx="8" fill="#fff" stroke="#FDE68A"/>
+          <rect x="0" y="0" width="3" height="44" fill="#D97706"/>
+          <text x="10" y="14" font-family="Manrope" font-size="6.5" font-weight="800" fill="#B45309" letter-spacing="0.5">HH 62 · JADHAV · 2 VOTERS · NO-ANSWER</text>
+          <text x="10" y="30" font-family="Inter" font-size="9" font-weight="700" fill="#0D2461">visited 14 May · 16 May · 19 May</text>
+          <text x="10" y="40" font-family="Inter" font-size="7" fill="#475569">3 attempts · escalate to Booth Pres?</text>
+        </g>
+
+        <!-- compact more rows -->
+        <rect x="14" y="478" width="252" height="32" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+        <text x="140" y="498" text-anchor="middle" font-family="Inter" font-size="8" fill="#475569"><tspan font-weight="700" fill="#0D2461">+ 408 more households</tspan> · 138 uncontacted · 12 need ride</text>
+
+        <!-- + new outreach FAB -->
+        <rect x="14" y="524" width="252" height="32" rx="16" fill="#D4A017"/>
+        <text x="140" y="544" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="800" fill="#0D2461">Start D2D run · §4.14 mode</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§10.1 · Booth list &nbsp;+&nbsp; §10.3 · Mark outreach &nbsp;+&nbsp; §10.8 · Segmentation</span>
+      <h4>Household-grouped booth list · per-row coverage status · ride and Yuva-segment flags surfaced</h4>
+      <p class="body">The screen Sakhi opens at 8 AM every morning. The 942 voters of Wakad B-47 collapse into 412 households so she can reason about families, not individual rows. The gold priority household (Bhonsles, HH 47) has 2 of 4 reached — she can tap the "+ 2 more" link to expand and mark the remaining two. The red Kulkarni row surfaces a §10.6 ride-request — Mrs Kulkarni is 73 and pre-arranged a poll-day pickup. The Yuva-tagged Deshmukh row (Priya, 28) shows §10.20 wing-driven segmentation: Yuva Aghadi member Sakhis prioritise under-30 voters; Priya falls in that bucket so she's flagged for Yuva outreach. The orange Jadhav row shows §10.3 no-answer pattern after 3 visit attempts — escalation to Booth President suggested. The hero coverage strip at the top is the one number Sakhi tracks: 68% reached, +22 today, 300 to go in 14 days — at 8/day she'll cover ~112 more, still 188 short of full coverage.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Tap a voter row → §10.2 voter detail with EPIC + family link + outreach history</li>
+        <li>Tap household summary header → expand all members; quick mark-status from there</li>
+        <li>Tap <em>arrange ride →</em> on Kulkarni → §10.6 ride request flow (pickup time + vehicle assigned)</li>
+        <li>Filter chips: All / Uncovered / Segment ▾ (Yuva/Mahila/Senior/Reserved) / Map view</li>
+        <li><em>Start D2D run</em> → §4.14 door-to-door mode with route optimised across uncontacted households</li>
+        <li>Long-press a HH row → bulk-mark for the entire household</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>If voter moved out (no longer at that address) → mark "wrong-booth"; auto-files §10.4 EPIC anomaly</li>
+        <li>Yuva tag (§10.20) only appears if Sakhi has the Yuva Aghadi assignment; for Mahila Sakhi, women voters get the §10.20 priority instead</li>
+        <li>Offline mode: edits queued; sync on reconnect; spike-during-poll-day mode reduces sync latency to &lt;30s</li>
+        <li>If a household has &gt;6 voters → compresses to summary + "expand all" tap</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§10 Voter List Management</span><span>03 &middot; Mobile · part 1a</span></div>
+</section>
+
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 1 (cont.)</span><h2>Voter detail &middot; EPIC, family link, outreach history, anomaly reporter</h2></div><div class="label">§10.2 + §10.4 + §10.13 MCC-aware</div></div>
+  <div class="rule"></div>
+
+  <!-- =============== SCREEN CARD 2 · §10.2 Voter detail =============== -->
+  <div class="screen-card">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#FFFFFF"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#1C3FA3">‹  Booth list</text>
+        <text x="248" y="76" text-anchor="end" font-family="Inter" font-size="11" fill="#1C3FA3">⋯</text>
+
+        <!-- voter card -->
+        <rect x="14" y="92" width="252" height="60" rx="10" fill="url(#navyG)"/>
+        <circle cx="36" cy="122" r="18" fill="#FBE7B0"/>
+        <text x="36" y="128" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#0D2461">L</text>
+        <text x="62" y="112" font-family="Manrope" font-size="13" font-weight="800" fill="#fff">Lakshmi Bhonsle</text>
+        <text x="62" y="124" font-family="Inter" font-size="8.5" fill="#E6ECFB">42 · F · Wakad B-47 · HH 47</text>
+        <text x="62" y="135" font-family="JetBrains Mono" font-size="7" fill="#FBE7B0">EPIC · ABC1234567</text>
+        <text x="62" y="146" font-family="Inter" font-size="7" fill="#cdd6f4">also has CRN NCP-PUN-WAK-08421 · §C0</text>
+
+        <!-- status pill (committed) -->
+        <rect x="14" y="160" width="252" height="40" rx="8" fill="#DCFCE7" stroke="#BBF7D0"/>
+        <text x="22" y="174" font-family="Manrope" font-size="6.5" font-weight="800" fill="#15803D" letter-spacing="0.5">OUTREACH STATUS · §10.3</text>
+        <text x="22" y="188" font-family="Inter" font-size="9" font-weight="700" fill="#0D2461">✓ Visited &middot; Committed to vote · 20 May</text>
+        <text x="22" y="196" font-family="Inter" font-size="6.5" fill="#15803D">attribution: Sakhi Priya · Booth Vol · §10.22 default · changes to EDT Runner on poll day</text>
+
+        <!-- family link -->
+        <text x="22" y="220" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">FAMILY · HH 47 BHONSLE · §10.2</text>
+
+        <g transform="translate(14,228)">
+          <rect x="0" y="0" width="252" height="24" rx="4" fill="#DCFCE7"/>
+          <circle cx="14" cy="12" r="6" fill="#16A34A"/>
+          <text x="24" y="15" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Ramesh Bhonsle · 45 · M · husband</text>
+          <text x="244" y="15" text-anchor="end" font-family="Inter" font-size="6.5" fill="#15803D">committed</text>
+
+          <rect x="0" y="26" width="252" height="24" rx="4" fill="#fff" stroke="#E2E8F0"/>
+          <circle cx="14" cy="38" r="6" fill="#94A3B8"/>
+          <text x="24" y="41" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Anjali Bhonsle · 22 · F · daughter</text>
+          <text x="244" y="41" text-anchor="end" font-family="Inter" font-size="6.5" fill="#7C3AED">YUVA · uncontacted</text>
+
+          <rect x="0" y="52" width="252" height="24" rx="4" fill="#fff" stroke="#E2E8F0"/>
+          <circle cx="14" cy="64" r="6" fill="#94A3B8"/>
+          <text x="24" y="67" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Sandeep Bhonsle · 20 · M · son</text>
+          <text x="244" y="67" text-anchor="end" font-family="Inter" font-size="6.5" fill="#7C3AED">YUVA · uncontacted</text>
+        </g>
+
+        <!-- outreach history -->
+        <text x="22" y="322" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">OUTREACH HISTORY · 3 EVENTS</text>
+
+        <g transform="translate(14,330)">
+          <rect x="0" y="0" width="252" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+          <text x="8" y="14" font-family="JetBrains Mono" font-size="6.5" fill="#15803D">20 MAY</text>
+          <text x="50" y="14" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Visited · committed · Sakhi Priya</text>
+
+          <rect x="0" y="26" width="252" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+          <text x="8" y="40" font-family="JetBrains Mono" font-size="6.5" fill="#1C3FA3">12 MAY</text>
+          <text x="50" y="40" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Called · positive · Sakhi Priya</text>
+
+          <rect x="0" y="52" width="252" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+          <text x="8" y="66" font-family="JetBrains Mono" font-size="6.5" fill="#475569">Mar 24</text>
+          <text x="50" y="66" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Visited (last election) · voted</text>
+        </g>
+
+        <!-- vote-intent score (MCC-sealed) -->
+        <rect x="14" y="416" width="252" height="40" rx="8" fill="#FEE2E2" stroke="#FECACA"/>
+        <text x="22" y="430" font-family="Manrope" font-size="6.5" font-weight="800" fill="#DC2626" letter-spacing="0.5">VOTE-INTENT SCORE · §10.13 SEALED</text>
+        <text x="22" y="442" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">🔒 sealed during MCC window (T-23 days to poll)</text>
+        <text x="22" y="452" font-family="Inter" font-size="6.5" fill="#DC2626">enforced by §9.14 MCC · resumes post-result · audit-bumped reads</text>
+
+        <!-- quick actions -->
+        <text x="22" y="476" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">QUICK ACTIONS</text>
+
+        <g transform="translate(14,484)">
+          <rect x="0" y="0" width="82" height="34" rx="6" fill="#fff" stroke="#0D2461"/>
+          <text x="41" y="14" text-anchor="middle" font-family="Manrope" font-size="9" fill="#0D2461">📞</text>
+          <text x="41" y="26" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#0D2461">Call</text>
+
+          <rect x="86" y="0" width="82" height="34" rx="6" fill="#fff" stroke="#0D2461"/>
+          <text x="127" y="14" text-anchor="middle" font-family="Manrope" font-size="9" fill="#0D2461">✎</text>
+          <text x="127" y="26" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#0D2461">Mark visit</text>
+
+          <rect x="172" y="0" width="82" height="34" rx="6" fill="#FEE2E2" stroke="#DC2626"/>
+          <text x="213" y="14" text-anchor="middle" font-family="Manrope" font-size="9" fill="#DC2626">⚠</text>
+          <text x="213" y="26" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#DC2626">EPIC issue</text>
+        </g>
+
+        <rect x="14" y="524" width="252" height="32" rx="16" fill="#D4A017"/>
+        <text x="140" y="544" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="800" fill="#0D2461">Arrange poll-day ride · §10.6</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§10.2 · Voter detail &nbsp;+&nbsp; §10.4 · EPIC anomaly &nbsp;+&nbsp; §10.13 · MCC-sealed vote-intent</span>
+      <h4>Voter detail with EPIC, family ties, outreach history, MCC-sealed vote-intent, EPIC anomaly entry</h4>
+      <p class="body">Tapping Lakshmi's row from the booth list lands here. The hero card carries her EPIC number (ABC1234567 — the Election Commission identifier that ties this voter to the official roll) plus her CRN (NCP-PUN-WAK-08421 — the citizen identifier used by the Citizen App in §C0). The family panel reveals the household graph: husband already committed (green), two children (Anjali 22, Sandeep 20) uncontacted and flagged YUVA for §10.20 wing-driven outreach. Outreach history shows the §10.3 trail with attribution — useful when Sakhi rotates roles (e.g., she becomes EDT Runner on poll day, §10.22 attribution flips to that assignment). The red MCC banner is the §10.13 + §9.14 enforcement — vote-intent score (a more sensitive analytics signal) is sealed during the MCC window with audit-bumped reads, automatically unsealed post-result. Quick actions: Call, Mark visit, EPIC issue (red — links to §10.4 anomaly reporter). The gold CTA at the bottom arranges a poll-day ride for senior voters via §10.6.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Tap a family member → opens their voter detail in the same modal; preserves household context</li>
+        <li><em>Call</em> → uses platform-masked call (per §9.25 Tier 2 visibility) so voter sees a NCP-platform number, not Sakhi's personal phone</li>
+        <li><em>Mark visit</em> → status sheet: visited/called/committed/no-answer + optional note + photo of voter ID for §10.4 verify</li>
+        <li><em>EPIC issue</em> → §10.4 anomaly reporter pre-filled with this voter's row; routes per §10.21 (Election I/C during cycle, Booth Pres otherwise)</li>
+        <li><em>Arrange poll-day ride</em> → §10.6 ride request: pickup time + driver assignment from EDT Hospitality role</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>If voter is deceased (per family confirmation) → escalates to §10.4 dead-voter anomaly with confirmation flow</li>
+        <li>If MCC ends mid-conversation → vote-intent panel auto-unseals; capture resumes; audit row notes the transition</li>
+        <li>If platform-masked call fails (rare carrier issue) → fallback offers direct-dial with §9.26 audit-honesty disclosure to voter</li>
+        <li>Reserved-community voters (per §10.20 segmentation) get an SC/ST Cell auto-routing flag; relevant member sees them in their queue</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§10 Voter List Management</span><span>04 &middot; Mobile · part 1b</span></div>
+</section>
+
+<!-- ================== SECTION 3 · MOBILE · PART 2 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 2 of 4</span><h2>Poll-day slip delivery &middot; the EDT Runner's most-used screen</h2></div><div class="label">§10.5 + §10.11 + §10.22</div></div>
+  <div class="rule"></div>
+  <p class="lede">Poll day, 7:30 AM. Sakhi (now EDT Runner per §10.22 multi-assignment attribution) opens slip delivery. Her job: deliver pre-printed voter slips to 312 confirmed households she committed during outreach. Each slip carries the voter's polling station, slot, and a NCP courtesy reminder. The screen is engineered for stress conditions: large tap targets, offline-cached, one-tap mark-delivered with optional selfie proof, ride-request handoff for elderly voters who need transport from doorstep to booth.</p>
+
+  <div class="group-title">B · Poll-day operations</div>
+
+  <!-- =============== SCREEN CARD 3 · §10.5 Slip delivery =============== -->
+  <div class="screen-card">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#F8FAFC"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#1C3FA3">‹  EDT Wakad B-47</text>
+        <rect x="200" y="64" width="54" height="18" rx="9" fill="#DC2626"/>
+        <text x="227" y="76" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#fff">POLL DAY</text>
+
+        <text x="22" y="100" font-family="Manrope" font-size="13" font-weight="800" fill="#0D2461">Slip delivery</text>
+        <text x="22" y="114" font-family="Inter" font-size="8.5" fill="#475569">Sakhi Priya · EDT Runner · §10.22 attribution active</text>
+
+        <!-- assignment context strip -->
+        <rect x="14" y="124" width="252" height="28" rx="6" fill="#FFF5DC" stroke="#FBE7B0"/>
+        <text x="22" y="136" font-family="Manrope" font-size="6.5" font-weight="800" fill="#B58610" letter-spacing="0.5">HANDLING AS · §10.22</text>
+        <text x="22" y="147" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">EDT Runner · Wakad B-47 · ad-hoc unit</text>
+        <text x="244" y="143" text-anchor="end" font-family="Inter" font-size="9" fill="#1C3FA3">▾</text>
+
+        <!-- progress arc -->
+        <g transform="translate(14,160)">
+          <rect x="0" y="0" width="252" height="56" rx="10" fill="url(#navyG)"/>
+          <text x="10" y="14" font-family="Manrope" font-size="6.5" font-weight="800" fill="#FBE7B0" letter-spacing="0.5">DELIVERY PROGRESS · §10.5</text>
+          <text x="10" y="42" font-family="Manrope" font-size="22" font-weight="800" fill="#fff">187</text>
+          <text x="46" y="42" font-family="Manrope" font-size="13" font-weight="600" fill="#FBE7B0">/ 312</text>
+          <text x="100" y="36" font-family="Inter" font-size="7" fill="#cdd6f4">60% by 12:18 PM</text>
+          <text x="100" y="46" font-family="Inter" font-size="6.5" fill="#cdd6f4">avg 3.4 min/slip · ETA 4:08 PM</text>
+          <rect x="120" y="22" width="120" height="6" rx="3" fill="rgba(255,255,255,0.18)"/>
+          <rect x="120" y="22" width="72" height="6" rx="3" fill="#FBE7B0"/>
+        </g>
+
+        <!-- next-up route -->
+        <text x="22" y="234" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">NEXT 3 HOUSEHOLDS · OPTIMISED ROUTE</text>
+
+        <g transform="translate(14,242)">
+          <rect x="0" y="0" width="252" height="50" rx="8" fill="#fff" stroke="#FBE7B0" stroke-width="1.5"/>
+          <rect x="0" y="0" width="3" height="50" fill="#D4A017"/>
+          <text x="10" y="14" font-family="Manrope" font-size="6.5" font-weight="800" fill="#B58610" letter-spacing="0.5">HH 52 · KULKARNI · 80m AWAY · 1 SLIP + 1 RIDE</text>
+          <text x="10" y="30" font-family="Inter" font-size="9" font-weight="700" fill="#0D2461">Mrs Kulkarni (73) · senior · pickup confirmed 2:30 PM</text>
+          <text x="10" y="42" font-family="Inter" font-size="7" fill="#DC2626">→ slip + ride · driver Suresh M arriving at 2:25 PM</text>
+        </g>
+
+        <g transform="translate(14,298)">
+          <rect x="0" y="0" width="252" height="44" rx="8" fill="#fff" stroke="#E2E8F0"/>
+          <rect x="0" y="0" width="3" height="44" fill="#16A34A"/>
+          <text x="10" y="14" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">HH 58 · DESHMUKH · 120m · 3 SLIPS</text>
+          <text x="10" y="30" font-family="Inter" font-size="9" font-weight="700" fill="#0D2461">Priya · Anjali · Sandeep · all YUVA</text>
+          <text x="10" y="40" font-family="Inter" font-size="7" fill="#475569">2 of 3 committed during outreach · Anjali tentative</text>
+        </g>
+
+        <g transform="translate(14,348)">
+          <rect x="0" y="0" width="252" height="44" rx="8" fill="#fff" stroke="#E2E8F0"/>
+          <rect x="0" y="0" width="3" height="44" fill="#16A34A"/>
+          <text x="10" y="14" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">HH 64 · MORE · 175m · 2 SLIPS</text>
+          <text x="10" y="30" font-family="Inter" font-size="9" font-weight="700" fill="#0D2461">Suresh + Manjusha · committed</text>
+          <text x="10" y="40" font-family="Inter" font-size="7" fill="#475569">family voted last 2 elections · likely yes</text>
+        </g>
+
+        <!-- live booth attendance counter -->
+        <text x="22" y="412" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">LIVE TURNOUT · YOUR BOOTH · §10.11</text>
+
+        <rect x="14" y="420" width="252" height="46" rx="10" fill="#0D2461"/>
+        <text x="22" y="438" font-family="Manrope" font-size="20" font-weight="800" fill="#fff">52%</text>
+        <text x="76" y="438" font-family="Manrope" font-size="9" font-weight="600" fill="#FBE7B0">turnout · 12:18 PM</text>
+        <text x="22" y="452" font-family="Inter" font-size="7" fill="#cdd6f4">490 of 942 voted · +84 in last hour · ETA 78% by close</text>
+
+        <!-- mark delivered action bar -->
+        <text x="22" y="486" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">CURRENT · HH 47 BHONSLE · 2 SLIPS</text>
+
+        <rect x="14" y="494" width="120" height="32" rx="16" fill="#fff" stroke="#0D2461"/>
+        <text x="74" y="514" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="800" fill="#0D2461">📷 + selfie</text>
+
+        <rect x="142" y="494" width="124" height="32" rx="16" fill="#16A34A"/>
+        <text x="204" y="514" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="800" fill="#fff">✓ Mark delivered</text>
+
+        <text x="22" y="544" font-family="Inter" font-size="7" fill="#94A3B8">offline-cached · syncs on reconnect · §10.22 audit</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§10.5 · Slip delivery &nbsp;+&nbsp; §10.11 · Live turnout &nbsp;+&nbsp; §10.22 · EDT attribution</span>
+      <h4>EDT Runner's poll-day surface · progress arc · optimised route · live turnout · one-tap delivered</h4>
+      <p class="body">The screen Sakhi works from poll-day morning to evening. The amber banner at the top confirms she's operating under her EDT Runner assignment, not her everyday Booth Vol role — §10.22 attribution preserves the distinction so post-election analytics show "Sakhi delivered 312 slips as EDT Runner" rather than mixing it with grievance-handling stats from her everyday work. The big navy progress strip is her score: 187 of 312 slips delivered by 12:18 PM, 60% with ETA 4:08 PM (before 6 PM poll close). The route is auto-optimised across the next 3 uncontacted households — Kulkarni first because she needs both a slip and a ride (combined visit), Deshmukh second (3 Yuva slips, family clustered for speed). The bottom card shows live booth turnout (§10.11) — 52% turnout at her booth by 12:18 PM, +84 voters in the last hour — useful context so Sakhi knows if her Boost Committee needs to call out to uncontacted committed-yes voters. Mark-delivered is one large green tap; selfie proof optional (helpful for accountability under EDT Coordinator audit).</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Tap an HH row → expands to per-member slip status; per-slip mark-delivered</li>
+        <li><em>📷 + selfie</em> → optional photo at door (EXIF GPS + timestamp · attaches to delivery audit)</li>
+        <li><em>✓ Mark delivered</em> → updates progress arc, syncs to §10.11 + §10.16 command center within 30s</li>
+        <li>Tap handler-context banner → switcher: EDT Runner (primary today) vs Booth Vol (everyday) — only one active at a time</li>
+        <li>Pull-to-refresh recomputes the optimised route based on freshly-delivered HHs</li>
+        <li>Tap the navy turnout card → drill into §10.11 booth-level live counter with hourly bars + opposition activity log</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>If voter has already voted (per polling-station live feed) → row dims with "voted ✓" status; no slip needed</li>
+        <li>If ride-pickup time conflicts with delivery route → §10.27 escalation to Block Lead for backup runner</li>
+        <li>Offline mode: deliveries queue; the live turnout card freezes with "last 12 min ago" stamp; sync resumes when network returns</li>
+        <li>If Sakhi switches handler-context mid-poll-day (rare) → modal "this re-attributes new deliveries to your other assignment · confirm?"</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§10 Voter List Management</span><span>05 &middot; Mobile · part 2a</span></div>
+</section>
+
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 2 (cont.)</span><h2>Ride dispatch for elderly · doorstep-to-booth coordination</h2></div><div class="label">§10.6 + §10.27 + C6 SOS integration</div></div>
+  <div class="rule"></div>
+
+  <!-- =============== SCREEN CARD 4 · §10.6 Ride dispatch =============== -->
+  <div class="screen-card">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#FFFFFF"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#1C3FA3">‹  Slip delivery</text>
+        <rect x="200" y="64" width="54" height="18" rx="9" fill="#DC2626"/>
+        <text x="227" y="76" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#fff">POLL DAY</text>
+
+        <text x="22" y="100" font-family="Manrope" font-size="13" font-weight="800" fill="#0D2461">Ride dispatch</text>
+        <text x="22" y="114" font-family="Inter" font-size="8.5" fill="#475569">Mrs Kulkarni · HH 52 · §10.6 + C6 SOS infra</text>
+
+        <!-- voter info -->
+        <rect x="14" y="124" width="252" height="40" rx="8" fill="#FFF5DC" stroke="#FBE7B0"/>
+        <circle cx="34" cy="144" r="14" fill="#D4A017"/>
+        <text x="34" y="148" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#0D2461">K</text>
+        <text x="56" y="140" font-family="Inter" font-size="9.5" font-weight="800" fill="#0D2461">Mrs Kulkarni · 73</text>
+        <text x="56" y="152" font-family="Inter" font-size="7" fill="#475569">HH 47 Lane 3 · senior · pre-arranged ride</text>
+        <text x="56" y="161" font-family="JetBrains Mono" font-size="6.5" fill="#B58610">EPIC ABC1234890 · CRN NCP-PUN-WAK-08423</text>
+
+        <!-- pickup map -->
+        <rect x="14" y="172" width="252" height="120" rx="10" fill="#E6F4EA"/>
+        <!-- streets -->
+        <path d="M20,220 L260,220" stroke="#fff" stroke-width="3"/>
+        <path d="M20,260 L260,260" stroke="#fff" stroke-width="2"/>
+        <path d="M90,182 L90,290" stroke="#fff" stroke-width="2"/>
+        <path d="M180,182 L180,290" stroke="#fff" stroke-width="2"/>
+
+        <!-- pickup pin (house) -->
+        <circle cx="70" cy="240" r="9" fill="#16A34A"/>
+        <text x="70" y="243" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#fff">🏠</text>
+        <text x="70" y="262" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#15803D">PICKUP</text>
+
+        <!-- drop pin (booth) -->
+        <circle cx="220" cy="220" r="9" fill="#DC2626"/>
+        <text x="220" y="223" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#fff">📮</text>
+        <text x="220" y="240" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#DC2626">BOOTH 47</text>
+
+        <!-- route line -->
+        <path d="M70,240 Q140,220 220,220" stroke="#1C3FA3" stroke-width="2" fill="none" stroke-dasharray="3 2"/>
+
+        <!-- driver marker (en route) -->
+        <circle cx="130" cy="280" r="8" fill="#D4A017"/>
+        <text x="130" y="283" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#0D2461">🚗</text>
+        <text x="130" y="282" font-family="Manrope" font-size="6" font-weight="800" fill="#B58610" text-anchor="middle"></text>
+
+        <text x="20" y="288" font-family="Inter" font-size="6.5" fill="#475569">600m route · 4 min · driver en route from booth</text>
+
+        <!-- driver assignment -->
+        <rect x="14" y="302" width="252" height="48" rx="8" fill="#fff" stroke="#E2E8F0"/>
+        <circle cx="34" cy="326" r="14" fill="#0E7490"/>
+        <text x="34" y="330" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#fff">S</text>
+        <text x="56" y="320" font-family="Inter" font-size="9" font-weight="800" fill="#0D2461">Suresh M · EDT Hospitality</text>
+        <text x="56" y="332" font-family="Inter" font-size="7" fill="#475569">vehicle: white Innova · MH-12-AB-4892</text>
+        <text x="56" y="342" font-family="Inter" font-size="7" fill="#15803D">ETA 2:25 PM · pickup at 2:30 PM · drop-off 2:38 PM</text>
+
+        <!-- ride status timeline -->
+        <text x="22" y="370" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">TIMELINE</text>
+        <g transform="translate(14,378)">
+          <circle cx="8" cy="8" r="6" fill="#16A34A"/>
+          <text x="8" y="11" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#fff">✓</text>
+          <text x="22" y="11" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Ride requested by Sakhi</text>
+          <text x="244" y="11" text-anchor="end" font-family="Inter" font-size="6.5" fill="#94A3B8">2:08 PM</text>
+
+          <line x1="8" y1="14" x2="8" y2="28" stroke="#16A34A" stroke-width="1.5"/>
+          <circle cx="8" cy="34" r="6" fill="#16A34A"/>
+          <text x="8" y="37" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#fff">✓</text>
+          <text x="22" y="37" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Suresh accepted · en route</text>
+          <text x="244" y="37" text-anchor="end" font-family="Inter" font-size="6.5" fill="#94A3B8">2:14 PM</text>
+
+          <line x1="8" y1="40" x2="8" y2="54" stroke="#D97706" stroke-width="1.5" stroke-dasharray="2 2"/>
+          <circle cx="8" cy="60" r="7" fill="#D97706"/>
+          <circle cx="8" cy="60" r="3" fill="#fff"/>
+          <text x="22" y="63" font-family="Inter" font-size="8" font-weight="800" fill="#B45309">Pickup imminent · 2:25 PM</text>
+          <text x="244" y="63" text-anchor="end" font-family="Inter" font-size="6.5" fill="#B45309">now</text>
+
+          <line x1="8" y1="66" x2="8" y2="80" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="2 2"/>
+          <circle cx="8" cy="86" r="6" fill="#fff" stroke="#CBD5E1"/>
+          <text x="22" y="89" font-family="Inter" font-size="7.5" fill="#94A3B8">Vote cast + return home</text>
+        </g>
+
+        <!-- escalation note (poll-day) -->
+        <rect x="14" y="478" width="252" height="40" rx="8" fill="#FEE2E2" stroke="#FECACA"/>
+        <text x="22" y="492" font-family="Manrope" font-size="6.5" font-weight="800" fill="#DC2626" letter-spacing="0.5">§10.27 POLL-DAY ESCALATION ARMED</text>
+        <text x="22" y="504" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">if driver doesn't pick up by 2:35 PM</text>
+        <text x="22" y="514" font-family="Inter" font-size="6.5" fill="#DC2626">→ auto-escalate to Election I/C · backup driver dispatched from EDT pool</text>
+
+        <!-- actions -->
+        <rect x="14" y="524" width="120" height="32" rx="16" fill="#fff" stroke="#0D2461"/>
+        <text x="74" y="544" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="800" fill="#0D2461">📞 Call Suresh</text>
+
+        <rect x="142" y="524" width="124" height="32" rx="16" fill="#D4A017"/>
+        <text x="204" y="544" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="800" fill="#0D2461">Cancel · re-pool</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§10.6 · Ride dispatch &nbsp;+&nbsp; §10.27 · Escalation &nbsp;+&nbsp; C6 SOS infra</span>
+      <h4>Senior voter ride from doorstep to booth · driver from EDT Hospitality · 7-min escalation if not picked up</h4>
+      <p class="body">Ride dispatch reuses the §C6 SOS infrastructure (the Citizen App's senior-welfare panic system) on the EDT side. Mrs Kulkarni's pre-arranged poll-day ride was requested 22 minutes ago; Suresh M (EDT Hospitality role on Wakad B-47's Election-Day Team) accepted and is en route in his white Innova. Map shows 600m route from her house to the booth, driver dot en route. Timeline shows the four states: requested → accepted → pickup imminent (now) → vote cast + return. The red §10.27 escalation banner is the safety net: if Suresh doesn't make pickup by 2:35 PM (7 min from request fulfillment SLA), Election I/C is auto-paged and a backup driver from the EDT pool is dispatched. Cancel-and-re-pool option for cases where the voter changes mind or the family arranges their own ride. Cost-of-mistakes here is high — failing to deliver a confirmed senior voter is a measurable loss, so the system overcompensates with escalation.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li><em>Call Suresh</em> → platform-masked call so Mrs Kulkarni's family doesn't see a personal number</li>
+        <li><em>Cancel · re-pool</em> → cancels with reason; Suresh re-enters the EDT pool for next request</li>
+        <li>Map tap → opens turn-by-turn directions (for Suresh's app) or live driver tracking (for Sakhi)</li>
+        <li>Long-press driver row → assign different driver from EDT pool (e.g., closer one becomes available)</li>
+        <li>Timeline tap on pickup → manually mark "picked up" with selfie at vehicle (helpful for elderly verification)</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>If voter has CRN connection to a leader (per §1.21 direct connection) → that leader is CC'd on the ride request for visibility</li>
+        <li>If driver's vehicle breaks down → re-pool fires automatically based on driver-side §10.27 failure signal</li>
+        <li>If voter's family arranges own ride during pickup wait → cancel-and-re-pool with reason "family pickup"</li>
+        <li>Multi-voter household (4 elderly) → single van trip · driver makes one stop · all 4 marked together</li>
+        <li>Wheelchair/mobility-aid required → flagged at request time; only wheelchair-equipped EDT vehicles eligible</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§10 Voter List Management</span><span>06 &middot; Mobile · part 2b</span></div>
+</section>
+
+<!-- ================== SECTION 4 · DESKTOP · PART 1 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 4 · Desktop · part 1 of 4</span><h2>Election-day org-wide command center &middot; 168 booths on the war-room TV</h2></div><div class="label">§10.16 + §10.11 + §10.14 + §10.23</div></div>
+  <div class="rule"></div>
+  <p class="lede">The most consequential surface in §10. The MLA or Election I/C runs poll day from this single screen, mirrored on the war-room TV. Live turnout counter at the top updates every 60s. 168-booth heatmap (Pune Cantonment VS) coloured by turnout. Alert stream with ride-requests pending + EPIC anomalies + opposition activity. The right rail holds the booth-vs-booth comparison and the constituency-wide vote-intent score (sealed during MCC, unsealed post-result). One-tap drill from any booth into its EDT chat group, slip delivery progress, ride dispatch queue.</p>
+
+  <div class="desk-card tier-top">
+    <div class="top-row"><span class="cap">§10.16 · Election-day org-wide command &nbsp;+&nbsp; §10.11 · Live dashboard &nbsp;+&nbsp; §10.14 · Opposition log &nbsp;+&nbsp; §10.23 · VS filter</span><span class="label" style="color:var(--ink-3);">desktop + TV · MLA Kiran Rao · Pune Cantonment VS · poll day 3:18 PM</span></div>
+    <h4>Single-screen war-room command · live turnout · 168-booth heatmap · alert stream · booth comparison</h4>
+
+    <svg viewBox="0 0 720 440" width="100%" style="max-width:540pt; filter:url(#browserShadow); display:block; margin:0 auto;">
+      <use href="#browserchrome"/>
+      <text x="360" y="20" text-anchor="middle" font-family="Inter" font-size="8" fill="#475569">app.ncpconnect.in/voter-ops/command/pune-cantonment</text>
+
+      <rect x="0" y="32" width="720" height="408" fill="#0B1220"/>
+
+      <!-- top header -->
+      <rect x="0" y="32" width="720" height="46" fill="#0D2461"/>
+      <text x="14" y="52" font-family="Manrope" font-size="12" font-weight="800" fill="#fff">Poll-day command · Pune Cantonment VS</text>
+      <text x="14" y="66" font-family="Inter" font-size="7.5" fill="#FBE7B0">election: 30 Jun 26 · 142,000 voters · 168 booths · 168 EDTs active · 1,142 EDT members deployed</text>
+
+      <rect x="488" y="44" width="60" height="22" rx="11" fill="#DC2626"/>
+      <text x="518" y="58" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#fff">● LIVE</text>
+      <rect x="552" y="44" width="56" height="22" rx="11" fill="rgba(212,160,23,0.25)" stroke="#D4A017"/>
+      <text x="580" y="58" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#FBE7B0">VS ▾</text>
+      <rect x="612" y="44" width="56" height="22" rx="11" fill="rgba(212,160,23,0.25)" stroke="#D4A017"/>
+      <text x="640" y="58" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#FBE7B0">+ Brief</text>
+      <rect x="672" y="44" width="40" height="22" rx="11" fill="#fff"/>
+      <text x="692" y="58" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#0D2461">⛶ TV</text>
+
+      <!-- TURNOUT BIG -->
+      <rect x="10" y="86" width="270" height="148" rx="10" fill="#0D2461" stroke="#1C3FA3"/>
+      <text x="22" y="102" font-family="Manrope" font-size="6.5" font-weight="800" fill="#FBE7B0" letter-spacing="0.5">LIVE TURNOUT · §10.11 · 60s REFRESH</text>
+      <text x="22" y="158" font-family="Manrope" font-size="50" font-weight="800" fill="#fff">52.4%</text>
+      <text x="22" y="178" font-family="Inter" font-size="9" fill="#FBE7B0">74,408 votes cast of 142,000 · 3:18 PM</text>
+      <!-- spark -->
+      <path d="M22,212 L48,208 L74,200 L100,188 L126,172 L152,156 L178,140 L204,124 L230,112 L256,108" stroke="#FBE7B0" stroke-width="1.5" fill="none"/>
+      <text x="22" y="224" font-family="Inter" font-size="7" fill="#cdd6f4">+ 6,420 in last hour · ETA 74% by 6 PM close</text>
+
+      <!-- TILE 2: 168-Booth heatmap -->
+      <rect x="286" y="86" width="280" height="148" rx="10" fill="#fff"/>
+      <text x="296" y="102" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">168-BOOTH HEATMAP · TURNOUT</text>
+
+      <!-- 14×12 grid -->
+      <g transform="translate(294,108)">
+        <!-- row 1-12, col 1-14 grid of tiny booth tiles -->
+        <!-- Build a programmatic-looking grid with varying colours -->
+        <!-- Row 1 -->
+        <rect x="0" y="0" width="18" height="9" fill="#16A34A"/>
+        <rect x="20" y="0" width="18" height="9" fill="#22C55E"/>
+        <rect x="40" y="0" width="18" height="9" fill="#84CC16"/>
+        <rect x="60" y="0" width="18" height="9" fill="#16A34A"/>
+        <rect x="80" y="0" width="18" height="9" fill="#22C55E"/>
+        <rect x="100" y="0" width="18" height="9" fill="#D97706"/>
+        <rect x="120" y="0" width="18" height="9" fill="#16A34A"/>
+        <rect x="140" y="0" width="18" height="9" fill="#84CC16"/>
+        <rect x="160" y="0" width="18" height="9" fill="#22C55E"/>
+        <rect x="180" y="0" width="18" height="9" fill="#16A34A"/>
+        <rect x="200" y="0" width="18" height="9" fill="#22C55E"/>
+        <rect x="220" y="0" width="18" height="9" fill="#84CC16"/>
+        <rect x="240" y="0" width="18" height="9" fill="#16A34A"/>
+        <rect x="260" y="0" width="18" height="9" fill="#22C55E"/>
+
+        <rect x="0" y="11" width="18" height="9" fill="#22C55E"/>
+        <rect x="20" y="11" width="18" height="9" fill="#16A34A"/>
+        <rect x="40" y="11" width="18" height="9" fill="#22C55E"/>
+        <rect x="60" y="11" width="18" height="9" fill="#DC2626"/>
+        <rect x="80" y="11" width="18" height="9" fill="#16A34A"/>
+        <rect x="100" y="11" width="18" height="9" fill="#84CC16"/>
+        <rect x="120" y="11" width="18" height="9" fill="#16A34A"/>
+        <rect x="140" y="11" width="18" height="9" fill="#22C55E"/>
+        <rect x="160" y="11" width="18" height="9" fill="#16A34A"/>
+        <rect x="180" y="11" width="18" height="9" fill="#22C55E"/>
+        <rect x="200" y="11" width="18" height="9" fill="#84CC16"/>
+        <rect x="220" y="11" width="18" height="9" fill="#16A34A"/>
+        <rect x="240" y="11" width="18" height="9" fill="#22C55E"/>
+        <rect x="260" y="11" width="18" height="9" fill="#16A34A"/>
+
+        <rect x="0" y="22" width="18" height="9" fill="#84CC16"/>
+        <rect x="20" y="22" width="18" height="9" fill="#16A34A"/>
+        <rect x="40" y="22" width="18" height="9" fill="#22C55E"/>
+        <rect x="60" y="22" width="18" height="9" fill="#16A34A"/>
+        <rect x="80" y="22" width="18" height="9" fill="#22C55E"/>
+        <rect x="100" y="22" width="18" height="9" fill="#16A34A"/>
+        <rect x="120" y="22" width="18" height="9" fill="#84CC16"/>
+        <rect x="140" y="22" width="18" height="9" fill="#D97706"/>
+        <rect x="160" y="22" width="18" height="9" fill="#22C55E"/>
+        <rect x="180" y="22" width="18" height="9" fill="#16A34A"/>
+        <rect x="200" y="22" width="18" height="9" fill="#22C55E"/>
+        <rect x="220" y="22" width="18" height="9" fill="#16A34A"/>
+        <rect x="240" y="22" width="18" height="9" fill="#84CC16"/>
+        <rect x="260" y="22" width="18" height="9" fill="#22C55E"/>
+
+        <rect x="0" y="33" width="18" height="9" fill="#16A34A"/>
+        <rect x="20" y="33" width="18" height="9" fill="#22C55E"/>
+        <rect x="40" y="33" width="18" height="9" fill="#84CC16"/>
+        <rect x="60" y="33" width="18" height="9" fill="#22C55E"/>
+        <rect x="80" y="33" width="18" height="9" fill="#16A34A"/>
+        <rect x="100" y="33" width="18" height="9" fill="#22C55E"/>
+        <rect x="120" y="33" width="18" height="9" fill="#16A34A"/>
+        <rect x="140" y="33" width="18" height="9" fill="#22C55E"/>
+        <rect x="160" y="33" width="18" height="9" fill="#84CC16"/>
+        <rect x="180" y="33" width="18" height="9" fill="#16A34A"/>
+        <rect x="200" y="33" width="18" height="9" fill="#22C55E"/>
+        <rect x="220" y="33" width="18" height="9" fill="#16A34A"/>
+        <rect x="240" y="33" width="18" height="9" fill="#22C55E"/>
+        <rect x="260" y="33" width="18" height="9" fill="#84CC16"/>
+
+        <rect x="0" y="44" width="18" height="9" fill="#22C55E"/>
+        <rect x="20" y="44" width="18" height="9" fill="#16A34A"/>
+        <rect x="40" y="44" width="18" height="9" fill="#22C55E"/>
+        <rect x="60" y="44" width="18" height="9" fill="#16A34A"/>
+        <rect x="80" y="44" width="18" height="9" fill="#84CC16"/>
+        <rect x="100" y="44" width="18" height="9" fill="#22C55E"/>
+        <rect x="120" y="44" width="18" height="9" fill="#16A34A"/>
+        <rect x="140" y="44" width="18" height="9" fill="#22C55E"/>
+        <rect x="160" y="44" width="18" height="9" fill="#16A34A"/>
+        <rect x="180" y="44" width="18" height="9" fill="#7F1D1D"/>
+        <rect x="200" y="44" width="18" height="9" fill="#16A34A"/>
+        <rect x="220" y="44" width="18" height="9" fill="#22C55E"/>
+        <rect x="240" y="44" width="18" height="9" fill="#84CC16"/>
+        <rect x="260" y="44" width="18" height="9" fill="#16A34A"/>
+
+        <rect x="0" y="55" width="18" height="9" fill="#84CC16"/>
+        <rect x="20" y="55" width="18" height="9" fill="#22C55E"/>
+        <rect x="40" y="55" width="18" height="9" fill="#16A34A"/>
+        <rect x="60" y="55" width="18" height="9" fill="#22C55E"/>
+        <rect x="80" y="55" width="18" height="9" fill="#16A34A"/>
+        <rect x="100" y="55" width="18" height="9" fill="#22C55E"/>
+        <rect x="120" y="55" width="18" height="9" fill="#84CC16"/>
+        <rect x="140" y="55" width="18" height="9" fill="#16A34A"/>
+        <rect x="160" y="55" width="18" height="9" fill="#22C55E"/>
+        <rect x="180" y="55" width="18" height="9" fill="#16A34A"/>
+        <rect x="200" y="55" width="18" height="9" fill="#22C55E"/>
+        <rect x="220" y="55" width="18" height="9" fill="#16A34A"/>
+        <rect x="240" y="55" width="18" height="9" fill="#22C55E"/>
+        <rect x="260" y="55" width="18" height="9" fill="#84CC16"/>
+
+        <text x="0" y="78" font-family="Inter" font-size="6" fill="#475569">low</text>
+        <rect x="20" y="72" width="14" height="6" fill="#7F1D1D"/>
+        <rect x="36" y="72" width="14" height="6" fill="#DC2626"/>
+        <rect x="52" y="72" width="14" height="6" fill="#D97706"/>
+        <rect x="68" y="72" width="14" height="6" fill="#84CC16"/>
+        <rect x="84" y="72" width="14" height="6" fill="#22C55E"/>
+        <rect x="100" y="72" width="14" height="6" fill="#16A34A"/>
+        <text x="120" y="78" font-family="Inter" font-size="6" fill="#475569">high</text>
+        <text x="278" y="78" text-anchor="end" font-family="Inter" font-size="6" fill="#475569">3 RED · 2 AMBER · 163 GREEN</text>
+      </g>
+
+      <!-- TILE 3: Alert stream -->
+      <rect x="572" y="86" width="140" height="148" rx="10" fill="#fff"/>
+      <text x="582" y="102" font-family="Manrope" font-size="6.5" font-weight="800" fill="#DC2626" letter-spacing="0.5">ALERT STREAM · 7</text>
+
+      <g transform="translate(580,108)">
+        <rect x="0" y="0" width="124" height="22" rx="4" fill="#FEE2E2"/>
+        <rect x="0" y="0" width="3" height="22" fill="#DC2626"/>
+        <text x="8" y="9" font-family="Manrope" font-size="6" font-weight="800" fill="#DC2626">B-32 LOW</text>
+        <text x="8" y="18" font-family="Inter" font-size="6.5" fill="#0D2461">14% turnout · check</text>
+
+        <rect x="0" y="26" width="124" height="22" rx="4" fill="#FEE2E2"/>
+        <rect x="0" y="26" width="3" height="22" fill="#DC2626"/>
+        <text x="8" y="35" font-family="Manrope" font-size="6" font-weight="800" fill="#DC2626">B-87 LOW</text>
+        <text x="8" y="44" font-family="Inter" font-size="6.5" fill="#0D2461">22% · weather rain</text>
+
+        <rect x="0" y="52" width="124" height="22" rx="4" fill="#FEF3C7"/>
+        <rect x="0" y="52" width="3" height="22" fill="#D97706"/>
+        <text x="8" y="61" font-family="Manrope" font-size="6" font-weight="800" fill="#B45309">RIDE QUEUE</text>
+        <text x="8" y="70" font-family="Inter" font-size="6.5" fill="#0D2461">3 pending &gt; 5 min</text>
+
+        <rect x="0" y="78" width="124" height="22" rx="4" fill="#FEF3C7"/>
+        <rect x="0" y="78" width="3" height="22" fill="#D97706"/>
+        <text x="8" y="87" font-family="Manrope" font-size="6" font-weight="800" fill="#B45309">OPP §10.14</text>
+        <text x="8" y="96" font-family="Inter" font-size="6.5" fill="#0D2461">rival D2D B-44 active</text>
+
+        <rect x="0" y="104" width="124" height="22" rx="4" fill="#FFF5DC"/>
+        <rect x="0" y="104" width="3" height="22" fill="#D4A017"/>
+        <text x="8" y="113" font-family="Manrope" font-size="6" font-weight="800" fill="#B58610">EPIC §10.4</text>
+        <text x="8" y="122" font-family="Inter" font-size="6.5" fill="#0D2461">2 dup found B-19</text>
+
+        <text x="0" y="138" font-family="Inter" font-size="6" fill="#94A3B8">+ 3 more · tap for stream</text>
+      </g>
+
+      <!-- TILE 4: Per-block roll-up -->
+      <rect x="10" y="240" width="350" height="142" rx="10" fill="#fff"/>
+      <text x="22" y="256" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">PER-BLOCK · §10.24 BY ASSIGNMENT UNIT</text>
+
+      <g transform="translate(22,266)">
+        <text x="0" y="14" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">Haveli (28 booths)</text>
+        <rect x="120" y="6" width="180" height="10" rx="2" fill="#E2E8F0"/>
+        <rect x="120" y="6" width="160" height="10" rx="2" fill="#16A34A"/>
+        <text x="324" y="14" text-anchor="end" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#15803D">58%</text>
+
+        <text x="0" y="30" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">Mulshi (24 booths)</text>
+        <rect x="120" y="22" width="180" height="10" rx="2" fill="#E2E8F0"/>
+        <rect x="120" y="22" width="150" height="10" rx="2" fill="#22C55E"/>
+        <text x="324" y="30" text-anchor="end" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#15803D">54%</text>
+
+        <text x="0" y="46" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">Maval (22 booths)</text>
+        <rect x="120" y="38" width="180" height="10" rx="2" fill="#E2E8F0"/>
+        <rect x="120" y="38" width="138" height="10" rx="2" fill="#84CC16"/>
+        <text x="324" y="46" text-anchor="end" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#475569">49%</text>
+
+        <text x="0" y="62" font-family="Inter" font-size="7" font-weight="700" fill="#B45309">Khed (24 booths)</text>
+        <rect x="120" y="54" width="180" height="10" rx="2" fill="#E2E8F0"/>
+        <rect x="120" y="54" width="100" height="10" rx="2" fill="#D97706"/>
+        <text x="324" y="62" text-anchor="end" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#B45309">42%</text>
+
+        <text x="0" y="78" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">Junnar (26 booths)</text>
+        <rect x="120" y="70" width="180" height="10" rx="2" fill="#E2E8F0"/>
+        <rect x="120" y="70" width="148" height="10" rx="2" fill="#22C55E"/>
+        <text x="324" y="78" text-anchor="end" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#15803D">53%</text>
+
+        <text x="0" y="94" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">Bhor (22 booths)</text>
+        <rect x="120" y="86" width="180" height="10" rx="2" fill="#E2E8F0"/>
+        <rect x="120" y="86" width="158" height="10" rx="2" fill="#16A34A"/>
+        <text x="324" y="94" text-anchor="end" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#15803D">57%</text>
+
+        <text x="0" y="110" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">Indapur (22 booths)</text>
+        <rect x="120" y="102" width="180" height="10" rx="2" fill="#E2E8F0"/>
+        <rect x="120" y="102" width="154" height="10" rx="2" fill="#22C55E"/>
+        <text x="324" y="110" text-anchor="end" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#15803D">55%</text>
+      </g>
+
+      <!-- TILE 5: Booth comparison -->
+      <rect x="370" y="240" width="200" height="142" rx="10" fill="#fff"/>
+      <text x="382" y="256" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">BOOTH-VS-BOOTH · §10.17 · TOP 3 + BOTTOM 2</text>
+
+      <g transform="translate(382,266)">
+        <rect x="0" y="0" width="176" height="22" rx="4" fill="#DCFCE7"/>
+        <text x="8" y="14" font-family="Manrope" font-size="6.5" font-weight="800" fill="#15803D">1 · B-04</text>
+        <text x="48" y="14" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">Haveli-W4</text>
+        <text x="170" y="14" text-anchor="end" font-family="JetBrains Mono" font-size="7" font-weight="800" fill="#15803D">68%</text>
+
+        <rect x="0" y="26" width="176" height="22" rx="4" fill="#DCFCE7"/>
+        <text x="8" y="40" font-family="Manrope" font-size="6.5" font-weight="800" fill="#15803D">2 · B-12</text>
+        <text x="48" y="40" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">Bhor-A2</text>
+        <text x="170" y="40" text-anchor="end" font-family="JetBrains Mono" font-size="7" font-weight="800" fill="#15803D">64%</text>
+
+        <rect x="0" y="52" width="176" height="22" rx="4" fill="#DCFCE7"/>
+        <text x="8" y="66" font-family="Manrope" font-size="6.5" font-weight="800" fill="#15803D">3 · B-47</text>
+        <text x="48" y="66" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">Wakad B-47</text>
+        <text x="170" y="66" text-anchor="end" font-family="JetBrains Mono" font-size="7" font-weight="800" fill="#15803D">61%</text>
+
+        <rect x="0" y="84" width="176" height="22" rx="4" fill="#FEE2E2"/>
+        <text x="8" y="98" font-family="Manrope" font-size="6.5" font-weight="800" fill="#DC2626">167 · B-87</text>
+        <text x="56" y="98" font-family="Inter" font-size="7" font-weight="700" fill="#DC2626">Khed-W2</text>
+        <text x="170" y="98" text-anchor="end" font-family="JetBrains Mono" font-size="7" font-weight="800" fill="#DC2626">22%</text>
+
+        <rect x="0" y="110" width="176" height="22" rx="4" fill="#FEE2E2"/>
+        <text x="8" y="124" font-family="Manrope" font-size="6.5" font-weight="800" fill="#DC2626">168 · B-32</text>
+        <text x="56" y="124" font-family="Inter" font-size="7" font-weight="700" fill="#DC2626">Khed-W7</text>
+        <text x="170" y="124" text-anchor="end" font-family="JetBrains Mono" font-size="7" font-weight="800" fill="#DC2626">14%</text>
+      </g>
+
+      <!-- TILE 6: Vote-intent (sealed) -->
+      <rect x="580" y="240" width="132" height="142" rx="10" fill="#FEE2E2" stroke="#FECACA"/>
+      <text x="592" y="256" font-family="Manrope" font-size="6.5" font-weight="800" fill="#DC2626" letter-spacing="0.5">VOTE-INTENT · §10.13</text>
+      <text x="590" y="320" text-anchor="middle" font-family="Manrope" font-size="42" font-weight="800" fill="#DC2626">🔒</text>
+      <text x="646" y="350" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="800" fill="#DC2626">SEALED</text>
+      <text x="646" y="362" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#475569">unsealed post-result</text>
+      <text x="646" y="372" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#475569">§9.14 MCC enforced</text>
+
+      <!-- bottom action strip -->
+      <rect x="0" y="396" width="720" height="44" fill="#0D2461"/>
+      <text x="14" y="416" font-family="Manrope" font-size="7" font-weight="800" fill="#FBE7B0" letter-spacing="0.5">QUICK ACTIONS</text>
+      <rect x="14" y="422" width="124" height="14" rx="7" fill="rgba(212,160,23,0.25)" stroke="#D4A017"/>
+      <text x="76" y="432" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#FBE7B0">+ Brief Khed EDTs</text>
+      <rect x="144" y="422" width="124" height="14" rx="7" fill="rgba(255,255,255,0.18)" stroke="#fff"/>
+      <text x="206" y="432" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#fff">Backup drivers · 3</text>
+      <rect x="274" y="422" width="124" height="14" rx="7" fill="rgba(255,255,255,0.18)" stroke="#fff"/>
+      <text x="336" y="432" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#fff">Drill B-32 ↗</text>
+      <rect x="404" y="422" width="124" height="14" rx="7" fill="rgba(255,255,255,0.18)" stroke="#fff"/>
+      <text x="466" y="432" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#fff">Open EDT chat · §5</text>
+      <rect x="534" y="422" width="178" height="14" rx="7" fill="rgba(220,38,38,0.25)" stroke="#DC2626"/>
+      <text x="623" y="432" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#fff">Escalate to Election I/C ↗</text>
+    </svg>
+
+    <p class="body" style="margin-top:8pt;">This is the screen the MLA Kiran Rao watches on the war-room TV all of poll-day. The big navy turnout counter (52.4% by 3:18 PM, +6,420 in last hour) is the question every campaign asks first. The 168-booth heatmap colour-codes each booth by turnout (green = high, red = low) with 3 reds + 2 ambers + 163 greens; the legend at the bottom converts dot-colour to percentage band. The alert stream (right tile) surfaces what needs action: B-32 with 14% turnout (weather + low coverage), B-87 with 22% (rain), the ride queue with 3 requests pending &gt;5 min (escalating per §10.27), an opposition §10.14 D2D activity logged in B-44, 2 EPIC duplicates found in B-19. Per-block roll-up (bottom left) shows Khed underperforming at 42% — same district that struggled in §6 announcement deliveries; pattern visible across features. Top-3-bottom-2 booth comparison (bottom middle) makes the leaders and laggards immediately legible. The §10.13 vote-intent tile is sealed (red lock) — MCC enforcement; will unseal post-result for retrospective analytics. Quick-action strip at the bottom lets the MLA brief Khed EDTs (sends §6 urgent broadcast to those 24 booth chat groups), dispatch backup drivers from the pool, drill into B-32, or escalate to Election I/C for sub-tree-level intervention.</p>
+    <div class="label">Interactions</div>
+    <ul>
+      <li>Click any heatmap tile → drill into that booth's §10.11 sub-tree dashboard with full EDT roster, slip-delivery progress, ride queue</li>
+      <li>Per-block bar click → expand to per-booth ranking within that block</li>
+      <li>Alert row → opens the relevant action context (B-32 drill, ride queue queue, opposition log detail, EPIC anomaly review)</li>
+      <li><em>+ Brief Khed EDTs</em> → §6 push to all 24 Khed EDT chat groups ("4 hours left · increase outreach to committed-yes voters")</li>
+      <li><em>Backup drivers · 3</em> → opens EDT Hospitality pool with available drivers for re-pool</li>
+      <li><em>⛶ TV</em> → enters fullscreen war-room mode; cursor disappears; tiles enlarge for room visibility</li>
+      <li>VS ▾ filter (§10.23) → switch between Vidhan Sabhas if MLA covers multiple, or LS-level aggregation</li>
+    </ul>
+    <div class="label">Edge cases</div>
+    <ul>
+      <li>If polling-station feed (gov. or party-deployed) loses connection → counter freezes with "last 4 min" stamp; fallback to EDT-reported counts</li>
+      <li>If MCC violation detected on a brief composition → block at compose with explanation linking to §9.14 calendar</li>
+      <li>Alert stream rate-limiting: if &gt;20 alerts in 10 min, compact mode with severity sort + bulk-dismiss option</li>
+      <li>Vote-intent tile re-evaluates seal state every 5 min during MCC window edges; auto-unseals exactly at official result-declaration time</li>
+    </ul>
+  </div>
+
+  <div class="pagefoot"><span>§10 Voter List Management</span><span>07 &middot; Desktop · part 1</span></div>
+</section>
+
+<!-- ================== SECTION 4 · DESKTOP · PART 2 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 4 · Desktop · part 2 of 4</span><h2>Voter coverage analytics &middot; pre-election workbench by booth × ward × segment</h2></div><div class="label">§10.7 + §10.8 + §10.9 + §10.15 + §10.24</div></div>
+  <div class="rule"></div>
+
+  <div class="desk-card">
+    <div class="top-row"><span class="cap">§10.7 · Coverage &nbsp;+&nbsp; §10.8 · Segmentation &nbsp;+&nbsp; §10.9 · Outreach map &nbsp;+&nbsp; §10.24 · Per-unit roll-up</span><span class="label" style="color:var(--ink-3);">desktop · pre-election workbench · T-14 days</span></div>
+    <h4>Coverage by booth + ward + segment · heatmap + segment cuts + per-unit roll-up + uncovered drill</h4>
+
+    <svg viewBox="0 0 720 440" width="100%" style="max-width:540pt; filter:url(#browserShadow); display:block; margin:0 auto;">
+      <use href="#browserchrome"/>
+      <text x="360" y="20" text-anchor="middle" font-family="Inter" font-size="8" fill="#475569">app.ncpconnect.in/voter-ops/coverage</text>
+
+      <rect x="0" y="32" width="720" height="408" fill="#F8FAFC"/>
+
+      <!-- header -->
+      <rect x="0" y="32" width="720" height="42" fill="#fff" stroke="#E2E8F0"/>
+      <text x="14" y="50" font-family="Manrope" font-size="11" font-weight="800" fill="#0D2461">Voter coverage analytics · Pune Cantonment VS · T-14 days to poll</text>
+      <text x="14" y="62" font-family="Inter" font-size="7.5" fill="#475569">142,000 voters · 168 booths · D2D coverage 74% org-wide · target 92% by D-1</text>
+
+      <rect x="540" y="44" width="80" height="22" rx="11" fill="#fff" stroke="#CBD5E1"/>
+      <text x="580" y="58" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="700" fill="#475569">Segment ▾</text>
+      <rect x="624" y="44" width="84" height="22" rx="11" fill="#D4A017"/>
+      <text x="666" y="58" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="800" fill="#0D2461">↑ Nudge gaps</text>
+
+      <!-- KPI strip -->
+      <g transform="translate(14,82)">
+        <rect x="0" y="0" width="116" height="46" rx="6" fill="#DCFCE7" stroke="#BBF7D0"/>
+        <text x="58" y="22" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#15803D">74%</text>
+        <text x="58" y="38" text-anchor="middle" font-family="Inter" font-size="7" fill="#15803D">D2D coverage</text>
+
+        <rect x="120" y="0" width="116" height="46" rx="6" fill="#fff" stroke="#E2E8F0"/>
+        <text x="178" y="22" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#0D2461">104k</text>
+        <text x="178" y="38" text-anchor="middle" font-family="Inter" font-size="7" fill="#475569">voters touched</text>
+
+        <rect x="240" y="0" width="116" height="46" rx="6" fill="#FEF3C7" stroke="#FDE68A"/>
+        <text x="298" y="22" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#B45309">37k</text>
+        <text x="298" y="38" text-anchor="middle" font-family="Inter" font-size="7" fill="#B45309">uncovered · 14d left</text>
+
+        <rect x="360" y="0" width="116" height="46" rx="6" fill="#FEE2E2" stroke="#FECACA"/>
+        <text x="418" y="22" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#DC2626">8</text>
+        <text x="418" y="38" text-anchor="middle" font-family="Inter" font-size="7" fill="#DC2626">red booths &lt; 50%</text>
+
+        <rect x="480" y="0" width="116" height="46" rx="6" fill="#EDE9FE" stroke="#DDD6FE"/>
+        <text x="538" y="22" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#7C3AED">38%</text>
+        <text x="538" y="38" text-anchor="middle" font-family="Inter" font-size="7" fill="#7C3AED">Yuva touched · §10.20</text>
+
+        <rect x="600" y="0" width="100" height="46" rx="6" fill="#FFF5DC" stroke="#FBE7B0"/>
+        <text x="650" y="22" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#B58610">3 EDT</text>
+        <text x="650" y="38" text-anchor="middle" font-family="Inter" font-size="7" fill="#B58610">vacancies §10.26</text>
+      </g>
+
+      <!-- LEFT: outreach map -->
+      <rect x="10" y="140" width="320" height="242" rx="10" fill="#fff" stroke="#E2E8F0"/>
+      <text x="22" y="156" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">OUTREACH PROGRESS MAP · §10.9 · WAKAD CLUSTER</text>
+
+      <rect x="14" y="164" width="312" height="210" rx="6" fill="#E6F4EA"/>
+
+      <!-- streets -->
+      <path d="M20,220 L320,220" stroke="#fff" stroke-width="3"/>
+      <path d="M20,280 L320,280" stroke="#fff" stroke-width="2"/>
+      <path d="M20,340 L320,340" stroke="#fff" stroke-width="2"/>
+      <path d="M80,170 L80,372" stroke="#fff" stroke-width="2"/>
+      <path d="M180,170 L180,372" stroke="#fff" stroke-width="2"/>
+      <path d="M260,170 L260,372" stroke="#fff" stroke-width="2"/>
+
+      <!-- coverage blobs (heatmap) -->
+      <circle cx="60" cy="250" r="30" fill="rgba(34,197,94,0.55)"/>
+      <circle cx="140" cy="200" r="38" fill="rgba(132,204,22,0.55)"/>
+      <circle cx="120" cy="290" r="34" fill="rgba(34,197,94,0.55)"/>
+      <circle cx="220" cy="240" r="42" fill="rgba(217,119,6,0.45)"/>
+      <circle cx="280" cy="320" r="36" fill="rgba(220,38,38,0.35)"/>
+      <circle cx="190" cy="340" r="28" fill="rgba(132,204,22,0.55)"/>
+
+      <!-- booth markers -->
+      <g>
+        <circle cx="60" cy="250" r="9" fill="#16A34A"/>
+        <text x="60" y="253" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#fff">47</text>
+
+        <circle cx="140" cy="200" r="9" fill="#84CC16"/>
+        <text x="140" y="203" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#fff">48</text>
+
+        <circle cx="120" cy="290" r="9" fill="#16A34A"/>
+        <text x="120" y="293" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#fff">52</text>
+
+        <circle cx="220" cy="240" r="9" fill="#D97706"/>
+        <text x="220" y="243" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#fff">55</text>
+
+        <circle cx="280" cy="320" r="9" fill="#DC2626"/>
+        <text x="280" y="323" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#fff">87</text>
+
+        <circle cx="190" cy="340" r="9" fill="#84CC16"/>
+        <text x="190" y="343" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#fff">62</text>
+      </g>
+
+      <text x="22" y="368" font-family="Inter" font-size="6.5" fill="#475569">click booth to drill · gaps shown as low-saturation patches</text>
+
+      <!-- RIGHT TOP: segment breakdown -->
+      <rect x="340" y="140" width="372" height="116" rx="10" fill="#fff" stroke="#E2E8F0"/>
+      <text x="352" y="156" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">COVERAGE BY SEGMENT · §10.8 + §10.20</text>
+
+      <g transform="translate(352,164)">
+        <rect x="0" y="0" width="346" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+        <text x="8" y="14" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Women (18+)</text>
+        <rect x="160" y="6" width="160" height="10" rx="2" fill="#E2E8F0"/>
+        <rect x="160" y="6" width="138" height="10" rx="2" fill="#7C3AED"/>
+        <text x="338" y="14" text-anchor="end" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#7C3AED">86% · Mahila</text>
+
+        <rect x="0" y="26" width="346" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+        <text x="8" y="40" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Youth (18-29)</text>
+        <rect x="160" y="32" width="160" height="10" rx="2" fill="#E2E8F0"/>
+        <rect x="160" y="32" width="60" height="10" rx="2" fill="#D97706"/>
+        <text x="338" y="40" text-anchor="end" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#B45309">38% · Yuva</text>
+
+        <rect x="0" y="52" width="346" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+        <text x="8" y="66" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Senior (60+)</text>
+        <rect x="160" y="58" width="160" height="10" rx="2" fill="#E2E8F0"/>
+        <rect x="160" y="58" width="148" height="10" rx="2" fill="#16A34A"/>
+        <text x="338" y="66" text-anchor="end" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#15803D">92%</text>
+
+        <rect x="0" y="78" width="346" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+        <text x="8" y="92" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Reserved (SC/ST)</text>
+        <rect x="160" y="84" width="160" height="10" rx="2" fill="#E2E8F0"/>
+        <rect x="160" y="84" width="118" height="10" rx="2" fill="#16A34A"/>
+        <text x="338" y="92" text-anchor="end" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#15803D">74% · SC-cell</text>
+      </g>
+
+      <!-- RIGHT MIDDLE: uncovered booths list -->
+      <rect x="340" y="266" width="372" height="116" rx="10" fill="#fff" stroke="#FECACA"/>
+      <text x="352" y="282" font-family="Manrope" font-size="6.5" font-weight="800" fill="#DC2626" letter-spacing="0.5">UNDER-COVERED BOOTHS · &lt; 50% · 8 OF 168</text>
+
+      <g transform="translate(352,290)">
+        <rect x="0" y="0" width="346" height="20" rx="4" fill="#FEE2E2"/>
+        <text x="8" y="13" font-family="Manrope" font-size="6.5" font-weight="800" fill="#DC2626">B-87 KHED-W2</text>
+        <text x="100" y="13" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">22%</text>
+        <text x="160" y="13" font-family="Inter" font-size="6.5" fill="#475569">Vol short · Yuva gap</text>
+        <text x="338" y="13" text-anchor="end" font-family="Inter" font-size="6" fill="#7C3AED">nudge ↗</text>
+
+        <rect x="0" y="22" width="346" height="20" rx="4" fill="#FEE2E2"/>
+        <text x="8" y="35" font-family="Manrope" font-size="6.5" font-weight="800" fill="#DC2626">B-32 KHED-W7</text>
+        <text x="100" y="35" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">14%</text>
+        <text x="160" y="35" font-family="Inter" font-size="6.5" fill="#475569">Booth Pres vacant · §10.26</text>
+        <text x="338" y="35" text-anchor="end" font-family="Inter" font-size="6" fill="#DC2626">fill slot ↗</text>
+
+        <rect x="0" y="44" width="346" height="20" rx="4" fill="#FEF3C7"/>
+        <text x="8" y="57" font-family="Manrope" font-size="6.5" font-weight="800" fill="#B45309">B-55 WAKAD-PUNAWALE</text>
+        <text x="138" y="57" font-family="Inter" font-size="7" fill="#0D2461">42%</text>
+        <text x="172" y="57" font-family="Inter" font-size="6.5" fill="#475569">new ward · D2D pending</text>
+        <text x="338" y="57" text-anchor="end" font-family="Inter" font-size="6" fill="#B45309">D2D ↗</text>
+
+        <rect x="0" y="66" width="346" height="20" rx="4" fill="#FEF3C7"/>
+        <text x="8" y="79" font-family="Manrope" font-size="6.5" font-weight="800" fill="#B45309">B-104 MULSHI-PIRANGUT</text>
+        <text x="140" y="79" font-family="Inter" font-size="7" fill="#0D2461">48%</text>
+        <text x="172" y="79" font-family="Inter" font-size="6.5" fill="#475569">low household density · rural</text>
+        <text x="338" y="79" text-anchor="end" font-family="Inter" font-size="6" fill="#B45309">D2D ↗</text>
+
+        <text x="0" y="98" font-family="Inter" font-size="6.5" fill="#94A3B8">+ 4 more · all in Khed + Mulshi clusters · pattern repeats</text>
+      </g>
+    </svg>
+
+    <p class="body" style="margin-top:8pt;">The pre-election workbench Sunita (Block Lead Haveli) and Election I/C check daily as poll day approaches. The 6-KPI strip across the top is the trends-summary: 74% D2D coverage with 14 days left (target 92%); 37k voters still uncovered; 8 red booths under 50%; 38% Yuva touched (low — the segment cuts surface this issue); 3 EDT vacancies (§10.26 pre-election alert). The map (left) is the heatmap of D2D coverage with booth markers — Wakad B-47, 48, 52 well-covered (green), B-55 amber (Punawale is a new ward post-delimitation), B-87 red (Khed-W2). The segment breakdown (right top) shows the wing-driven gaps: women at 86% (Mahila Sakhis doing well per §10.20), youth at 38% (Yuva gap — under-covered segment), seniors at 92%, SC/ST at 74%. The under-covered booths list (right middle) gives the action items: B-32 needs a Booth Pres filled (§10.26), B-87 needs Yuva volunteers, B-55 needs D2D push.</p>
+    <div class="label">Interactions</div>
+    <ul>
+      <li>Click a booth on map → drill into §10.7 booth-level coverage with per-household status</li>
+      <li>Click a segment row → expand to per-booth coverage of that segment (e.g., Yuva 38% expands to per-booth Yuva D2D coverage)</li>
+      <li>Click an under-covered booth → goes to that booth's EDT chat group + slip-delivery dashboard + ride pool</li>
+      <li><em>+ Nudge gaps</em> → composes §6 push to Sakhis covering under-covered booths with personalised gap-list</li>
+      <li><em>fill slot ↗</em> on §10.26 vacancy row → §1.18 fill-the-slot deep-link with role + scope pre-set</li>
+      <li>Segment dropdown → filter all dashboards to a single segment (e.g., view everything through Yuva lens)</li>
+    </ul>
+    <div class="label">Edge cases</div>
+    <ul>
+      <li>If under-coverage pattern correlates with opposition activity (§10.14) → red banner suggests counter-strategy plus opposition log review</li>
+      <li>New ward post-delimitation (B-55 Punawale) → marked with "new" pill; coverage baseline starts at 0; expected ramp-up curve shown</li>
+      <li>If segment coverage drops &gt;10pp week-over-week → amber alert with possible causes (worker absence, leader on leave)</li>
+      <li>Map renders only booths in user's sub-tree scope; Top Leader sees all 168, Block Lead sees their own block</li>
+    </ul>
+  </div>
+
+  <div class="pagefoot"><span>§10 Voter List Management</span><span>08 &middot; Desktop · part 2</span></div>
+</section>
+
+<!-- ================== SECTION 4 · DESKTOP · PART 3 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 4 · Desktop · part 3 of 4</span><h2>EPIC anomaly console + voter list import · the data-hygiene workbench</h2></div><div class="label">§10.4 + §10.10 + §10.18 + §10.21</div></div>
+  <div class="rule"></div>
+
+  <div class="desk-card">
+    <div class="top-row"><span class="cap">§10.4 · EPIC anomaly &nbsp;+&nbsp; §10.10 · Anomalies in my area &nbsp;+&nbsp; §10.18 · ECI sync &nbsp;+&nbsp; §10.21 · Designation routing</span><span class="label" style="color:var(--ink-3);">desktop · Election I/C + Top Leader · pre-poll cleanup</span></div>
+    <h4>Anomaly queue with per-category triage · ECI sync diff · designation-driven routing to Election I/C</h4>
+
+    <svg viewBox="0 0 720 440" width="100%" style="max-width:540pt; filter:url(#browserShadow); display:block; margin:0 auto;">
+      <use href="#browserchrome"/>
+      <text x="360" y="20" text-anchor="middle" font-family="Inter" font-size="8" fill="#475569">app.ncpconnect.in/voter-ops/epic-anomalies</text>
+
+      <rect x="0" y="32" width="720" height="408" fill="#F8FAFC"/>
+
+      <!-- header -->
+      <rect x="0" y="32" width="720" height="42" fill="#fff" stroke="#E2E8F0"/>
+      <text x="14" y="50" font-family="Manrope" font-size="11" font-weight="800" fill="#0D2461">EPIC anomalies · Pune Cantonment VS · 142 open of 312 lifetime</text>
+      <text x="14" y="62" font-family="Inter" font-size="7.5" fill="#475569">last ECI sync: 8 May (4 days ago) · 142 anomalies pending Election I/C review · §10.21 routing</text>
+
+      <rect x="540" y="44" width="80" height="22" rx="11" fill="#fff" stroke="#CBD5E1"/>
+      <text x="580" y="58" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="700" fill="#475569">↓ ECI feed</text>
+      <rect x="624" y="44" width="84" height="22" rx="11" fill="#D4A017"/>
+      <text x="666" y="58" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="800" fill="#0D2461">+ Bulk file</text>
+
+      <!-- KPI strip · anomaly categories -->
+      <g transform="translate(14,82)">
+        <rect x="0" y="0" width="140" height="46" rx="6" fill="#fff" stroke="#E2E8F0"/>
+        <text x="70" y="22" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#0D2461">62</text>
+        <text x="70" y="38" text-anchor="middle" font-family="Inter" font-size="7" fill="#475569">duplicate · multi-EPIC</text>
+
+        <rect x="148" y="0" width="140" height="46" rx="6" fill="#FFF5DC" stroke="#FBE7B0"/>
+        <text x="218" y="22" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#B58610">38</text>
+        <text x="218" y="38" text-anchor="middle" font-family="Inter" font-size="7" fill="#B58610">dead · awaiting cert</text>
+
+        <rect x="296" y="0" width="140" height="46" rx="6" fill="#FEE2E2" stroke="#FECACA"/>
+        <text x="366" y="22" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#DC2626">28</text>
+        <text x="366" y="38" text-anchor="middle" font-family="Inter" font-size="7" fill="#DC2626">missing · should be on roll</text>
+
+        <rect x="444" y="0" width="140" height="46" rx="6" fill="#E6ECFB" stroke="#C7D3F0"/>
+        <text x="514" y="22" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#1C3FA3">14</text>
+        <text x="514" y="38" text-anchor="middle" font-family="Inter" font-size="7" fill="#1C3FA3">wrong-booth · moved</text>
+
+        <rect x="592" y="0" width="116" height="46" rx="6" fill="#fff" stroke="#E2E8F0"/>
+        <text x="650" y="22" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#0D2461">170</text>
+        <text x="650" y="38" text-anchor="middle" font-family="Inter" font-size="7" fill="#475569">resolved · last 30d</text>
+      </g>
+
+      <!-- LEFT: anomaly queue -->
+      <rect x="10" y="140" width="430" height="242" rx="10" fill="#fff" stroke="#E2E8F0"/>
+      <text x="22" y="156" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">ANOMALY QUEUE · §10.10 IN-MY-AREA</text>
+
+      <g transform="translate(14,166)">
+        <!-- anomaly 1 -->
+        <rect x="0" y="0" width="416" height="44" rx="6" fill="#fff" stroke="#FECACA"/>
+        <rect x="0" y="0" width="3" height="44" fill="#DC2626"/>
+        <rect x="10" y="6" width="60" height="12" rx="6" fill="#FEE2E2"/>
+        <text x="40" y="14" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#DC2626">DUPLICATE</text>
+        <text x="76" y="14" font-family="JetBrains Mono" font-size="6.5" font-weight="700" fill="#0D2461">EPIC ABC123 + ABC9876</text>
+        <text x="410" y="14" text-anchor="end" font-family="Inter" font-size="6.5" fill="#94A3B8">B-19 · 2h ago</text>
+        <text x="10" y="30" font-family="Inter" font-size="9" font-weight="700" fill="#0D2461">Vinod Pawar · listed in 2 booths (B-19 + B-44)</text>
+        <text x="10" y="40" font-family="Inter" font-size="7" fill="#475569">reported by Sakhi Anita · routed to Election I/C Pune Cant per §10.21</text>
+
+        <!-- anomaly 2 -->
+        <rect x="0" y="48" width="416" height="44" rx="6" fill="#fff" stroke="#FBE7B0"/>
+        <rect x="0" y="48" width="3" height="44" fill="#D4A017"/>
+        <rect x="10" y="54" width="40" height="12" rx="6" fill="#FFF5DC"/>
+        <text x="30" y="62" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#B58610">DEAD</text>
+        <text x="56" y="62" font-family="JetBrains Mono" font-size="6.5" font-weight="700" fill="#0D2461">EPIC ABC4456</text>
+        <text x="410" y="62" text-anchor="end" font-family="Inter" font-size="6.5" fill="#94A3B8">B-47 · 6h ago</text>
+        <text x="10" y="78" font-family="Inter" font-size="9" font-weight="700" fill="#0D2461">Mr Gokhale · 81 · death cert pending family</text>
+        <text x="10" y="88" font-family="Inter" font-size="7" fill="#B58610">reported by Sakhi Priya · death cert to be attached · awaiting Election I/C verify</text>
+
+        <!-- anomaly 3 -->
+        <rect x="0" y="96" width="416" height="44" rx="6" fill="#fff" stroke="#FECACA"/>
+        <rect x="0" y="96" width="3" height="44" fill="#DC2626"/>
+        <rect x="10" y="102" width="60" height="12" rx="6" fill="#FEE2E2"/>
+        <text x="40" y="110" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#DC2626">MISSING</text>
+        <text x="76" y="110" font-family="JetBrains Mono" font-size="6.5" font-weight="700" fill="#0D2461">no EPIC on roll</text>
+        <text x="410" y="110" text-anchor="end" font-family="Inter" font-size="6.5" fill="#94A3B8">B-22 · 1d ago</text>
+        <text x="10" y="126" font-family="Inter" font-size="9" font-weight="700" fill="#0D2461">3 households · Form 6 filed but not reflected on roll</text>
+        <text x="10" y="136" font-family="Inter" font-size="7" fill="#DC2626">12 voters missing · escalate to ERO?</text>
+
+        <!-- anomaly 4 -->
+        <rect x="0" y="144" width="416" height="44" rx="6" fill="#fff" stroke="#C7D3F0"/>
+        <rect x="0" y="144" width="3" height="44" fill="#1C3FA3"/>
+        <rect x="10" y="150" width="80" height="12" rx="6" fill="#E6ECFB"/>
+        <text x="50" y="158" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#1C3FA3">WRONG-BOOTH</text>
+        <text x="96" y="158" font-family="JetBrains Mono" font-size="6.5" font-weight="700" fill="#0D2461">EPIC ABC7723</text>
+        <text x="410" y="158" text-anchor="end" font-family="Inter" font-size="6.5" fill="#94A3B8">B-55 · 2d ago</text>
+        <text x="10" y="174" font-family="Inter" font-size="9" font-weight="700" fill="#0D2461">Reena Kale · moved Aundh→Wakad · roll still shows Aundh</text>
+        <text x="10" y="184" font-family="Inter" font-size="7" fill="#475569">Form 8 filed · awaiting roll update · meanwhile flag at both booths</text>
+
+        <text x="208" y="210" text-anchor="middle" font-family="Inter" font-size="7" fill="#94A3B8">+ 138 more · severity sort · category filter</text>
+      </g>
+
+      <!-- RIGHT TOP: ECI sync status -->
+      <rect x="450" y="140" width="262" height="116" rx="10" fill="#fff" stroke="#E2E8F0"/>
+      <text x="462" y="156" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">ECI SYNC STATUS · §10.18</text>
+
+      <text x="462" y="178" font-family="Inter" font-size="9" font-weight="700" fill="#0D2461">Last sync: 8 May 2026 · 4 days ago</text>
+      <text x="462" y="192" font-family="Inter" font-size="7.5" fill="#475569">diff: 412 added · 287 removed · 28 ward-changed</text>
+
+      <rect x="458" y="200" width="244" height="44" rx="6" fill="#DCFCE7" stroke="#BBF7D0"/>
+      <text x="466" y="214" font-family="Manrope" font-size="6.5" font-weight="800" fill="#15803D" letter-spacing="0.5">NEXT SCHEDULED</text>
+      <text x="466" y="228" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">22 May · 6 AM IST · auto</text>
+      <text x="466" y="238" font-family="Inter" font-size="6.5" fill="#15803D">weekly during election cycle · monthly otherwise</text>
+
+      <!-- RIGHT MIDDLE: routing rules -->
+      <rect x="450" y="266" width="262" height="116" rx="10" fill="#fff" stroke="#E2E8F0"/>
+      <text x="462" y="282" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">ANOMALY ROUTING · §10.21</text>
+
+      <g transform="translate(458,290)">
+        <rect x="0" y="0" width="244" height="22" rx="4" fill="#FFF5DC"/>
+        <rect x="0" y="0" width="3" height="22" fill="#D4A017"/>
+        <text x="8" y="14" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">During cycle</text>
+        <text x="238" y="14" text-anchor="end" font-family="Inter" font-size="6.5" font-weight="700" fill="#B58610">→ Election I/C VS</text>
+
+        <rect x="0" y="26" width="244" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+        <text x="8" y="40" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Otherwise</text>
+        <text x="238" y="40" text-anchor="end" font-family="Inter" font-size="6.5" font-weight="700" fill="#475569">→ Booth President</text>
+
+        <rect x="0" y="52" width="244" height="22" rx="4" fill="#FEE2E2"/>
+        <text x="8" y="66" font-family="Inter" font-size="7.5" font-weight="700" fill="#DC2626">Bulk pattern (5+ in 1 booth)</text>
+        <text x="238" y="66" text-anchor="end" font-family="Inter" font-size="6.5" font-weight="700" fill="#DC2626">→ Compliance + ERO</text>
+
+        <text x="0" y="86" font-family="Inter" font-size="6.5" fill="#94A3B8">configured in §9.18 routing rules · auditable</text>
+      </g>
+    </svg>
+
+    <p class="body" style="margin-top:8pt;">The data-hygiene workbench Election I/C runs daily during the cycle and weekly between cycles. The 5-KPI strip across the top categorises pending anomalies: 62 duplicates (multi-EPIC voters who shouldn't be), 38 deaths (awaiting cert from family), 28 missing (Form 6 filed but not on roll), 14 wrong-booth (moved residence, Form 8 pending), 170 resolved last 30 days. Queue (left) shows the §10.10 in-my-area surface — each anomaly with category badge, EPIC numbers, voter details, reporting Sakhi, and routing destination per §10.21 (during cycle → Election I/C of VS; otherwise → Booth Pres; bulk patterns → Compliance + ERO). Right rail has ECI sync status (§10.18 — last sync 4 days ago, next auto-sync in 10 days, weekly cadence during cycle) and the routing rules overview (§10.21 visible to Election I/C for transparency). The bulk-pattern escalation rule is what catches systematic issues like a fake-voter insertion attempt — 5+ anomalies in a single booth triggers Compliance + ERO notification automatically.</p>
+    <div class="label">Interactions</div>
+    <ul>
+      <li>Click anomaly row → drill into full detail: reporter Sakhi's notes, photo evidence, voter-page link, family-link context</li>
+      <li>Per-anomaly actions: Resolve (with reason) · Escalate to ERO · Mark false-positive · Bulk-merge duplicates</li>
+      <li>ECI sync card click → run manual sync (button to download fresh feed and compute diff)</li>
+      <li>Bulk-file upload → drag CSV/PDF of multi-row anomaly findings (e.g., from a community meeting); auto-creates per-row anomaly entries</li>
+      <li>Routing rule edit (§9.18 link) → opens §9 routing editor where Top Leader can adjust thresholds + destinations</li>
+    </ul>
+    <div class="label">Edge cases</div>
+    <ul>
+      <li>If anomaly count spikes &gt; 3σ vs §10.20 historical norms → red banner suggests Compliance + ERO immediate review</li>
+      <li>If duplicate cluster involves a known active voter (in our roll) → soft-block "may be opposition trying to delete our voter" with extra review</li>
+      <li>Cross-booth duplicates (same person on 2 separate booth rolls) → auto-flag to both booth Presidents + Election I/C dispatch</li>
+      <li>Dead-voter reports require either death cert attached OR family confirmation thread; bare reports go to suspended queue</li>
+    </ul>
+  </div>
+
+  <div class="pagefoot"><span>§10 Voter List Management</span><span>09 &middot; Desktop · part 3</span></div>
+</section>
+
+<!-- ================== SECTION 4 · DESKTOP · PART 4 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 4 · Desktop · part 4 of 4</span><h2>EDT spawn console &middot; Booth Cmt → Election-Day Team continuity</h2></div><div class="label">§10.19 + §10.25 + §10.26 + §10.22</div></div>
+  <div class="rule"></div>
+
+  <div class="desk-card tier-top">
+    <div class="top-row"><span class="cap">§10.19 · EDT ad-hoc unit &nbsp;+&nbsp; §10.25 · Booth Cmt continuity &nbsp;+&nbsp; §10.26 · Vacancy alert</span><span class="label" style="color:var(--ink-3);">desktop · Election I/C · T-45 days · MCC begins · EDT spawn day</span></div>
+    <h4>Spawn 168 EDTs from Booth Cmt continuity · per-booth role-slot config · vacancy alerts · override flow</h4>
+
+    <svg viewBox="0 0 720 440" width="100%" style="max-width:540pt; filter:url(#browserShadow); display:block; margin:0 auto;">
+      <use href="#browserchrome"/>
+      <text x="360" y="20" text-anchor="middle" font-family="Inter" font-size="8" fill="#475569">app.ncpconnect.in/voter-ops/edt-spawn</text>
+
+      <rect x="0" y="32" width="720" height="408" fill="#F8FAFC"/>
+
+      <!-- header -->
+      <rect x="0" y="32" width="720" height="42" fill="#fff" stroke="#E2E8F0"/>
+      <text x="14" y="50" font-family="Manrope" font-size="11" font-weight="800" fill="#0D2461">Election-Day Team spawn · Pune Cantonment VS · 168 EDTs</text>
+      <text x="14" y="62" font-family="Inter" font-size="7.5" fill="#475569">poll: 30 Jun 26 · T-45 · MCC begins · §10.19 spawn · §10.25 BC continuity ON · §10.26 vacancy scan</text>
+
+      <rect x="496" y="44" width="80" height="22" rx="11" fill="#fff" stroke="#CBD5E1"/>
+      <text x="536" y="58" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="700" fill="#475569">Preview ↗</text>
+      <rect x="580" y="44" width="64" height="22" rx="11" fill="#fff" stroke="#0D2461"/>
+      <text x="612" y="58" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="700" fill="#0D2461">Dry-run</text>
+      <rect x="648" y="44" width="64" height="22" rx="11" fill="#D4A017"/>
+      <text x="680" y="58" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="800" fill="#0D2461">Spawn 168 →</text>
+
+      <!-- KPI strip -->
+      <g transform="translate(14,82)">
+        <rect x="0" y="0" width="140" height="46" rx="6" fill="#DCFCE7" stroke="#BBF7D0"/>
+        <text x="70" y="22" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#15803D">158</text>
+        <text x="70" y="38" text-anchor="middle" font-family="Inter" font-size="7" fill="#15803D">EDTs ready · BC continuity</text>
+
+        <rect x="148" y="0" width="140" height="46" rx="6" fill="#FEF3C7" stroke="#FDE68A"/>
+        <text x="218" y="22" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#B45309">7</text>
+        <text x="218" y="38" text-anchor="middle" font-family="Inter" font-size="7" fill="#B45309">need overrides</text>
+
+        <rect x="296" y="0" width="140" height="46" rx="6" fill="#FEE2E2" stroke="#FECACA"/>
+        <text x="366" y="22" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#DC2626">3</text>
+        <text x="366" y="38" text-anchor="middle" font-family="Inter" font-size="7" fill="#DC2626">vacant BC · §10.26 fill</text>
+
+        <rect x="444" y="0" width="140" height="46" rx="6" fill="#E6ECFB" stroke="#C7D3F0"/>
+        <text x="514" y="22" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#1C3FA3">1,142</text>
+        <text x="514" y="38" text-anchor="middle" font-family="Inter" font-size="7" fill="#1C3FA3">EDT members projected</text>
+
+        <rect x="592" y="0" width="116" height="46" rx="6" fill="#EDE9FE" stroke="#DDD6FE"/>
+        <text x="650" y="22" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#7C3AED">6</text>
+        <text x="650" y="38" text-anchor="middle" font-family="Inter" font-size="7" fill="#7C3AED">EDT roles per booth</text>
+      </g>
+
+      <!-- LEFT: 6 EDT roles per booth -->
+      <rect x="10" y="140" width="280" height="242" rx="10" fill="#fff" stroke="#E2E8F0"/>
+      <text x="22" y="156" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">EDT ROLE SLOTS PER BOOTH</text>
+
+      <g transform="translate(14,164)">
+        <rect x="0" y="0" width="266" height="32" rx="6" fill="#FFF5DC" stroke="#FBE7B0"/>
+        <text x="8" y="14" font-family="Manrope" font-size="7" font-weight="800" fill="#B58610" letter-spacing="0.5">1 · BOOTH COORDINATOR</text>
+        <text x="8" y="26" font-family="Inter" font-size="7" fill="#475569">default: Booth President (§10.25 continuity)</text>
+
+        <rect x="0" y="36" width="266" height="32" rx="6" fill="#E6ECFB" stroke="#C7D3F0"/>
+        <text x="8" y="50" font-family="Manrope" font-size="7" font-weight="800" fill="#1C3FA3" letter-spacing="0.5">2 · BOOTH AGENT (INSIDE)</text>
+        <text x="8" y="62" font-family="Inter" font-size="7" fill="#475569">default: Booth Cmt member with election experience</text>
+
+        <rect x="0" y="72" width="266" height="32" rx="6" fill="#E6ECFB" stroke="#C7D3F0"/>
+        <text x="8" y="86" font-family="Manrope" font-size="7" font-weight="800" fill="#1C3FA3" letter-spacing="0.5">3 · POLLING AGENT</text>
+        <text x="8" y="98" font-family="Inter" font-size="7" fill="#475569">official party representative inside polling station</text>
+
+        <rect x="0" y="108" width="266" height="32" rx="6" fill="#E6ECFB" stroke="#C7D3F0"/>
+        <text x="8" y="122" font-family="Manrope" font-size="7" font-weight="800" fill="#1C3FA3" letter-spacing="0.5">4 · COUNTER AGENT</text>
+        <text x="8" y="134" font-family="Inter" font-size="7" fill="#475569">post-poll counting station representative</text>
+
+        <rect x="0" y="144" width="266" height="32" rx="6" fill="#DCFCE7" stroke="#BBF7D0"/>
+        <text x="8" y="158" font-family="Manrope" font-size="7" font-weight="800" fill="#15803D" letter-spacing="0.5">5 · RUNNER (slip + ride)</text>
+        <text x="8" y="170" font-family="Inter" font-size="7" fill="#15803D">default: Sakhis from Booth Cmt · §10.5 + §10.6</text>
+
+        <rect x="0" y="180" width="266" height="32" rx="6" fill="#FFF5DC" stroke="#FBE7B0"/>
+        <text x="8" y="194" font-family="Manrope" font-size="7" font-weight="800" fill="#B58610" letter-spacing="0.5">6 · HOSPITALITY (ride driver)</text>
+        <text x="8" y="206" font-family="Inter" font-size="7" fill="#B58610">ride dispatch · senior welfare · C6 SOS infra</text>
+      </g>
+
+      <!-- RIGHT TOP: vacancy alerts -->
+      <rect x="300" y="140" width="412" height="116" rx="10" fill="#fff" stroke="#FECACA"/>
+      <text x="312" y="156" font-family="Manrope" font-size="6.5" font-weight="800" fill="#DC2626" letter-spacing="0.5">§10.26 VACANCY ALERTS · 3 BOOTHS · FILL BEFORE SPAWN</text>
+
+      <g transform="translate(308,164)">
+        <rect x="0" y="0" width="400" height="26" rx="6" fill="#FEE2E2"/>
+        <rect x="0" y="0" width="3" height="26" fill="#DC2626"/>
+        <text x="10" y="9" font-family="Manrope" font-size="6.5" font-weight="800" fill="#DC2626" letter-spacing="0.5">B-32 KHED-W7 · BOOTH PRESIDENT VACANT 14d</text>
+        <text x="10" y="20" font-family="Inter" font-size="7" fill="#0D2461">→ no Booth Cmt to continue from · Acting needed or escalate to Block Lead</text>
+        <rect x="338" y="4" width="58" height="18" rx="9" fill="#fff" stroke="#DC2626"/>
+        <text x="367" y="17" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#DC2626">Fill slot →</text>
+
+        <rect x="0" y="30" width="400" height="26" rx="6" fill="#FEE2E2"/>
+        <rect x="0" y="30" width="3" height="26" fill="#DC2626"/>
+        <text x="10" y="39" font-family="Manrope" font-size="6.5" font-weight="800" fill="#DC2626" letter-spacing="0.5">B-87 KHED-W2 · UNDER-STRENGTH · 4 OF 6 ROLES</text>
+        <text x="10" y="50" font-family="Inter" font-size="7" fill="#0D2461">→ Polling Agent + Counter Agent slots empty · suggest from sub-tree pool</text>
+        <rect x="338" y="34" width="58" height="18" rx="9" fill="#fff" stroke="#DC2626"/>
+        <text x="367" y="47" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#DC2626">Assign →</text>
+
+        <rect x="0" y="60" width="400" height="26" rx="6" fill="#FEE2E2"/>
+        <rect x="0" y="60" width="3" height="26" fill="#DC2626"/>
+        <text x="10" y="69" font-family="Manrope" font-size="6.5" font-weight="800" fill="#DC2626" letter-spacing="0.5">B-55 WAKAD PUNAWALE · NEW POST-DELIMITATION</text>
+        <text x="10" y="80" font-family="Inter" font-size="7" fill="#0D2461">→ no historical Booth Cmt · spawn fresh from ward pool · 0 vols at start</text>
+        <rect x="338" y="64" width="58" height="18" rx="9" fill="#fff" stroke="#DC2626"/>
+        <text x="367" y="77" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#DC2626">Build →</text>
+      </g>
+
+      <!-- RIGHT MIDDLE: BC continuity sample -->
+      <rect x="300" y="266" width="412" height="116" rx="10" fill="#fff" stroke="#BBF7D0"/>
+      <text x="312" y="282" font-family="Manrope" font-size="6.5" font-weight="800" fill="#15803D" letter-spacing="0.5">SAMPLE BC → EDT CONTINUITY · WAKAD B-47</text>
+
+      <g transform="translate(308,290)">
+        <rect x="0" y="0" width="400" height="22" rx="4" fill="#DCFCE7"/>
+        <text x="8" y="14" font-family="Inter" font-size="7" font-weight="700" fill="#15803D">Ravi Kumar · Booth Pres BC →</text>
+        <text x="208" y="14" font-family="Inter" font-size="7" font-weight="800" fill="#0D2461">Booth Coordinator EDT</text>
+
+        <rect x="0" y="26" width="400" height="22" rx="4" fill="#DCFCE7"/>
+        <text x="8" y="40" font-family="Inter" font-size="7" font-weight="700" fill="#15803D">Sakhi Priya · Booth Vol BC →</text>
+        <text x="208" y="40" font-family="Inter" font-size="7" font-weight="800" fill="#0D2461">Runner EDT</text>
+
+        <rect x="0" y="52" width="400" height="22" rx="4" fill="#DCFCE7"/>
+        <text x="8" y="66" font-family="Inter" font-size="7" font-weight="700" fill="#15803D">Sakhi Anita · Booth Vol BC →</text>
+        <text x="208" y="66" font-family="Inter" font-size="7" fill="#0D2461">Runner EDT</text>
+
+        <rect x="0" y="78" width="400" height="22" rx="4" fill="#fff" stroke="#FBE7B0"/>
+        <text x="8" y="92" font-family="Inter" font-size="7" font-weight="700" fill="#B58610">Override · Mr Joshi (sec experience) →</text>
+        <text x="244" y="92" font-family="Inter" font-size="7" fill="#0D2461">Polling Agent EDT</text>
+      </g>
+    </svg>
+
+    <p class="body" style="margin-top:8pt;">Election I/C runs this spawn console at T-45 days when MCC begins. The 5-KPI strip summarises the spawn state: 158 of 168 EDTs ready (their Booth Committees carry over per §10.25), 7 need overrides (e.g., Booth Pres on leave during election, need substitute), 3 booths have hard vacancies (§10.26) that must be filled before spawn, 1,142 total EDT members projected, 6 roles per booth. Left rail explains the 6 EDT roles with their default Booth-Cmt-continuity source. Right top: the three vacancy alerts that block spawn — B-32 has had a vacant Booth President for 14 days (needs Acting or Block-Lead escalation); B-87 is under-strength (4 of 6 roles); B-55 is a brand-new booth post-delimitation with no historical Booth Cmt at all. Right middle: a sample BC→EDT continuity preview for Wakad B-47 — Ravi Kumar (Booth Pres) becomes Booth Coordinator, Sakhis become Runners, with one override (Mr Joshi with security experience tagged into Polling Agent role). Dry-run shows the full 168-EDT diff before commit; spawn fires 168 ad-hoc unit creations (§2.7), 168 chat groups (§5.22), and notifies 1,142 EDT members.</p>
+    <div class="label">Interactions</div>
+    <ul>
+      <li><em>Preview</em> → full 168-EDT roster table with continuity status per booth</li>
+      <li><em>Dry-run</em> → simulates spawn, surfaces failures, predicts ripple to §5 / §4 / §7 ad-hoc letterheads</li>
+      <li>Vacancy <em>Fill slot →</em> → opens §1.18 with role + scope pre-set; Acting candidates suggested from sub-tree</li>
+      <li>Under-strength <em>Assign →</em> → pulls from sub-tree pool with role-fit filter (security tag for Polling Agent etc.)</li>
+      <li>BC-continuity row click → reassign that EDT slot to a different member; override audit-logged</li>
+      <li><em>Spawn 168 →</em> requires PIN re-auth + typed confirmation; 168 EDTs go live; chat groups auto-spawn</li>
+    </ul>
+    <div class="label">Edge cases</div>
+    <ul>
+      <li>If &gt;5 vacancies → spawn blocked; must fill or explicitly mark "spawn with known vacancy" with audit reason</li>
+      <li>If MCC window starts before spawn-day click → schedule auto-spawns at MCC-start instead of admin click</li>
+      <li>EDT spawn integrates with §7.24 — each EDT gets a unique letterhead variant during the cycle; auto-archives post-result</li>
+      <li>Booth-Cmt continuity opt-out per member → respected during spawn; member must be replaced via override</li>
+      <li>Post-result D+7 archive triggers chat read-only mode (§5.22), §10.22 attribution closes, post-election analytics generate</li>
+    </ul>
+  </div>
+
+  <div class="pagefoot"><span>§10 Voter List Management</span><span>10 &middot; Desktop · part 4</span></div>
+</section>
+
+<!-- ================== SECTION 5 · CAPABILITY CATALOG · part 1 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 5</span><h2>Capability catalog · part 1 · worker, sub-tree, constituency</h2></div><div class="label">10.1 – 10.18</div></div>
+  <div class="rule"></div>
+  <p class="lede">Every §10 capability mapped to its screen. First 18 cover worker booth ops, sub-tree dashboards, constituency-wide analytics. Next 9 (next page) cover the EDT ad-hoc unit and spine-aware extensions.</p>
+
+  <h3 style="margin-top:8pt;">Worker booth ops · 10.1 – 10.6</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:5%;">#</th><th style="width:22%;">Capability</th><th>Detail</th><th style="width:22%;">Screen in this file</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">10.1</td><td><strong>My booth voter list</strong></td><td>Sorted by household; live status per voter; per-row coverage state; filter by uncovered/segment.</td><td>S3 · Part 1a · booth list</td></tr>
+      <tr><td class="mono">10.2</td><td><strong>Voter detail</strong></td><td>EPIC + contact + outreach history + family link + CRN cross-link if citizen has app account.</td><td>S3 · Part 1b · voter detail</td></tr>
+      <tr><td class="mono">10.3</td><td><strong>Mark outreach</strong></td><td>Called / visited / committed / no-answer · attribution per worker's current assignment (§10.22).</td><td>S3 · Part 1a · status pills · S3 · Part 1b · history</td></tr>
+      <tr><td class="mono">10.4</td><td><strong>EPIC anomaly reporter</strong></td><td>Duplicate / dead / missing / wrong-booth · fan-out alert per §10.21 routing.</td><td>S3 · Part 1b · EPIC issue button · S4 · Part 3 · console</td></tr>
+      <tr><td class="mono">10.5</td><td><strong>Election-day slip delivery</strong></td><td>Mark slips delivered per voter · optimised route · live progress arc.</td><td>S3 · Part 2a · slip delivery</td></tr>
+      <tr><td class="mono">10.6</td><td><strong>Election-day ride request</strong></td><td>Transport for elderly voters · driver app integration · 7-min escalation §10.27.</td><td>S3 · Part 2b · ride dispatch</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">Lead sub-tree ops · 10.7 – 10.14</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:5%;">#</th><th style="width:22%;">Capability</th><th>Detail</th><th style="width:22%;">Screen in this file</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">10.7</td><td><strong>Voter coverage dashboard</strong></td><td>D2D coverage by booth + ward; sub-tree roll-up; pre-election workbench.</td><td>S4 · Part 2 · coverage analytics</td></tr>
+      <tr><td class="mono">10.8</td><td><strong>Voter segmentation</strong></td><td>Age / gender / community / livelihood · cuts paired with §10.20 wing-driven outreach.</td><td>S4 · Part 2 · segment breakdown</td></tr>
+      <tr><td class="mono">10.9</td><td><strong>Outreach progress map</strong></td><td>Heatmap of covered booths + gaps · per-booth drill into household-level status.</td><td>S4 · Part 2 · outreach map</td></tr>
+      <tr><td class="mono">10.10</td><td><strong>EPIC anomalies in my area</strong></td><td>All anomalies flagged in sub-tree · severity sort · per-category triage.</td><td>S4 · Part 3 · anomaly queue</td></tr>
+      <tr><td class="mono">10.11</td><td><strong>Election-day live dashboard</strong></td><td>Live turnout + alerts + ride dispatches · 60s refresh · sub-tree scope.</td><td>S3 · Part 2a · live turnout card · S4 · Part 1 · command center · Worker-side mini</td></tr>
+      <tr><td class="mono">10.12</td><td><strong>Booth performance ranking</strong></td><td>Best / worst booths in sub-tree · top-3 + bottom-2 visible by default.</td><td>S4 · Part 1 · booth-vs-booth tile</td></tr>
+      <tr><td class="mono">10.13</td><td><strong>Vote-intent score view</strong></td><td>If data captured during outreach · §9.14 MCC-sealed during cycle window · audit-bumped reads.</td><td>S3 · Part 1b · MCC-sealed pane · S4 · Part 1 · sealed tile</td></tr>
+      <tr><td class="mono">10.14</td><td><strong>Opposition activity log</strong></td><td>Counter-events · their D2D · their posters · sub-tree scope · feeds risk register §8.10.</td><td>S4 · Part 1 · alert stream · S8 edge cases</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">Top constituency-wide · 10.15 – 10.18</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:5%;">#</th><th style="width:22%;">Capability</th><th>Detail</th><th>Screen in this file</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">10.15</td><td><strong>Constituency-wide voter analytics</strong></td><td>Full election-day command center · org-wide turnout · trend lines · projected outcomes.</td><td>S4 · Part 1 · top half of command center</td></tr>
+      <tr><td class="mono">10.16</td><td><strong>Election-day org-wide command</strong></td><td>All booths · projected turnout · open alerts · ride queue · opposition log · single screen.</td><td>S4 · Part 1 · full command center</td></tr>
+      <tr><td class="mono">10.17</td><td><strong>Booth-vs-booth comparison</strong></td><td>Side-by-side or heatmap · top + bottom · sub-tree scoped.</td><td>S4 · Part 1 · booth-vs-booth tile · S4 · Part 2 · uncovered list</td></tr>
+      <tr><td class="mono">10.18</td><td><strong>Voter list import / sync</strong></td><td>Bulk import ECI EPIC files · diff with existing rolls · auto-weekly during cycle, monthly otherwise.</td><td>S4 · Part 3 · ECI sync card</td></tr>
+    </tbody>
+  </table>
+
+  <div class="pagefoot"><span>§10 Voter List Management</span><span>11 &middot; Capability catalog 1</span></div>
+</section>
+
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 5 (cont.)</span><h2>Capability catalog · part 2 · EDT &amp; spine-aware</h2></div><div class="label">10.19 – 10.27</div></div>
+  <div class="rule"></div>
+  <p class="lede">Nine capabilities differentiate §10 from a generic voter-list tool. Each reads a specific spine dimension to make booth-level operations, EDT lifecycle, MCC compliance, and election-day attribution structural rather than maintained-by-hand.</p>
+
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:5%;">#</th><th style="width:24%;">Capability</th><th>Detail</th><th style="width:22%;">Screen in this file</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">10.19</td><td><strong>Election-day team as ad-hoc unit</strong></td><td>Per booth, per election: create EDT unit with Booth Coordinator, Booth Agent, Polling Agent, Counter Agent, Runner, Hospitality roles. Dissolves post-result per §5.22 lifecycle.</td><td>S4 · Part 4 · EDT spawn console</td></tr>
+      <tr><td class="mono">10.20</td><td><strong>Wing-driven voter segmentation</strong></td><td>Mahila → women voters · Yuva → under-30 · SC/ST Cell → reserved-community · configurable mappings per §9.18.</td><td>S3 · Part 1a · Yuva tag · S4 · Part 2 · segment breakdown</td></tr>
+      <tr><td class="mono">10.21</td><td><strong>Designation-driven anomaly routing</strong></td><td>EPIC anomalies route to Election I/C of that VS during cycles, to Booth Pres otherwise. Bulk patterns escalate to Compliance + ERO.</td><td>S4 · Part 3 · routing rules panel</td></tr>
+      <tr><td class="mono">10.22</td><td><strong>Multi-assignment election-day attribution</strong></td><td>Worker on election day operates under EDT assignment, not everyday role. Actions attribute to EDT for clean post-election analytics.</td><td>S3 · Part 1b · attribution note · S3 · Part 2a · handler-context banner</td></tr>
+      <tr><td class="mono">10.23</td><td><strong>Constituency-wide command (VS/LS filter)</strong></td><td>Top Leader command center filters by constituency master (§2 Layer 2), not just geography. Cross-district boundaries handled.</td><td>S4 · Part 1 · VS filter dropdown</td></tr>
+      <tr><td class="mono">10.24</td><td><strong>Voter coverage analytics by assignment unit</strong></td><td>Coverage dashboards roll up by Booth Cmt → Ward Cmt → Block Cmt → District. Under-covered booths surface instantly.</td><td>S4 · Part 1 · per-block roll-up tile</td></tr>
+      <tr><td class="mono">10.25</td><td><strong>Booth-Cmt → EDT continuity</strong></td><td>Booth Committee members carry into EDT by default — saves manual assembly. Override allowed (e.g., Booth Pres on leave).</td><td>S4 · Part 4 · BC→EDT continuity sample</td></tr>
+      <tr><td class="mono">10.26</td><td><strong>Pre-election vacancy alert for booths</strong></td><td>Vacancy dashboard surfaces booths with vacant Booth Pres or under-strength rosters. Triggers fill-the-slot before election day.</td><td>S4 · Part 4 · vacancy alerts panel</td></tr>
+      <tr><td class="mono">10.27</td><td><strong>Election-cycle ride-request escalation</strong></td><td>C6 senior welfare panic + §10.6 ride share infra — during election, ride requests escalate to Election I/C if not picked up within X min.</td><td>S3 · Part 2b · escalation banner</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note" style="margin-top:14pt;"><strong>The spine reads happen at every election-cycle milestone</strong> — EDT spawn (T-45), MCC seal (§10.13), poll-day attribution swap (§10.22), post-result archive (D+7). Per evaluation: §10.21 routing destination → §10.25 BC continuity → §10.26 vacancy surface → §10.19 ad-hoc unit spawn → §10.22 attribution swap → §10.13 MCC seal → §10.27 escalation arming → §10.18 ECI sync cadence shift (weekly during cycle). Each evaluation writes one audit row referenced by election cycle ID + EDT ad-hoc unit snapshot, so years later "who was on Wakad B-47's EDT on poll day 2024 and how did they perform" is a single SQL query against the §9.8 trail.</div>
+
+  <div class="pagefoot"><span>§10 Voter List Management</span><span>12 &middot; Capability catalog 2</span></div>
+</section>
+
+<!-- ================== SECTION 6 · PERMISSION MATRIX ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 6</span><h2>Permission matrix</h2></div><div class="label">Persona × §10 action</div></div>
+  <div class="rule"></div>
+  <p class="lede">Ground works the booth list, marks outreach, delivers slips, dispatches rides. Lead supervises sub-tree coverage, drills booth-level anomalies. Top runs constituency-wide command + ECI sync + MCC config. Staff acts via principal. Election I/C is the wing-equivalent during cycles.</p>
+
+  <h3 style="margin-top:8pt;">Worker booth ops</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:30%;">Action</th><th class="center" style="width:11%;">Ground</th><th class="center" style="width:13%;">Lead</th><th class="center" style="width:13%;">Top Leader</th><th class="center" style="width:15%;">Staff (delegated)</th><th class="center" style="width:13%;">Election I/C</th></tr></thead>
+    <tbody>
+      <tr><td>View own booth voter list (§10.1)</td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">sub-tree</span></td><td class="center"><span class="pill ok">VS</span></td><td class="center"><span class="pill ok">via principal</span></td><td class="center"><span class="pill ok">VS</span></td></tr>
+      <tr><td>Mark outreach / deliver slip / handle ride</td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill warn">if EDT role</span></td><td class="center"><span class="pill ok">✓</span></td></tr>
+      <tr><td>Report EPIC anomaly (§10.4)</td><td class="center"><span class="pill ok">own booth</span></td><td class="center"><span class="pill ok">sub-tree</span></td><td class="center"><span class="pill ok">org</span></td><td class="center"><span class="pill ok">via principal</span></td><td class="center"><span class="pill ok">VS</span></td></tr>
+      <tr><td>Vote-intent capture (§10.13)</td><td class="center"><span class="pill warn">pre-MCC only</span></td><td class="center"><span class="pill warn">pre-MCC only</span></td><td class="center"><span class="pill warn">pre-MCC only</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill warn">pre-MCC only</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">Sub-tree &amp; constituency dashboards</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:30%;">Action</th><th class="center" style="width:11%;">Ground</th><th class="center" style="width:13%;">Lead</th><th class="center" style="width:13%;">Top Leader</th><th class="center" style="width:15%;">Staff (delegated)</th><th class="center" style="width:13%;">Election I/C</th></tr></thead>
+    <tbody>
+      <tr><td>View sub-tree dashboards (§10.7+)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">sub-tree</span></td><td class="center"><span class="pill ok">org</span></td><td class="center"><span class="pill warn">if granted</span></td><td class="center"><span class="pill ok">VS</span></td></tr>
+      <tr><td>Booth performance ranking (§10.12)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">sub-tree</span></td><td class="center"><span class="pill ok">org</span></td><td class="center"><span class="pill ok">via principal</span></td><td class="center"><span class="pill ok">VS</span></td></tr>
+      <tr><td>Opposition activity log (§10.14)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">sub-tree</span></td><td class="center"><span class="pill ok">org</span></td><td class="center"><span class="pill warn">read-only via principal</span></td><td class="center"><span class="pill ok">VS</span></td></tr>
+      <tr><td>Constituency-wide command (§10.16)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill warn">read-only via principal</span></td><td class="center"><span class="pill ok">VS · own</span></td></tr>
+      <tr><td>Import EPIC files / ECI sync (§10.18)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill warn">Org Admin only</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">EDT &amp; spine-aware</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:30%;">Action</th><th class="center" style="width:11%;">Ground</th><th class="center" style="width:13%;">Lead</th><th class="center" style="width:13%;">Top Leader</th><th class="center" style="width:15%;">Staff (delegated)</th><th class="center" style="width:13%;">Election I/C</th></tr></thead>
+    <tbody>
+      <tr><td>EDT spawn / dissolve (§10.19)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">VS · own</span></td></tr>
+      <tr><td>EDT role assignment (§10.25 override)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">sub-tree</span></td><td class="center"><span class="pill ok">org</span></td><td class="center"><span class="pill ok">via principal</span></td><td class="center"><span class="pill ok">VS</span></td></tr>
+      <tr><td>Vacancy alert response (§10.26)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">sub-tree</span></td><td class="center"><span class="pill ok">org</span></td><td class="center"><span class="pill ok">via principal</span></td><td class="center"><span class="pill ok">VS</span></td></tr>
+      <tr><td>Configure routing rules (§9.18 / §10.21)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Anomaly bulk-escalate to Compliance</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill warn">if Compliance role</span></td><td class="center"><span class="pill ok">VS</span></td></tr>
+      <tr><td>Vote-intent unseal (post-result)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill warn">sub-tree only</span></td><td class="center"><span class="pill ok">org</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">VS</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="pagefoot"><span>§10 Voter List Management</span><span>13 &middot; Permission matrix</span></div>
+</section>
+
+<!-- ================== SECTION 7 · HOW CONNECTS ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 7</span><h2>How §10 connects to the rest of the platform</h2></div><div class="label">Reads · writes · worked examples</div></div>
+  <div class="rule"></div>
+  <p class="lede">§10 reads the spine (§2) for booth roster + EDT continuity, the election calendar (§9.14) for MCC enforcement, and the geography master (§9.10) for booth/ward mapping. It writes to chat (§5) and announcements (§6) for poll-day coordination, to letters (§7) for EDT-issued authorisations, to events (§8) for poll-day as event, and to audit (§9.8) for the full election-cycle record.</p>
+
+  <div class="grid-2" style="margin-top:6pt;">
+    <div class="card tinted" style="padding:14pt 16pt;">
+      <h3 style="color:var(--gold-2); font-size:11pt;">§10 reads from…</h3>
+      <table style="margin-top:6pt;">
+        <thead><tr><th style="width:24%;">Source</th><th>What §10 needs</th></tr></thead>
+        <tbody>
+          <tr><td><strong>§2 Spine</strong></td><td>· §2.1 geography (booth nodes · §9.10 LGD master)<br/>· §2.3 roles · §2.5 Booth Cmt assignments (§10.25 continuity)<br/>· §2.7 ad-hoc unit primitive (§10.19 EDT spawn)<br/>· §2.13 designations (§10.21 anomaly routing)<br/>· §9.18 routing rules</td></tr>
+          <tr><td><strong>§9 Settings</strong></td><td>· §9.14 election calendar (MCC window · vote-intent seal)<br/>· §9.10 geography refresh (booth + ward updates ripple here)<br/>· §9.11 constituency refresh (VS/LS boundary changes)<br/>· §9.15 retention policy</td></tr>
+          <tr><td><strong>§1 Members</strong></td><td>· Person rows + Booth Cmt assignments<br/>· §1.32 delegations (Election I/C staff act via principal)<br/>· Wing membership (§10.20 Mahila/Yuva/SC-cell segmentation)</td></tr>
+          <tr><td><strong>External · ECI</strong></td><td>· EPIC voter rolls (§10.18 weekly sync during cycle)<br/>· Polling station mapping<br/>· Voter-list amendments (Forms 6, 7, 8)<br/>· Live turnout feed (polling-station counts)</td></tr>
+          <tr><td><strong>§C0 Citizen App</strong></td><td>· CRN cross-link (§10.2 voter detail shows citizen-app linkage if any)<br/>· §C6 SOS infra (§10.6 ride dispatch reuses senior-welfare panic)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card gold" style="padding:14pt 16pt;">
+      <h3 style="color:var(--navy); font-size:11pt;">§10 writes to…</h3>
+      <table style="margin-top:6pt;">
+        <thead><tr><th style="width:24%;">Destination</th><th>What §10 produces</th></tr></thead>
+        <tbody>
+          <tr><td><strong>§2 Spine</strong></td><td>· EDT ad-hoc units (§10.19) spawn at T-45, archive D+7<br/>· §10.22 election-day assignment swaps for cycle duration</td></tr>
+          <tr><td><strong>§3 Grievance</strong></td><td>· EPIC anomalies (§10.4) can escalate to confidential §3 tickets if fraud suspected<br/>· Booth-level operational issues feed into §3 routing</td></tr>
+          <tr><td><strong>§4 Tasks</strong></td><td>· §4.20 EDT task assignment per booth<br/>· §4.23 recurring tasks tied to election cycle (daily turnout report)</td></tr>
+          <tr><td><strong>§5 Chat</strong></td><td>· §5.22 + §10.19 per-booth EDT chat group spawn on EDT create<br/>· Auto-archive D+7 per §5.22 lifecycle; transcripts preserved for audit</td></tr>
+          <tr><td><strong>§6 Announcements</strong></td><td>· Poll-day urgent broadcasts to all 1,142 EDT members (§6.4 multi-channel)<br/>· Election I/C briefs to specific booth-EDT chat groups</td></tr>
+          <tr><td><strong>§7 Letters</strong></td><td>· §7.24 EDT-letterhead variant during cycle (each EDT can issue letters)<br/>· §7.5 bulk-issued EDT authorisations for 1,142 members</td></tr>
+          <tr><td><strong>§8 Events</strong></td><td>· Poll day as event (§8.28 ad-hoc unit) · constituency-wide event with EDT roster<br/>· §8.24 wing-specific election events (Mahila pre-poll rallies etc.)</td></tr>
+          <tr><td><strong>§9 Audit</strong></td><td>· Append-only election-cycle record · every slip delivered, ride dispatched, anomaly resolved<br/>· §9.8 hash-chained · audit-bumped frequency during MCC</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h3 style="margin-top:14pt;">Two worked examples</h3>
+  <div class="rule"></div>
+  <div class="card" style="padding:12pt 14pt; margin-top:6pt;">
+    <h4>Example 1 — Poll day for Pune Cantonment VS · 168 booths · 142,000 voters · 1,142 EDT members · 60% turnout · 3 ride escalations · 1 opposition log · MLA runs from war-room TV</h4>
+    <p class="micro" style="margin-top:4pt;">T-45 days (15 May): MCC begins per §9.14. §10.19 + §10.25 + §10.26 EDT spawn fires → 158 EDTs spawn from Booth Cmt continuity, 7 need overrides (Booth Pres on leave etc.), 3 vacancy alerts resolved by Block Lead assigning Acting. 168 EDT chat groups (§5.22) spawn. §10.13 vote-intent sealed (§9.14 enforced). T-30 to T-1: §10.5 slip-printing bulk-issued via §7.5 (1,142 EDT members get authorisations); §10.7 + §10.9 coverage maps tracked daily; §10.4 EPIC anomalies cleared (170 resolved, 142 still pending pre-poll); pre-poll D2D push intensifies. 30 June 6 AM: poll day. §10.11 live turnout starts at 0%, ramps to 28% by 10 AM, 52% by 3 PM, 74% by 6 PM close. Sakhi as EDT Runner delivers 312 slips (§10.5) by 4 PM. §10.6 ride dispatches: Mrs Kulkarni picked up at 2:30 PM by Suresh M; 2 other ride requests escalate (§10.27) when drivers unreachable, backup drivers dispatched within 5 min. §10.14 opposition log: rival party's D2D activity in B-44 noted at 1:18 PM, EDT briefed via §6 push. §10.16 command center on war-room TV: MLA Kiran Rao watches the heatmap, drills into B-32 (14% turnout) twice, dispatches reinforcements via §5 chat to Khed EDT groups. 6 PM poll close. D+1: result declared NCP wins by 8,400 votes. §10.13 vote-intent auto-unseals. D+7: §10.19 EDT auto-archive per §5.22 — 168 chat groups read-only, transcripts preserved, post-election analytics generate (§10.22 attribution makes per-EDT-member performance reports honest — Sakhi's 312 slips attributed to her Runner role, not her everyday Booth Vol). <strong>Touch-points:</strong> §9.14 → §10.19 + §10.25 + §10.26 → §5.22 → §7.5 → §10.4 → §10.5 + §10.6 + §10.27 → §10.11 → §10.16 → §10.14 → §6.4 → §5 → §10.22 → §9.8 archive. <strong>Audit:</strong> 168 EDT spawn rows + 1,142 EDT assignment rows + 38,400 slip-delivery rows + 312 ride-dispatch rows + 142 anomaly-resolution rows + thousands of live-turnout updates = the full poll-day record, replayable for any audit query years later.</p>
+  </div>
+  <div class="card" style="padding:12pt 14pt; margin-top:10pt;">
+    <h4>Example 2 — Pre-election EPIC anomaly cluster catches a suspicious deletion attempt; Election I/C escalates to ERO; party files Form 6 reinstatements for 23 of our voters</h4>
+    <p class="micro" style="margin-top:4pt;">T-22 days. §10.10 in-my-area anomaly queue shows a bulk pattern: 23 of our known-active voters in B-19 (Wakad-19 ward) have suddenly become "missing" — Form 7 deletion requests filed against them without their knowledge. §10.21 designation-driven routing pings Election I/C of Pune Cantonment VS automatically (bulk &gt;5 in 1 booth → Compliance + ERO route). Election I/C opens the cluster on the audit console, sees the pattern (23 deletions in 1 booth in 1 week — well outside historical norms), suspects rival-party gaming. Files Form 6 reinstatement requests via §10.18 (the ECI sync workflow has a write-back path for this). 18 of 23 reinstatements approved by ERO within 48h; 5 require additional documentation that the party helps the voters obtain. Voters notified via §6.4 multi-channel + §C2 (their Citizen App tracker). Parallel: §3 confidential disciplinary ticket files against the suspected gamers within the opposition; §9.8 audit row preserves the full cluster + reinstatement trail; the cluster becomes part of the constituency's historical anomaly baseline (§10.20) so the next election can detect similar patterns earlier. <strong>Touch-points:</strong> §10.4 → §10.10 → §10.21 bulk-route → §10.18 Form 6 write-back → §6.4 voter notification → §C2 citizen tracker → §3 confidential ticket → §9.8 audit. <strong>Critical property:</strong> the anomaly pattern was caught by the system within hours; without §10's per-booth anomaly visibility + threshold-based escalation, 23 of the party's voters would have been silently struck off the rolls before they noticed.</p>
+  </div>
+
+  <div class="note" style="margin-top:14pt;"><strong>The §10 connective property.</strong> Other features <em>support</em> election work; §10 is the feature that <em>turns the everyday spine into an election-day command system</em>. The EDT ad-hoc unit (§10.19) is what makes the transformation: it overlays the Booth Cmt structure with election-specific roles, swaps attribution (§10.22), seals sensitive data (§10.13), spins up coordination chat (§5.22), enables bulk-issued letters (§7.24), and archives cleanly when the lights go off. The 60s-refresh live turnout counter, the 168-booth heatmap, the org-wide command center — these are the visible payoffs of a system that has been preparing for poll day across all the other features for the previous 90 days.</div>
+
+  <div class="pagefoot"><span>§10 Voter List Management</span><span>14 &middot; How this connects</span></div>
+</section>
+
+<!-- ================== SECTION 8 · EDGE CASES &amp; SCENARIOS ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 8</span><h2>Edge cases &amp; scenarios</h2></div><div class="label">Audit against themes A–F</div></div>
+  <div class="rule"></div>
+  <p class="lede">Scenarios pulled from <code>NCPConnect_Hierarchy_Scenarios.html</code> plus operational edges raised during the §10 spec pass. <span class="pill ok">✓ covered</span> · <span class="pill warn">◐ partial</span> · <span class="pill bad">✗ gap</span>.</p>
+
+  <h3 style="margin-top:12pt;">A · Lifecycle of person &amp; position</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §10 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">A.6</td><td>EDT member on leave during poll-day</td><td>§10.25 + §5.24 Acting substitution; Acting receives EDT role for poll-day window; §10.22 attribution captures Acting honestly.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">A.13</td><td>Booth President takes Acting mid-cycle</td><td>§10.25 BC→EDT continuity recomputes at next assignment-event; substantive return → reverts; audit shows substitution window.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">A.7</td><td>EDT member deactivates day-before poll</td><td>§1.7 hard deactivation cascades; §10.26 vacancy alert fires immediately; backup-from-EDT-pool dispatched; audit preserves.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">A.19</td><td>Anti-defection mid-cycle (worker crosses to rival)</td><td>§1.7 hard deactivation; immediate EDT removal; backup from sub-tree pool; opposition activity log (§10.14) annotated.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">B · Special unit types &amp; ad-hoc</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §10 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">B.6</td><td>EDT ad-hoc unit lifecycle</td><td>§10.19 spawn T-45 · auto-archive D+7 per §5.22 · all features (chat, letters, tasks) ride this lifecycle. Worked example 1.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">B.11</td><td>Booth Cmt newly formed mid-cycle (e.g., new ward)</td><td>§10.25 + §10.26 — new ward post-delimitation has no historical BC; spawn-fresh option uses ward pool; baseline at 0 with expected ramp curve.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">B.13</td><td>SC/ST Cell community-specific outreach</td><td>§10.20 wing-driven segmentation: SC/ST Cell members get reserved-community voters in their outreach queue. Cell-affinity tagging per §B.13 in §5 still pending.</td><td class="center"><span class="pill warn">◐ cell-affinity tagging pending</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">C · Time, history &amp; election cycle</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §10 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">C.4</td><td>As-of-date EDT roster replay</td><td>§9.17 time-travel · §10.22 attribution preserved. Per-EDT-member contribution legible for past elections via §9.17.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">C.6</td><td>MCC seals vote-intent</td><td>§10.13 + §9.14 enforced. Data sealed during 45-day window; audit-bumped reads; auto-unseals on official result declaration.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">C.9</td><td>Mid-cycle byelection while regular cycle is calm</td><td>Multiple §10.19 EDT cohorts active in parallel — per-VS scope keeps them isolated. §10.14 MCC windows union per scope.</td><td class="center"><span class="pill warn">◐ overlapping-cycle UX pending</span></td></tr>
+      <tr><td class="mono">C.10</td><td>Post-result EDT auto-archive</td><td>D+7 per §5.22 · transcripts preserved · §10.22 attribution closes · post-election analytics generate.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">D · Geography &amp; structural changes</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §10 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">D.1</td><td>Booth boundary changes (ward delimitation)</td><td>§9.10 LGD refresh ripples here — voter rows re-bind to new booth nodes; Booth Cmts re-evaluate; §10.26 surfaces any newly-vacant booths.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">D.5</td><td>VS boundary change (constituency redistricting)</td><td>§9.11 constituency refresh; booths re-bind to new VS; Election I/C of new VS inherits the booth pool; old EDTs migrate.</td><td class="center"><span class="pill warn">◐ mid-cycle VS migration UX pending</span></td></tr>
+      <tr><td class="mono">D.7</td><td>New booth created mid-cycle</td><td>EDT spawn for new booth uses ward pool; §10.26 alert; coverage baseline starts at 0 with ramp expected.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">E + F · Operational &amp; integrity</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §10 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">E.1</td><td>Post-election internal-elections audit</td><td>§9.17 + §9.8 + §10.22 honest attribution. Per-EDT-member performance reports per booth; ranking objective.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">E.4</td><td>Suspected fake-voter insertion by opposition</td><td>§10.4 + §10.21 bulk-pattern detection; auto-escalation to Compliance + ERO; worked example 2.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">E.8</td><td>Booth coverage disputes between sub-tree leads</td><td>§10.24 per-assignment-unit roll-up makes coverage objective; ranking is unambiguous; disputes resolved by data.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">F.1</td><td>Compromised EDT phone → fake slip-delivery marks</td><td>§9.4 active-sessions remote-revoke; selfie + EXIF GPS on delivery as proof; anomaly detector for impossible-rate patterns.</td><td class="center"><span class="pill warn">◐ anomaly detector v2 pending</span></td></tr>
+      <tr><td class="mono">F.2</td><td>Vote-intent data leak attempt during MCC</td><td>§10.13 + §9.14 hard-sealed; audit-bumped reads; any access during seal triggers Compliance + IT alert.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">F.3</td><td>Ride dispatch goes to wrong location (voter impersonation)</td><td>§10.6 voter ID verify at pickup + selfie comparison with §0.13 stored photo if voter has Citizen App account.</td><td class="center"><span class="pill warn">◐ pickup-side ID verify UX pending</span></td></tr>
+      <tr><td class="mono">F.4</td><td>EPIC anomaly false-positive cluster (innocent ward delimitation triggered)</td><td>§10.4 + §10.21 false-positive marking trains the bulk-pattern detector; ERO communication path preserved.</td><td class="center"><span class="pill warn">◐ ML feedback loop v2 pending</span></td></tr>
+      <tr><td class="mono">F.6</td><td>Stealth observation of EDT chat by Top Leader</td><td>§5.11 banner-visible observation; org-wide stealth-flag policy gap mirrors §5/§6/§7/§8/§9.</td><td class="center"><span class="pill bad">✗ policy gap</span></td></tr>
+      <tr><td class="mono">F.9</td><td>Audit-log immutability under election-day load</td><td>§9.8 SHA-256 hash-chained; audit-bump during MCC. Sustained load tested for 168-booth × 60s updates.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">F.11</td><td>ECI sync failure on poll-day</td><td>Live turnout falls back to EDT-reported counts with "ECI feed offline" stamp; manual reconciliation post-event.</td><td class="center"><span class="pill warn">◐ ECI fallback UX pending</span></td></tr>
+      <tr><td class="mono">F.12</td><td>EVM/VVPAT discrepancy detected</td><td>EDT files formal complaint via §3 confidential disciplinary route + escalation to ERO. Audit captures evidence chain.</td><td class="center"><span class="pill warn">◐ EVM-complaint template pending</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="grid-3" style="margin-top:14pt;">
+    <div class="card green">
+      <h4>Coverage summary</h4>
+      <p class="micro" style="margin-top:4pt;"><strong>15 covered</strong> · <strong>8 partial</strong> · <strong>1 policy gap</strong> (F.6 stealth observation — mirrors §5/§6/§7/§8/§9 stealth-flag gap; design has not approved invisible observation of any kind).</p>
+    </div>
+    <div class="card amber">
+      <h4>Must-decide items</h4>
+      <p class="micro" style="margin-top:4pt;">1) Stealth observation (F.6). &nbsp; 2) Pickup-side voter ID verify (F.3). &nbsp; 3) ML feedback for anomaly false-positives (F.4). &nbsp; 4) Mid-cycle VS-boundary migration (D.5). &nbsp; 5) Overlapping byelection cycles UX (C.9). &nbsp; 6) EVM/VVPAT discrepancy complaint template (F.12). &nbsp; 7) ECI feed fallback UX (F.11).</p>
+    </div>
+    <div class="card red">
+      <h4>Cross-feature dependencies</h4>
+      <p class="micro" style="margin-top:4pt;">§10 partials depend on: §1 device-attestation v2 (compromised phone case), §9 anomaly detector v2, external ECI feed reliability infrastructure, legal review for EVM/VVPAT complaint format. Real-time scale tested for 168-booth poll-day load; multi-VS election-day load testing pending.</p>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§10 Voter List Management</span><span>15 &middot; Edge cases &amp; scenarios</span></div>
+</section>
+
+<!-- ================== APPENDIX · END NOTE ================== -->
+<section class="page pad" style="background:#0D2461; color:#fff; min-height:265mm;">
+  <div style="padding:14mm 8mm 0;">
+  <span class="eyebrow" style="color:var(--gold-bg);">End of §10 · End of Leader App</span>
+  <h2 style="color:#fff; font-size:24pt; margin-top:6pt; max-width:170mm;">168 booths. 142,000 voters. One screen. 60-second refresh.</h2>
+  <h2 style="color:var(--gold-bg); font-size:18pt; margin-top:4pt; max-width:170mm; font-weight:600;">Election-day chaos becomes an executable plan. The Leader App is complete.</h2>
+  <div class="rule" style="background:var(--gold); margin-top:10pt;"></div>
+  <p style="font-size:11pt; line-height:1.6; color:#E6ECFB; max-width:170mm; margin-top:14pt;">
+    §0 onboarded the workforce. §1 added &amp; managed members. §2 built the spine. §3 routed grievances by spine. §4 produced work by spine. §5 turned the spine into conversation. §6 broadcast information with proof of delivery. §7 carried party authority into the world. §8 orchestrated events. §9 made all of it configurable, versioned, auditable. §10 has now turned the whole platform into an election-day command system — EDTs spawn from Booth Cmt continuity, vote-intent seals at MCC start, 1,142 EDT members deploy across 168 booths, the war-room TV shows the live turnout heatmap, the MLA drills into any booth in seconds, post-election analytics emerge as the EDT ad-hoc unit archives cleanly D+7.
+  </p>
+  <p style="font-size:11pt; line-height:1.6; color:#E6ECFB; max-width:170mm; margin-top:10pt;">
+    The 11 features hold together because they all read the same spine. A worker's everyday role, their wing membership, their external designations, their assignment-context-on-poll-day — all visible across the platform. A change in geography masters ripples to routing rules; a wing dissolution archives wing-specific groups; an MCC window restricts the right templates; an EDT spawn creates the chat groups + letterheads + tasks that the booth needs. This is what the spine was for. <strong style="color:#FBE7B0;">510 screens across 11 features. The Leader App is complete.</strong>
+  </p>
+  <p style="font-size:11pt; line-height:1.6; color:#E6ECFB; max-width:170mm; margin-top:10pt;">
+    Next: <strong style="color:#FBE7B0;">Citizen App · §C0–§C7</strong>. Eight features · 130 screens · 1 PWA + Android + iOS · same backend as the Leader App. A grievance raised in §C1 lands in a §3 worker queue in seconds. Citizens see their representatives (§C3), get auto-matched welfare schemes (§C4), RSVP to events (§C5), call SOS (§C6). The CRN (Citizen Reference Number) ties everything together across phone changes and rep rebinds. First up: <strong style="color:#FBE7B0;">citizen-c0-start.html</strong> — the get-started flow that creates the citizen account, links it to the right Sakhi by ward, and establishes the CRN.
+  </p>
+
+  <div style="margin-top:24pt; display:flex; gap:14pt; flex-wrap:wrap;">
+    <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); border-radius:10pt; padding:14pt; min-width:200pt;">
+      <div style="font-family:'Manrope'; font-size:8pt; color:var(--gold-bg); letter-spacing:0.14em; font-weight:700;">JUST BUILT</div>
+      <div style="font-family:'Manrope'; font-size:14pt; font-weight:700; color:#fff; margin-top:4pt;">leader-10-voter.html</div>
+      <div style="font-size:9pt; color:#cdd6f4; margin-top:3pt;">52 screens · 27 capabilities · poll-day command · v2 layout</div>
+    </div>
+    <div style="background:rgba(212,160,23,0.18); border:1px solid var(--gold); border-radius:10pt; padding:14pt; min-width:200pt;">
+      <div style="font-family:'Manrope'; font-size:8pt; color:var(--gold-bg); letter-spacing:0.14em; font-weight:700;">UP NEXT</div>
+      <div style="font-family:'Manrope'; font-size:14pt; font-weight:700; color:#fff; margin-top:4pt;">citizen-c0-start.html</div>
+      <div style="font-size:9pt; color:#cdd6f4; margin-top:3pt;">20 screens · phone OTP · CRN issue · ward link to Sakhi · mobile-only</div>
+    </div>
+  </div>
+
+  <div style="margin-top:24pt; padding:14pt; background:rgba(212,160,23,0.12); border-radius:10pt; border:1px solid rgba(212,160,23,0.4);">
+    <div style="font-family:'Manrope'; font-size:8pt; color:var(--gold-bg); letter-spacing:0.14em; font-weight:700;">LEADER APP COMPLETE · 11 OF 11</div>
+    <div style="font-family:'Inter'; font-size:9.5pt; color:#E6ECFB; margin-top:6pt; line-height:1.5;">
+      ✓ §0 Auth · ✓ §1 Members · ✓ §2 Hierarchy · ✓ §3 Grievance · ✓ §4 Tasks · ✓ §5 Chat · ✓ §6 Announcements · ✓ §7 Letters · ✓ §8 Events · ✓ §9 Settings · ✓ §10 Voter Ops
+      <br/><span style="color:#FBE7B0;">510 screens total · 11 features · 8 personas · 5 form factors · 1 spine.</span>
+    </div>
+  </div>
+
+  <p style="font-size:8.5pt; color:#94A3B8; margin-top:30pt; max-width:170mm;">NCPConnect &middot; §10 Voter List Management &middot; per-feature walkthrough &middot; v2 layout &middot; 2026-05-22 &middot; build queue 11 / 20 · LEADER APP COMPLETE.</p>
+  </div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,2012 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NCPConnect — §7 Approval Letters · Feature Walkthrough</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+  :root{
+    --navy:#0D2461; --navy-2:#1C3FA3; --navy-3:#3358C9;
+    --gold:#D4A017; --gold-2:#B58610; --gold-bg:#FBE7B0; --gold-soft:#FFF5DC;
+    --green:#16A34A; --green-bg:#DCFCE7; --green-soft:#F0FDF4;
+    --amber:#D97706; --amber-bg:#FEF3C7; --amber-soft:#FFFBEB;
+    --red:#DC2626; --red-bg:#FEE2E2; --red-soft:#FEF2F2;
+    --teal:#0E7490; --teal-bg:#CFFAFE; --teal-soft:#ECFEFF;
+    --purple:#7C3AED; --purple-bg:#EDE9FE; --purple-soft:#F5F3FF;
+    --ink:#0B1220; --ink-2:#1F2937; --ink-3:#475569; --ink-4:#94A3B8;
+    --n0:#FFFFFF; --n50:#F8FAFC; --n100:#F1F5F9; --n200:#E2E8F0; --n300:#CBD5E1;
+  }
+  @page { size: A4; margin: 14mm 12mm; }
+  * { box-sizing: border-box; }
+  html,body{ margin:0; padding:0; color:var(--ink); font-family:'Inter',-apple-system,system-ui,sans-serif; font-size:10pt; line-height:1.5; }
+  h1,h2,h3,h4{ font-family:'Manrope',Inter,sans-serif; color:var(--navy); margin:0; letter-spacing:-0.01em; }
+  h1{ font-size:28pt; font-weight:800; line-height:1.1; }
+  h2{ font-size:18pt; font-weight:700; line-height:1.15; margin-bottom:5pt; }
+  h3{ font-size:12pt; font-weight:700; margin-bottom:4pt; }
+  h4{ font-size:11.5pt; font-weight:700; margin-bottom:3pt; color:var(--ink); }
+  p{ margin:0 0 7pt; }
+  strong{ font-weight:600; color:var(--ink); }
+  em{ color:var(--ink-2); font-style:normal; font-weight:500; }
+  code{ font-family:'JetBrains Mono',monospace; font-size:0.88em; background:var(--n100); padding:1px 5px; border-radius:4px; color:var(--navy); }
+  kbd{ font-family:'JetBrains Mono',monospace; font-size:0.85em; background:#fff; border:1px solid var(--n300); border-bottom-width:2px; padding:0px 5px; border-radius:4px; color:var(--ink-2); }
+  ul{ margin:4pt 0 6pt; padding-left:14pt; }
+  ul li{ margin:1pt 0; font-size:9pt; line-height:1.45; }
+  .page{ page-break-after:always; padding:0; min-height:265mm; }
+  .page:last-child{ page-break-after:auto; }
+  .pad{ padding:16mm 8mm 0; }
+  .eyebrow{ font-family:'Manrope',sans-serif; font-size:8.5pt; font-weight:700; text-transform:uppercase; letter-spacing:0.16em; color:var(--gold-2); }
+  .lede{ font-size:11.5pt; line-height:1.5; color:var(--ink-2); font-weight:500; margin:5pt 0 12pt; }
+  .micro{ font-size:8.5pt; color:var(--ink-3); line-height:1.5; }
+  .tiny{ font-size:7.5pt; color:var(--ink-3); }
+  .rule{ height:3px; width:48px; background:var(--gold); border-radius:2px; margin:5pt 0 12pt; }
+  .cover{ height:268mm; background:linear-gradient(160deg,#0D2461 0%,#1C3FA3 60%,#3358C9 100%); color:#fff; padding:30mm 22mm 22mm; position:relative; overflow:hidden; }
+  .cover h1{ color:#fff; font-size:46pt; line-height:1.0; max-width:175mm; }
+  .cover h2{ color:var(--gold-bg); font-size:20pt; font-weight:600; margin-top:6mm; max-width:170mm; line-height:1.2; }
+  .cover .sub{ font-size:12pt; color:#E6ECFB; margin-top:8mm; max-width:170mm; font-weight:500; line-height:1.55; }
+  .cover .badge{ display:inline-block; padding:5px 12px; background:rgba(212,160,23,0.18); border:1px solid var(--gold); color:var(--gold-bg); border-radius:999px; font-family:'Manrope',sans-serif; font-weight:700; font-size:9pt; text-transform:uppercase; letter-spacing:0.12em; }
+  .cover .meta{ position:absolute; left:22mm; right:22mm; bottom:18mm; display:flex; justify-content:space-between; align-items:flex-end; color:#cdd6f4; font-size:9.5pt; }
+  .cover .grid-bg{ position:absolute; inset:0; opacity:0.05; background-image: linear-gradient(white 1px, transparent 1px), linear-gradient(90deg, white 1px, transparent 1px); background-size:24px 24px; }
+  .cover .star{ position:absolute; right:-60mm; top:-40mm; width:200mm; height:200mm; border-radius:50%; background:radial-gradient(circle at 30% 30%, rgba(212,160,23,0.4), transparent 60%); }
+  .cover-stat{ display:flex; gap:22pt; margin-top:14mm; flex-wrap:wrap; }
+  .cover-stat .num{ font-family:'Manrope',sans-serif; font-weight:800; font-size:32pt; color:var(--gold); line-height:1; }
+  .cover-stat .lab{ font-size:8.5pt; color:#cdd6f4; margin-top:5pt; text-transform:uppercase; letter-spacing:0.12em; }
+  .cover-chips{ display:flex; gap:8pt; margin-top:18mm; flex-wrap:wrap; }
+  .cover-chips .chip{ background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18); color:#E6ECFB; padding:4pt 11pt; border-radius:999px; font-size:8.5pt; font-weight:600; font-family:'Manrope',sans-serif; letter-spacing:0.04em; }
+  .card{ background:#fff; border:1px solid var(--n200); border-radius:8pt; padding:9pt 11pt; }
+  .card.tinted{ background:var(--n50); }
+  .card.gold{ background:var(--gold-soft); border-color:var(--gold-bg); }
+  .card.green{ background:var(--green-soft); border-color:#BBF7D0; }
+  .card.amber{ background:var(--amber-soft); border-color:#FDE68A; }
+  .card.red{ background:var(--red-soft); border-color:#FECACA; }
+  .grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:10pt; }
+  .grid-3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:8pt; }
+  table{ width:100%; border-collapse:collapse; font-size:8.5pt; }
+  th,td{ text-align:left; padding:4pt 6pt; border-bottom:1px solid var(--n200); vertical-align:top; }
+  th{ font-family:'Manrope',sans-serif; font-weight:700; color:var(--navy); font-size:7.5pt; text-transform:uppercase; letter-spacing:0.08em; background:var(--n50); }
+  tr:last-child td{ border-bottom:none; }
+  td.center, th.center{ text-align:center; }
+  td.mono{ font-family:'JetBrains Mono',monospace; font-size:8pt; color:var(--navy); }
+  .pill{ display:inline-block; padding:1px 7px; border-radius:999px; font-size:7.5pt; font-weight:600; font-family:'Manrope',sans-serif; letter-spacing:0.02em; }
+  .pill.gold{ background:var(--gold-bg); color:var(--gold-2); }
+  .pill.navy{ background:#E6ECFB; color:var(--navy); }
+  .pill.ok{ background:var(--green-bg); color:var(--green); }
+  .pill.warn{ background:var(--amber-bg); color:var(--amber); }
+  .pill.bad{ background:var(--red-bg); color:var(--red); }
+  .pill.teal{ background:var(--teal-bg); color:var(--teal); }
+  .pill.purple{ background:var(--purple-bg); color:var(--purple); }
+  .pill.ghost{ background:var(--n100); color:var(--ink-3); }
+  .pill.dark{ background:var(--navy); color:#fff; }
+  .section-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:5pt; }
+  .section-head .label{ text-align:right; font-size:8.5pt; color:var(--ink-3); text-transform:uppercase; letter-spacing:0.12em; font-weight:700; }
+  .pagefoot{ display:flex; justify-content:space-between; color:var(--ink-4); font-size:8pt; padding-top:7pt; border-top:1px solid var(--n200); margin-top:14pt; font-family:'Manrope',sans-serif; letter-spacing:0.08em; text-transform:uppercase; }
+  .note{ background:var(--gold-soft); border-left:3px solid var(--gold); padding:8pt 11pt; border-radius:4pt; font-size:9.5pt; color:var(--ink-2); }
+  .note strong{ color:var(--navy); }
+  .screen-card{ display:grid; grid-template-columns:280pt 1fr; gap:16pt; border:1px solid var(--n200); border-radius:10pt; padding:14pt 14pt; background:#fff; margin-bottom:14pt; }
+  .screen-card:last-child{ margin-bottom:0; }
+  .screen-card .phone{ display:flex; align-items:flex-start; justify-content:center; }
+  .screen-card .desc{ min-width:0; }
+  .screen-card .desc .cap{ font-family:'JetBrains Mono',monospace; font-size:8pt; color:var(--gold-2); font-weight:600; background:var(--gold-soft); border:1px solid var(--gold-bg); border-radius:4pt; padding:2pt 7pt; display:inline-block; margin-bottom:6pt; }
+  .screen-card .desc h4{ font-size:11.5pt; margin-bottom:4pt; line-height:1.25; }
+  .screen-card .desc p.body{ font-size:9.5pt; color:var(--ink-2); line-height:1.55; margin:0 0 8pt; }
+  .screen-card .desc .label{ font-family:'Manrope',sans-serif; font-size:7.5pt; font-weight:700; color:var(--navy); text-transform:uppercase; letter-spacing:0.08em; margin-top:7pt; margin-bottom:2pt; }
+  .screen-card .desc ul{ margin:2pt 0 6pt; padding-left:14pt; }
+  .screen-card .desc ul li{ font-size:9pt; color:var(--ink-2); line-height:1.5; }
+  .screen-card .desc ul li::marker{ color:var(--gold); }
+  .screen-card.lead{ border-color:#C7D3F0; background:linear-gradient(180deg, var(--n50), #fff); }
+  .screen-card.lead .desc .cap{ background:#E6ECFB; color:var(--navy); border-color:#C7D3F0; }
+  .screen-card.top{ border-color:#FBE7B0; background:linear-gradient(180deg, var(--gold-soft), #fff); }
+  .screen-card.top .desc .cap{ background:#FBE7B0; color:var(--gold-2); border-color:var(--gold); }
+  .group-title{ font-family:'Manrope',sans-serif; font-size:10pt; font-weight:700; color:var(--navy); text-transform:uppercase; letter-spacing:0.1em; margin:10pt 0 8pt; padding-left:8pt; border-left:3px solid var(--gold); }
+  .desk-card{ border:1px solid var(--n200); border-radius:10pt; padding:12pt 14pt; background:#fff; margin-bottom:14pt; }
+  .desk-card .top-row{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:5pt; }
+  .desk-card .cap{ font-family:'JetBrains Mono',monospace; font-size:8pt; color:var(--navy); font-weight:600; background:#E6ECFB; border:1px solid #C7D3F0; border-radius:4pt; padding:2pt 7pt; display:inline-block; }
+  .desk-card h4{ font-size:12pt; margin:2pt 0 4pt; }
+  .desk-card p.body{ font-size:9.5pt; color:var(--ink-2); line-height:1.55; margin:0 0 6pt; }
+  .desk-card .label{ font-family:'Manrope',sans-serif; font-size:7.5pt; font-weight:700; color:var(--navy); text-transform:uppercase; letter-spacing:0.08em; margin-top:5pt; margin-bottom:1pt; }
+  .desk-card ul{ margin:1pt 0 4pt; padding-left:14pt; }
+  .desk-card ul li{ font-size:9pt; color:var(--ink-2); line-height:1.5; }
+  .desk-card ul li::marker{ color:var(--gold); }
+  .desk-card.tier-top{ border-color:#FBE7B0; }
+  .desk-card.tier-top .cap{ background:var(--gold-bg); color:var(--gold-2); border-color:var(--gold); }
+  svg .lbl{ font-family:'Inter',sans-serif; font-size:8.5pt; fill:var(--ink-2); font-weight:500; }
+  svg .lbl-sm{ font-family:'Inter',sans-serif; font-size:7.5pt; fill:var(--ink-3); }
+  svg .lbl-strong{ font-family:'Manrope',sans-serif; font-size:9pt; fill:var(--navy); font-weight:700; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute;">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#94A3B8"/></marker>
+    <marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#D4A017"/></marker>
+    <linearGradient id="navyG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1C3FA3"/><stop offset="1" stop-color="#0D2461"/></linearGradient>
+    <linearGradient id="goldG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#FBE7B0"/><stop offset="1" stop-color="#F5D88A"/></linearGradient>
+    <linearGradient id="chromeG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#F1F5F9"/><stop offset="1" stop-color="#E2E8F0"/></linearGradient>
+    <filter id="phoneShadow" x="-20%" y="-10%" width="140%" height="120%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-opacity="0.18"/>
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-opacity="0.10"/>
+    </filter>
+    <filter id="browserShadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-opacity="0.12"/>
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-opacity="0.08"/>
+    </filter>
+    <pattern id="qrPattern" x="0" y="0" width="6" height="6" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="3" height="3" fill="#0B1220"/>
+      <rect x="3" y="3" width="3" height="3" fill="#0B1220"/>
+    </pattern>
+    <g id="statusbar">
+      <text x="22" y="36" font-family="Inter" font-size="8.5" font-weight="700" fill="#0B1220">9:41</text>
+      <g transform="translate(220,28)">
+        <rect x="0" y="4" width="2" height="4" rx="0.5" fill="#0B1220"/>
+        <rect x="3" y="2" width="2" height="6" rx="0.5" fill="#0B1220"/>
+        <rect x="6" y="0" width="2" height="8" rx="0.5" fill="#0B1220"/>
+        <path d="M14,6 Q18,2 22,6" stroke="#0B1220" stroke-width="1" fill="none"/>
+        <rect x="28" y="2" width="18" height="7" rx="1.5" stroke="#0B1220" stroke-width="0.8" fill="none"/>
+        <rect x="30" y="3.5" width="13" height="4" rx="0.5" fill="#0B1220"/>
+      </g>
+    </g>
+    <g id="browserchrome">
+      <rect x="0" y="0" width="720" height="32" fill="url(#chromeG)"/>
+      <circle cx="14" cy="16" r="5" fill="#FF5F57"/>
+      <circle cx="30" cy="16" r="5" fill="#FEBC2E"/>
+      <circle cx="46" cy="16" r="5" fill="#28C840"/>
+      <rect x="220" y="8" width="280" height="16" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+    </g>
+  </defs>
+</svg>
+
+<!-- ================== COVER ================== -->
+<section class="cover page">
+  <div class="grid-bg"></div>
+  <div class="star"></div>
+  <span class="badge">Feature Walkthrough &middot; Leader App &middot; §7</span>
+  <h1>Approval Letters</h1>
+  <h2>The spine becomes party authority — verifiable in 3 seconds, scope-bounded by construction, audit-trailed for life.</h2>
+  <p class="sub">A worker on the ground stands in front of a vendor, a municipal officer, a printing press, an event organiser — and needs to say "yes, the party authorises me to do this". Today that's a printed letter with a wet signature, maybe a photocopy of a photocopy, possibly fake, impossible to revoke. §7 replaces the paper trail with a verifiable digital letter: signed by a specific assignment-holder under a specific role, at a specific scope, for a specific purpose, with a QR that any phone — including the vendor's, no app required — can scan to confirm authenticity in real time. The signing chain follows the §2 spine; co-sign requirements escalate by role and scope; ad-hoc units (manifesto committees, screening committees, election cells) get their own letterheads; external designations (Nagar Sevak, MLA, Zilla Parishad) optionally appear as secondary signatures giving civic weight beyond the party's. Revoke instantly. Auto-expire by date. Scan logs surface misuse patterns. Thirty-eight screens turn the most consequential paper artefact in party operations into a tamper-evident digital primitive.</p>
+
+  <div class="cover-stat">
+    <div class="stat"><div class="num">38</div><div class="lab">screens</div></div>
+    <div class="stat"><div class="num">26</div><div class="lab">capabilities</div></div>
+    <div class="stat"><div class="num">M + D + Public</div><div class="lab">form factor</div></div>
+    <div class="stat"><div class="num">QR</div><div class="lab">verifiable</div></div>
+    <div class="stat"><div class="num">§2.17</div><div class="lab">signing chain</div></div>
+  </div>
+
+  <div class="cover-chips">
+    <span class="chip">Ground &middot; wallet &middot; request &middot; full-screen display</span>
+    <span class="chip">Lead &middot; issue &middot; co-sign &middot; revoke &middot; own audit</span>
+    <span class="chip">Top &middot; templates &middot; volume caps &middot; org audit &middot; misuse detection</span>
+    <span class="chip">Public &middot; QR verify &middot; no login &middot; tamper-evident</span>
+    <span class="chip">Wings &middot; own letterheads &middot; wing co-sign rules</span>
+  </div>
+
+  <div class="meta">
+    <div>NCPConnect &middot; §7 Approval Letters</div>
+    <div>v2 layout &middot; 2026-05-22 &middot; internal</div>
+  </div>
+</section>
+
+<!-- ================== SECTION 1 · SUMMARY ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 1</span><h2>Party authority as a tamper-evident digital primitive — signed by an assignment, not a person</h2></div><div class="label">Cover &amp; summary</div></div>
+  <div class="rule"></div>
+
+  <p class="lede">§6 broadcast party intent; §7 carries party authority into the world. The two features are kin — both write outbound artefacts with audit trails — but §7's stakes are higher because each letter <em>licenses an action</em>: rent this hall, print these banners, accept this vendor as our representative, validate this rally permit. The §7 design bet is that <em>authority is a property of an assignment, not a person</em>. A District Lead doesn't sign as themselves; they sign as <em>District President, Pune Rural District Committee, term 2024-26</em>. When that assignment ends, the letter doesn't lose its validity — it was valid <em>at issuance</em> — but new letters from that person require a new assignment context. Multi-assignment holders pick which assignment they're signing under (signing as Nagar Sevak produces a different letterhead than signing as District Lead). Scope-bounded authority means a Block Lead cannot authorise vendors outside their block without a co-signer who can. The PDF carries a server-signed hash; QR verification cross-checks the on-paper text against the database; revoke disables a letter mid-life with audit explanation. Every issuance + scan + revoke writes to the §9.8 audit trail, replayable years later for compliance, internal-election reviews, or fraud forensic.</p>
+
+  <div class="grid-2" style="margin-top:6pt;">
+    <div class="card tinted">
+      <h4>How §7 reads the spine</h4>
+      <p class="micro" style="margin-top:4pt;">Every letter binds to a specific <strong>assignment</strong> (§2.5) on its <strong>letterhead</strong>: role + unit + scope + wing + term. Signing chain (§7.21) walks the §2 spine — Block Lead's letter to authorise ₹6 lakh vendor requires co-sign from the District Lead one level up; Mahila Aghadi letters at District level optionally require co-sign from Main party District President per §7.25 wing rules. Scope is checked against the citizen's request (§7.20) — a Block Lead trying to authorise something in another block triggers a co-sign requirement. External designations (§2.13) optionally appear as a secondary signature line (§7.23) giving civic weight: "Issued by Anil Patil · District President NCP, also Nagar Sevak Ward 7 PMC". Ad-hoc units (§2.7) like Manifesto Committee or Screening Committee get unique letterheads (§7.24) during their lifetime; on dissolution, letters issued by the unit remain valid with archived-unit watermark.</p>
+    </div>
+    <div class="card gold">
+      <h4>What this enables for the party</h4>
+      <p class="micro" style="margin-top:4pt;"><strong>Workers carry instant proof of authority.</strong> No more "give me a photocopy of your ID and we'll call your office to verify" stand-offs. The vendor scans the QR; the public page loads in 3 seconds with the issuer's name, scope, validity, and a green tick.</p>
+      <p class="micro"><strong>Misuse is prevented and caught.</strong> Scope validation refuses to issue letters the issuer doesn't have authority over. Volume caps + per-template throttles prevent factory-issued fake-permit storms. Scan logs surface "this one letter has been scanned in 8 different cities in 3 days" anomaly patterns automatically.</p>
+      <p class="micro"><strong>Authority survives leadership transitions honestly.</strong> A letter issued by an Acting holder shows "Issued by [Acting Name] for [Substantive Name on leave]" on the public verify page. Term-end of issuer doesn't invalidate past letters; new requests require a current assignment.</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:14pt;">Capability index — 26 capabilities in five bands</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:20%;">Band</th><th style="width:14%;">Capabilities</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Templates &amp; issuance</strong></td><td class="mono">7.1 – 7.5</td><td>Template library (rally permit, event approval, vendor authorization, campaign authorization, custom) · issue flow with preview · stored signature auto-applied · PDF with letterhead + signature + QR + watermark · multi-recipient one-letter-many-workers.</td></tr>
+      <tr><td><strong>Worker surface</strong></td><td class="mono">7.6 – 7.8</td><td>"My letters" wallet (valid + expired, searchable) · full-screen display mode optimised for showing to officials · offline access with cached letters that remain QR-scannable when the verifier is online.</td></tr>
+      <tr><td><strong>Verification &amp; lifecycle</strong></td><td class="mono">7.9 – 7.14 · 7.16</td><td>Public QR verify (no login) · scan log with coarse geo + device fingerprint · revoke with reason · auto-expiry with T-1 reminder · re-issue with new dates preserving history · issuance audit with misuse detection · tamper-evidence via server-signed PDFs.</td></tr>
+      <tr><td><strong>Authority controls</strong></td><td class="mono">7.15 · 7.17</td><td>Co-sign for high-sensitivity templates (one level up) · per-template volume caps + rate-limits configurable by Top Leader.</td></tr>
+      <tr><td><strong>Spine-aware signing</strong></td><td class="mono">7.18 – 7.26</td><td>Multi-assignment signing context picker · wing-specific letterheads · scope-bounded letter authority · co-sign chain following role + scope hierarchy · acting-issued attribution honesty · external-designation footer · ad-hoc unit letterhead · wing co-sign rules · designation-verified by external authority via gazette cross-link.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note" style="margin-top:14pt;"><strong>The §7 design bet.</strong> Other "digital signature" tools optimise for the signing experience and leave verification as a separate manual step (call a number, email a contact, log into a portal). §7 inverts: <em>verification is a free public web page that loads in 3 seconds on any phone, no app required</em>. The signing experience can take a Lead 90 seconds for a routine template; the vendor's verification takes 3 seconds for any letter forever. This asymmetry — modest cost on the trusted side, near-zero cost on the verifying side — is what makes the artefact actually useful at the margin. A worker shows a vendor a letter; the vendor scans; the page loads; trust is established; the deal proceeds. Without this, the worker is back to "trust me" plus a printed PDF that could be anything.</div>
+
+  <div class="pagefoot"><span>§7 Approval Letters</span><span>01 &middot; Summary</span></div>
+</section>
+
+<!-- ================== SECTION 2 · FLOW ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 2</span><h2>The flow — worker request to signed PDF to vendor's QR scan to scope-misuse alert</h2></div><div class="label">8-step swim-lane</div></div>
+  <div class="rule"></div>
+  <p class="lede">Ravi (Booth President Wakad) needs a vendor authorization for the 1 June rally banners. He requests via app; Sunita (Block Lead Haveli) opens the template, fills purpose + recipient + validity, picks her signing-assignment context, previews PDF, signs. Because amount &gt; ₹5 lakh threshold, §7.21 co-sign chain pulls in Anil (District Lead) for cosign. PDF generates with both signatures + QR + watermark. Lands in Ravi's wallet. He shows it to Bharat Banners Pvt Ltd vendor; vendor scans QR; public page loads in 3s confirming authority + scope + validity. Scan log (§7.10) records vendor-side device + coarse geo. Issuance audit (§7.14) feeds anomaly detection — if the same letter scans across multiple cities in one day, Compliance is paged.</p>
+
+  <svg viewBox="0 0 760 400" width="100%" style="margin-top:4pt;">
+    <!-- Lane 1 · Worker request -->
+    <rect x="0" y="20" width="760" height="60" fill="#F0FDF4" rx="6"/>
+    <rect x="0" y="20" width="180" height="60" fill="#BBF7D0" opacity="0.45" rx="6"/>
+    <text x="14" y="42" font-family="Manrope" font-size="9" font-weight="700" fill="#15803D" letter-spacing="0.06em">WORKER REQUEST</text>
+    <text x="14" y="58" font-family="Inter" font-size="7.5" font-weight="600" fill="#15803D">Ravi Kumar</text>
+    <text x="14" y="70" font-family="Inter" font-size="7" fill="#15803D">Booth Pres · Wakad B-47</text>
+
+    <!-- Lane 2 · Lead issue -->
+    <rect x="0" y="90" width="760" height="60" fill="#CFFAFE" rx="6"/>
+    <rect x="0" y="90" width="180" height="60" fill="#A5F3FC" opacity="0.5" rx="6"/>
+    <text x="14" y="112" font-family="Manrope" font-size="9" font-weight="700" fill="#0E7490" letter-spacing="0.06em">LEAD ISSUE</text>
+    <text x="14" y="128" font-family="Inter" font-size="7.5" font-weight="600" fill="#0E7490">Sunita Joshi · Block Lead</text>
+    <text x="14" y="140" font-family="Inter" font-size="7" fill="#0E7490">picks signing assignment</text>
+
+    <!-- Lane 3 · Co-sign + PDF -->
+    <rect x="0" y="160" width="760" height="60" fill="#E6ECFB" rx="6"/>
+    <rect x="0" y="160" width="180" height="60" fill="#C7D3F0" opacity="0.55" rx="6"/>
+    <text x="14" y="182" font-family="Manrope" font-size="9" font-weight="700" fill="#0D2461" letter-spacing="0.06em">CO-SIGN + PDF</text>
+    <text x="14" y="198" font-family="Inter" font-size="7.5" font-weight="600" fill="#1C3FA3">Anil Patil cosigns · §7.21</text>
+    <text x="14" y="210" font-family="Inter" font-size="7" fill="#1C3FA3">server-signed PDF · QR</text>
+
+    <!-- Lane 4 · Verify -->
+    <rect x="0" y="230" width="760" height="60" fill="#FFF5DC" rx="6"/>
+    <rect x="0" y="230" width="180" height="60" fill="#F5D88A" opacity="0.55" rx="6"/>
+    <text x="14" y="252" font-family="Manrope" font-size="9" font-weight="700" fill="#B58610" letter-spacing="0.06em">PUBLIC VERIFY</text>
+    <text x="14" y="268" font-family="Inter" font-size="7.5" font-weight="600" fill="#8B5A09">Bharat Banners Pvt Ltd</text>
+    <text x="14" y="280" font-family="Inter" font-size="7" fill="#8B5A09">vendor scans QR · no login</text>
+
+    <!-- Lane 5 · Audit + anomaly -->
+    <rect x="0" y="300" width="760" height="60" fill="#EDE9FE" rx="6"/>
+    <rect x="0" y="300" width="180" height="60" fill="#DDD6FE" opacity="0.55" rx="6"/>
+    <text x="14" y="322" font-family="Manrope" font-size="9" font-weight="700" fill="#7C3AED" letter-spacing="0.06em">AUDIT + ANOMALY</text>
+    <text x="14" y="338" font-family="Inter" font-size="7.5" font-weight="600" fill="#7C3AED">§7.14 + §7.10 scan log</text>
+    <text x="14" y="350" font-family="Inter" font-size="7" fill="#7C3AED">misuse pattern detection</text>
+
+    <line x1="180" y1="20" x2="180" y2="360" stroke="rgba(15,23,42,0.10)" stroke-width="1"/>
+
+    <!-- Step 1 -->
+    <circle cx="240" cy="50" r="14" fill="#16A34A"/>
+    <text x="240" y="54" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">1</text>
+    <text x="262" y="46" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">Ravi requests vendor-auth letter</text>
+    <text x="262" y="58" font-family="Inter" font-size="7" fill="#475569">purpose: Bharat Banners · 1 June rally · ₹ 6.2 L · valid 25 May–5 June</text>
+
+    <line x1="240" y1="64" x2="240" y2="104" stroke="#D4A017" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+
+    <!-- Step 2 -->
+    <circle cx="240" cy="120" r="14" fill="#0E7490"/>
+    <text x="240" y="124" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">2</text>
+    <text x="262" y="114" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">Sunita picks signing context · §7.18</text>
+    <text x="262" y="126" font-family="Inter" font-size="7" fill="#475569">"as Block Lead Haveli" (not as Mahila Aghadi Block Cmt Member)</text>
+    <text x="262" y="137" font-family="Inter" font-size="7" fill="#475569">scope check ✓ Wakad in Haveli sub-tree · §7.20</text>
+
+    <line x1="240" y1="134" x2="240" y2="174" stroke="#D4A017" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+
+    <!-- Step 3 -->
+    <circle cx="240" cy="190" r="14" fill="#1C3FA3"/>
+    <text x="240" y="194" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">3</text>
+    <text x="262" y="184" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">Amount &gt; ₹ 5 L → §7.21 co-sign chain triggers</text>
+    <text x="262" y="196" font-family="Inter" font-size="7" fill="#475569">Anil Patil (District Lead) cosigns within 18 min</text>
+    <text x="262" y="207" font-family="Inter" font-size="7" fill="#475569">stored signature (§7.3) auto-applied to both signatures</text>
+
+    <line x1="254" y1="190" x2="406" y2="190" stroke="#94A3B8" stroke-width="1.1" fill="none" marker-end="url(#ah)"/>
+
+    <!-- Step 4 -->
+    <circle cx="420" cy="190" r="14" fill="#1C3FA3"/>
+    <text x="420" y="194" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">4</text>
+    <text x="442" y="184" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">PDF generates · §7.4 + §7.16</text>
+    <text x="442" y="196" font-family="Inter" font-size="7" fill="#475569">letterhead + body + 2 sigs + QR + watermark</text>
+    <text x="442" y="207" font-family="Inter" font-size="7" fill="#475569">server-signed hash · tamper-evident</text>
+
+    <line x1="420" y1="204" x2="420" y2="246" stroke="#94A3B8" stroke-width="1.1" fill="none" marker-end="url(#ah)"/>
+
+    <!-- Step 5 -->
+    <circle cx="420" cy="260" r="14" fill="#D4A017"/>
+    <text x="420" y="265" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#0D2461">5</text>
+    <text x="442" y="254" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">Lands in Ravi's wallet · §7.6</text>
+    <text x="442" y="266" font-family="Inter" font-size="7" fill="#475569">push notification + offline cached (§7.8)</text>
+    <text x="442" y="277" font-family="Inter" font-size="7" fill="#475569">full-screen display mode armed · §7.7</text>
+
+    <line x1="434" y1="260" x2="586" y2="260" stroke="#94A3B8" stroke-width="1.1" fill="none" marker-end="url(#ah)"/>
+
+    <!-- Step 6 -->
+    <circle cx="600" cy="260" r="14" fill="#D4A017"/>
+    <text x="600" y="265" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#0D2461">6</text>
+    <text x="442" y="290" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">Vendor scans QR · public page · §7.9</text>
+    <text x="442" y="302" font-family="Inter" font-size="7" fill="#475569">3s load · no login · verify ✓ + issuer + validity</text>
+
+    <!-- Step 7 audit -->
+    <line x1="600" y1="274" x2="600" y2="314" stroke="#94A3B8" stroke-width="1.1" stroke-dasharray="2 2" fill="none"/>
+    <circle cx="600" cy="330" r="14" fill="#7C3AED"/>
+    <text x="600" y="334" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">7</text>
+    <text x="442" y="324" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">Scan logged · §7.10 + §7.14</text>
+    <text x="442" y="336" font-family="Inter" font-size="7" fill="#475569">device fingerprint + coarse geo (Wakad)</text>
+    <text x="442" y="347" font-family="Inter" font-size="7" fill="#475569">anomaly detector clears · vendor-scan expected</text>
+
+    <!-- Step 8 (revoke branch) -->
+    <circle cx="240" cy="330" r="14" fill="#DC2626"/>
+    <text x="240" y="335" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#fff">↶</text>
+    <text x="262" y="324" font-family="Inter" font-size="8" font-weight="700" fill="#DC2626">If revoked (§7.11) or expired (§7.12)</text>
+    <text x="262" y="336" font-family="Inter" font-size="7" fill="#475569">QR shows REVOKED / EXPIRED · wallet banner</text>
+    <text x="262" y="347" font-family="Inter" font-size="7" fill="#475569">past scans preserved in audit · re-issue (§7.13) available</text>
+  </svg>
+
+  <div class="pagefoot"><span>§7 Approval Letters</span><span>02 &middot; The flow</span></div>
+</section>
+
+<!-- ================== SECTION 3 · MOBILE · PART 1 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 1 of 4</span><h2>Worker wallet &middot; "My letters" with valid / expired / revoked classes</h2></div><div class="label">§7.6 + §7.12 + §7.8</div></div>
+  <div class="rule"></div>
+  <p class="lede">The wallet is the worker's portable authority pocket. Letters appear as cards with their template type, validity countdown, issuer, scope, and status pill. Valid letters sit at the top; expired and revoked fall to a collapsed lower section but remain searchable for audit. Offline cached letters carry a small grey cloud icon — they still display in full-screen mode and the QR still scans, provided the vendor's phone has network.</p>
+
+  <div class="group-title">A · Ground worker — wallet, display mode, request</div>
+
+  <!-- =============== SCREEN CARD 1 · §7.6 Wallet =============== -->
+  <div class="screen-card">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#F8FAFC"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#1C3FA3">‹  Home</text>
+        <text x="22" y="100" font-family="Manrope" font-size="15" font-weight="800" fill="#0D2461">My letters</text>
+        <text x="22" y="118" font-family="Inter" font-size="9" fill="#475569">Ravi Kumar · Booth President · Wakad B-47</text>
+
+        <!-- KPI strip -->
+        <g transform="translate(22,128)">
+          <rect x="0" y="0" width="74" height="40" rx="6" fill="#DCFCE7" stroke="#BBF7D0"/>
+          <text x="37" y="18" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#15803D">5</text>
+          <text x="37" y="32" text-anchor="middle" font-family="Inter" font-size="7" fill="#15803D">valid now</text>
+          <rect x="80" y="0" width="74" height="40" rx="6" fill="#FEF3C7" stroke="#FDE68A"/>
+          <text x="117" y="18" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#B45309">1</text>
+          <text x="117" y="32" text-anchor="middle" font-family="Inter" font-size="7" fill="#B45309">expires in 3d</text>
+          <rect x="160" y="0" width="74" height="40" rx="6" fill="#F1F5F9" stroke="#E2E8F0"/>
+          <text x="197" y="18" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#475569">8</text>
+          <text x="197" y="32" text-anchor="middle" font-family="Inter" font-size="7" fill="#475569">expired · archive</text>
+        </g>
+
+        <!-- search -->
+        <rect x="22" y="178" width="236" height="24" rx="12" fill="#fff" stroke="#CBD5E1"/>
+        <text x="32" y="194" font-family="Inter" font-size="8" fill="#94A3B8">⌕  Search letters · vendor · purpose</text>
+
+        <!-- filter chips -->
+        <g transform="translate(22,212)">
+          <rect x="0" y="0" width="38" height="20" rx="10" fill="#0D2461"/>
+          <text x="19" y="13" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="700" fill="#fff">Valid</text>
+          <rect x="44" y="0" width="46" height="20" rx="10" fill="#fff" stroke="#CBD5E1"/>
+          <text x="67" y="13" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="600" fill="#475569">Expired</text>
+          <rect x="94" y="0" width="74" height="20" rx="10" fill="#fff" stroke="#CBD5E1"/>
+          <text x="131" y="13" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="600" fill="#475569">By type ▾</text>
+          <rect x="172" y="0" width="64" height="20" rx="10" fill="#fff" stroke="#CBD5E1"/>
+          <text x="204" y="13" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="600" fill="#475569">Sort: new</text>
+        </g>
+
+        <!-- Letter card 1 (active, prominent) -->
+        <g transform="translate(22,244)">
+          <rect x="0" y="0" width="236" height="100" rx="10" fill="#fff" stroke="#FBE7B0" stroke-width="1.5"/>
+          <rect x="0" y="0" width="236" height="22" rx="10" fill="#FFF5DC"/>
+          <rect x="0" y="12" width="236" height="10" fill="#FFF5DC"/>
+          <text x="10" y="14" font-family="Manrope" font-size="7" font-weight="800" fill="#B58610" letter-spacing="0.5">VENDOR AUTHORIZATION · §7.1</text>
+          <rect x="170" y="6" width="60" height="12" rx="6" fill="#16A34A"/>
+          <text x="200" y="14" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#fff">VALID 14d</text>
+
+          <text x="10" y="38" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#1C3FA3">L-7411 · co-signed · §7.21</text>
+          <text x="10" y="54" font-family="Inter" font-size="10" font-weight="800" fill="#0D2461">Bharat Banners Pvt Ltd</text>
+          <text x="10" y="66" font-family="Inter" font-size="7.5" fill="#475569">Rally banners · 1 June Aundh ground · ₹ 6.2 L</text>
+          <text x="10" y="78" font-family="Inter" font-size="6.5" fill="#475569">issued by Sunita Joshi (Block Lead) + Anil Patil (District Lead)</text>
+          <text x="10" y="90" font-family="Inter" font-size="6.5" fill="#94A3B8">scope: Pune Rural · valid until 5 June 2026 · scanned 2 times</text>
+        </g>
+
+        <!-- Letter card 2 -->
+        <g transform="translate(22,356)">
+          <rect x="0" y="0" width="236" height="64" rx="10" fill="#fff" stroke="#E2E8F0"/>
+          <rect x="0" y="0" width="3" height="64" fill="#1C3FA3"/>
+          <rect x="10" y="6" width="76" height="12" rx="6" fill="#E6ECFB"/>
+          <text x="48" y="14" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#1C3FA3">RALLY PERMIT</text>
+          <rect x="90" y="6" width="48" height="12" rx="6" fill="#DCFCE7"/>
+          <text x="114" y="14" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#15803D">VALID 9d</text>
+          <text x="226" y="14" text-anchor="end" font-family="JetBrains Mono" font-size="6.5" fill="#94A3B8">L-7392</text>
+          <text x="10" y="34" font-family="Inter" font-size="9.5" font-weight="700" fill="#0D2461">Internal · Aundh ground 1 June rally</text>
+          <text x="10" y="46" font-family="Inter" font-size="7" fill="#475569">issued Sunita Joshi · single sig · scope Haveli Block</text>
+          <text x="10" y="58" font-family="Inter" font-size="6.5" fill="#94A3B8">offline-cached ☁ · 4 scans</text>
+        </g>
+
+        <!-- Letter card 3 (expires soon) -->
+        <g transform="translate(22,432)">
+          <rect x="0" y="0" width="236" height="50" rx="10" fill="#fff" stroke="#FDE68A"/>
+          <rect x="0" y="0" width="3" height="50" fill="#D97706"/>
+          <rect x="10" y="6" width="92" height="12" rx="6" fill="#FEF3C7"/>
+          <text x="56" y="14" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#B45309">CAMPAIGN AUTH</text>
+          <rect x="106" y="6" width="60" height="12" rx="6" fill="#FEF3C7"/>
+          <text x="136" y="14" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#B45309">EXPIRES 3d</text>
+          <text x="226" y="14" text-anchor="end" font-family="JetBrains Mono" font-size="6.5" fill="#94A3B8">L-7301</text>
+          <text x="10" y="34" font-family="Inter" font-size="9.5" font-weight="700" fill="#0D2461">D2D enrollment drive · Wakad+Aundh</text>
+          <text x="10" y="46" font-family="Inter" font-size="7" fill="#475569">tap to re-issue · §7.13 pre-fills body</text>
+        </g>
+
+        <!-- expired collapse -->
+        <rect x="22" y="494" width="236" height="22" rx="6" fill="#F1F5F9" stroke="#E2E8F0"/>
+        <text x="32" y="508" font-family="Manrope" font-size="7" font-weight="800" fill="#475569" letter-spacing="0.5">⊟  ARCHIVED · 8 expired · 0 revoked</text>
+
+        <!-- Request FAB -->
+        <rect x="22" y="528" width="236" height="30" rx="15" fill="#D4A017"/>
+        <text x="139" y="547" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="700" fill="#0D2461">+ Request a new letter</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§7.6 · Worker wallet &nbsp;+&nbsp; §7.12 · Auto-expiry &nbsp;+&nbsp; §7.8 · Offline cache</span>
+      <h4>Worker's letter wallet with validity countdown, scan count, and offline indicators</h4>
+      <p class="body">Ravi's home for everything the party has authorised him to do. Each card displays everything needed at a glance to a vendor / official: template type (vendor authorization, rally permit, campaign authorization, etc.), validity countdown (green ≥ 7d, amber if expiring in 3d, red if expired), issuer chain (single sig or co-sign chain), scope of authority, scan count (so the worker knows the vendor has actually verified). The hero card at the top is the co-signed vendor authorization — its prominence reflects its importance. The offline-cached cloud icon (☁) on card 2 means even with no network on Ravi's phone, the letter can still be displayed; the vendor's phone must be online to load the QR verify page.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Tap a letter card → §7.7 full-screen display mode with large QR + body + validity countdown</li>
+        <li>Long-press card → quick actions: <em>share intra-org</em> · <em>copy verify link</em> · <em>request reissue</em> (sends §7.13 request to original issuer)</li>
+        <li>Search bar resolves vendor name, purpose, ticket-ID-like prefixes (L-7411 narrows immediately)</li>
+        <li>Filter chips include "By type ▾" for template-specific filtering when wallet is large</li>
+        <li><em>+ Request a new letter</em> → opens §3 card 3 (request flow) with template picker</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>Revoked letters (§7.11) move to archive immediately with red border + "REVOKED" pill; wallet shows banner first time</li>
+        <li>Letter that has been re-issued (§7.13) shows breadcrumb "supersedes L-6982 / superseded by L-7411" to keep the chain visible</li>
+        <li>If issuer's term ended after issuance, letter remains valid until its own validity_until; new requests are blocked with explanation</li>
+        <li>Worker on multi-org account sees per-org wallet selector at the top; letters never cross tenants</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§7 Approval Letters</span><span>03 &middot; Mobile · part 1a</span></div>
+</section>
+
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 1 (cont.)</span><h2>Full-screen display mode &middot; the moment a worker shows a vendor</h2></div><div class="label">§7.7 + §7.9 + §7.16</div></div>
+  <div class="rule"></div>
+
+  <!-- =============== SCREEN CARD 2 · §7.7 Full-screen display =============== -->
+  <div class="screen-card">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#FFFFFF"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="10" font-weight="700" fill="#1C3FA3">✕  Close</text>
+        <text x="248" y="76" text-anchor="end" font-family="Inter" font-size="10" fill="#1C3FA3">⤢ Brightness</text>
+
+        <!-- letterhead band -->
+        <rect x="14" y="92" width="252" height="40" rx="8" fill="url(#navyG)"/>
+        <circle cx="34" cy="112" r="10" fill="#FBE7B0"/>
+        <text x="34" y="116" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#0D2461">N</text>
+        <text x="50" y="106" font-family="Manrope" font-size="9" font-weight="800" fill="#fff">NCP — Nationalist Congress Party</text>
+        <text x="50" y="118" font-family="Inter" font-size="7" fill="#FBE7B0">Pune Rural District Committee · Block Office Haveli</text>
+        <text x="50" y="128" font-family="Inter" font-size="6.5" fill="#E6ECFB">letterhead per §7.18 assignment context</text>
+
+        <!-- L-ID + status -->
+        <text x="22" y="150" font-family="JetBrains Mono" font-size="9" font-weight="800" fill="#0D2461">L-7411</text>
+        <rect x="84" y="142" width="72" height="14" rx="7" fill="#DCFCE7"/>
+        <text x="120" y="152" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#15803D">VALID · 14 DAYS</text>
+        <text x="252" y="150" text-anchor="end" font-family="Inter" font-size="6.5" fill="#94A3B8">issued 22 May</text>
+
+        <!-- title -->
+        <text x="22" y="174" font-family="Manrope" font-size="13" font-weight="800" fill="#0D2461">Vendor authorization</text>
+        <text x="22" y="190" font-family="Inter" font-size="9" fill="#1F2937">Bharat Banners Pvt Ltd is authorised to provide</text>
+        <text x="22" y="202" font-family="Inter" font-size="9" fill="#1F2937">rally banner services for the 1 June 2026 Aundh</text>
+        <text x="22" y="214" font-family="Inter" font-size="9" fill="#1F2937">ground rally on behalf of NCP Pune Rural District.</text>
+        <text x="22" y="226" font-family="Inter" font-size="9" fill="#1F2937">Authorised amount: ₹ 6,20,000 (six lakh twenty thousand).</text>
+
+        <!-- QR — the big one -->
+        <g transform="translate(70,242)">
+          <rect x="-6" y="-6" width="152" height="152" rx="10" fill="#fff" stroke="#0D2461" stroke-width="1.5"/>
+          <rect x="0" y="0" width="140" height="140" fill="url(#qrPattern)"/>
+          <!-- finder corners -->
+          <rect x="0" y="0" width="28" height="28" fill="#fff"/>
+          <rect x="4" y="4" width="20" height="20" fill="#0B1220"/>
+          <rect x="8" y="8" width="12" height="12" fill="#fff"/>
+          <rect x="12" y="12" width="4" height="4" fill="#0B1220"/>
+          <rect x="112" y="0" width="28" height="28" fill="#fff"/>
+          <rect x="116" y="4" width="20" height="20" fill="#0B1220"/>
+          <rect x="120" y="8" width="12" height="12" fill="#fff"/>
+          <rect x="124" y="12" width="4" height="4" fill="#0B1220"/>
+          <rect x="0" y="112" width="28" height="28" fill="#fff"/>
+          <rect x="4" y="116" width="20" height="20" fill="#0B1220"/>
+          <rect x="8" y="120" width="12" height="12" fill="#fff"/>
+          <rect x="12" y="124" width="4" height="4" fill="#0B1220"/>
+          <!-- centre logo overlay -->
+          <rect x="58" y="58" width="24" height="24" rx="4" fill="#fff"/>
+          <circle cx="70" cy="70" r="9" fill="#0D2461"/>
+          <text x="70" y="73" text-anchor="middle" font-family="Manrope" font-size="8" font-weight="800" fill="#FBE7B0">N</text>
+        </g>
+
+        <text x="140" y="408" text-anchor="middle" font-family="Manrope" font-size="8" font-weight="800" fill="#475569" letter-spacing="0.5">SCAN TO VERIFY · §7.9</text>
+        <text x="140" y="420" text-anchor="middle" font-family="Inter" font-size="7" fill="#94A3B8">verify.ncpconnect.in/L-7411</text>
+
+        <!-- signatures -->
+        <text x="22" y="442" font-family="Manrope" font-size="7" font-weight="800" fill="#475569" letter-spacing="0.5">SIGNED BY · §7.21 CO-SIGN CHAIN</text>
+
+        <g transform="translate(22,448)">
+          <!-- sig 1 -->
+          <rect x="0" y="0" width="112" height="44" rx="6" fill="#F8FAFC" stroke="#E2E8F0"/>
+          <path d="M8,28 Q18,16 28,26 T48,24 T70,30 T96,22" stroke="#0D2461" stroke-width="1.5" fill="none"/>
+          <text x="8" y="6" font-family="Inter" font-size="6" font-weight="700" fill="#94A3B8">SUNITA JOSHI</text>
+          <text x="8" y="42" font-family="Inter" font-size="6" fill="#475569">Block Lead Haveli</text>
+
+          <!-- sig 2 -->
+          <rect x="120" y="0" width="112" height="44" rx="6" fill="#FFF5DC" stroke="#FBE7B0"/>
+          <path d="M128,28 Q138,18 148,26 T168,30 T192,24 T216,30" stroke="#0D2461" stroke-width="1.5" fill="none"/>
+          <text x="128" y="6" font-family="Inter" font-size="6" font-weight="700" fill="#B58610">ANIL PATIL (CO-SIGN)</text>
+          <text x="128" y="42" font-family="Inter" font-size="6" fill="#475569">District Lead Pune Rural</text>
+          <text x="128" y="48" font-family="Inter" font-size="5.5" fill="#B58610">also Nagar Sevak W-7 PMC · §7.23</text>
+        </g>
+
+        <!-- watermark line -->
+        <text x="140" y="514" text-anchor="middle" font-family="Inter" font-size="6" fill="#CBD5E1" transform="rotate(-12 140 514)">NCP · L-7411 · server-signed</text>
+
+        <!-- bottom: brightness max -->
+        <rect x="14" y="528" width="252" height="30" rx="15" fill="#0D2461"/>
+        <text x="140" y="547" text-anchor="middle" font-family="Manrope" font-size="8.5" font-weight="700" fill="#FBE7B0">Brightness max · hold steady for vendor scan</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§7.7 · Full-screen display &nbsp;+&nbsp; §7.9 · QR verify &nbsp;+&nbsp; §7.16 · Tamper-evidence</span>
+      <h4>The vendor moment: oversized QR, validity countdown, both signatures, server-signed watermark</h4>
+      <p class="body">Ravi taps a wallet card → the screen reformats for the showing-to-a-vendor moment. Brightness auto-maxes; the QR becomes the visual centre; the letterhead band identifies the issuing assignment context (§7.18 — "Pune Rural District Committee · Block Office Haveli", not just "from NCP"). Below the QR are both signatures with the co-signer (Anil Patil) optionally annotated with his external designation (§7.23, "also Nagar Sevak W-7 PMC") — civic weight beyond party authority. The faint diagonal watermark "NCP · L-7411 · server-signed" makes tamper-evidence visible to the human eye; the actual cryptographic check happens on the public verify page.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Brightness auto-maxes on entry; <em>Close ✕</em> returns to wallet and restores prior brightness</li>
+        <li>Tap QR → toggles between QR mode and PDF-page mode (some officials prefer to read the full letter on-screen)</li>
+        <li>Pinch-zoom on QR works; useful in low-light or when the vendor's camera struggles</li>
+        <li>Long-press QR → "Copy verify link" (URL only, not the letter contents)</li>
+        <li>Screen auto-rotates to landscape if the worker hands the phone over (orientation-aware layout)</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>Offline (worker's phone): full-screen display still works from cache (§7.8); vendor's phone must be online to load verify page</li>
+        <li>Revoked: full-screen mode shows red REVOKED banner across QR + "this letter has been withdrawn" body overlay; QR still scans but verify page returns red</li>
+        <li>Validity within 24h of expiry: countdown shows hours:minutes; banner suggests "request re-issue"</li>
+        <li>Screenshot of this screen is detectable by verify page — the actual server-signed PDF cannot be reproduced from a screenshot, so screenshot circulation produces letters that fail tamper check</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§7 Approval Letters</span><span>04 &middot; Mobile · part 1b</span></div>
+</section>
+
+<!-- ================== SECTION 3 · MOBILE · PART 2 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 2 of 4</span><h2>Worker request flow &middot; Ground asks Lead for a letter</h2></div><div class="label">§7.2 + §7 worker-side request</div></div>
+  <div class="rule"></div>
+  <p class="lede">Ground members don't issue letters — they request them. The flow is short: pick template, fill purpose + recipient + amount + validity, hit Send. The request lands in the eligible Lead's queue. If the worker is requesting outside their normal Lead's scope (e.g., a vendor based in another district), the request auto-routes to a Lead whose scope covers the recipient.</p>
+
+  <div class="group-title">B · Ground request &amp; Lead issue</div>
+
+  <!-- =============== SCREEN CARD 3 · §7.2 Request flow =============== -->
+  <div class="screen-card">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#FFFFFF"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#1C3FA3">‹  Wallet</text>
+        <text x="22" y="100" font-family="Manrope" font-size="14" font-weight="800" fill="#0D2461">Request a letter</text>
+        <text x="22" y="116" font-family="Inter" font-size="8.5" fill="#475569">Ravi Kumar · Booth President · Wakad B-47</text>
+
+        <!-- step indicator -->
+        <g transform="translate(22,128)">
+          <circle cx="6" cy="6" r="5" fill="#16A34A"/>
+          <text x="6" y="9" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#fff">1</text>
+          <line x1="14" y1="6" x2="118" y2="6" stroke="#16A34A" stroke-width="1"/>
+          <circle cx="126" cy="6" r="5" fill="#D4A017"/>
+          <text x="126" y="9" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#0D2461">2</text>
+          <line x1="134" y1="6" x2="226" y2="6" stroke="#CBD5E1" stroke-width="1"/>
+          <circle cx="234" cy="6" r="5" fill="#fff" stroke="#CBD5E1"/>
+          <text x="234" y="9" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="700" fill="#94A3B8">3</text>
+          <text x="6" y="22" font-family="Inter" font-size="6.5" font-weight="700" fill="#15803D">Template</text>
+          <text x="126" y="22" text-anchor="middle" font-family="Inter" font-size="6.5" font-weight="700" fill="#B58610">Details</text>
+          <text x="234" y="22" text-anchor="end" font-family="Inter" font-size="6.5" fill="#94A3B8">Send</text>
+        </g>
+
+        <!-- chosen template recap -->
+        <rect x="14" y="160" width="252" height="40" rx="8" fill="#FFF5DC" stroke="#FBE7B0"/>
+        <text x="22" y="174" font-family="Manrope" font-size="6.5" font-weight="800" fill="#B58610" letter-spacing="0.5">TEMPLATE CHOSEN</text>
+        <text x="22" y="188" font-family="Inter" font-size="9.5" font-weight="700" fill="#0D2461">Vendor authorization</text>
+        <text x="22" y="198" font-family="Inter" font-size="7" fill="#475569">co-sign auto-required if amount &gt; ₹ 5 L · §7.21</text>
+        <rect x="220" y="170" width="36" height="20" rx="10" fill="#fff" stroke="#D4A017"/>
+        <text x="238" y="184" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#B58610">edit</text>
+
+        <!-- form fields -->
+        <text x="22" y="220" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">RECIPIENT VENDOR</text>
+        <rect x="14" y="226" width="252" height="32" rx="6" fill="#fff" stroke="#CBD5E1"/>
+        <text x="22" y="240" font-family="Inter" font-size="9" font-weight="700" fill="#0D2461">Bharat Banners Pvt Ltd</text>
+        <text x="22" y="252" font-family="Inter" font-size="7" fill="#94A3B8">GSTIN auto-fetch in progress …</text>
+
+        <text x="22" y="276" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">PURPOSE</text>
+        <rect x="14" y="282" width="252" height="44" rx="6" fill="#fff" stroke="#CBD5E1"/>
+        <text x="22" y="296" font-family="Inter" font-size="8.5" fill="#1F2937">Rally banners + LED screens for 1 June</text>
+        <text x="22" y="308" font-family="Inter" font-size="8.5" fill="#1F2937">Aundh ground rally · setup 31 May, removal</text>
+        <text x="22" y="320" font-family="Inter" font-size="8.5" fill="#1F2937">2 June. Per quotation B-2412 dated 18 May.</text>
+
+        <!-- amount + validity row -->
+        <g transform="translate(14,338)">
+          <text x="8" y="0" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">AMOUNT (₹)</text>
+          <rect x="0" y="6" width="120" height="32" rx="6" fill="#fff" stroke="#CBD5E1"/>
+          <text x="10" y="22" font-family="Inter" font-size="9.5" font-weight="700" fill="#0D2461">6,20,000</text>
+          <text x="10" y="32" font-family="Inter" font-size="6.5" fill="#DC2626">&gt; ₹ 5 L · co-sign required</text>
+
+          <text x="132" y="0" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">VALID UNTIL</text>
+          <rect x="124" y="6" width="120" height="32" rx="6" fill="#fff" stroke="#CBD5E1"/>
+          <text x="134" y="22" font-family="Inter" font-size="9" font-weight="700" fill="#0D2461">5 Jun 2026</text>
+          <text x="134" y="32" font-family="Inter" font-size="6.5" fill="#475569">14 days from issue</text>
+        </g>
+
+        <!-- routing -->
+        <rect x="14" y="392" width="252" height="50" rx="8" fill="#E6ECFB" stroke="#C7D3F0"/>
+        <text x="22" y="406" font-family="Manrope" font-size="6.5" font-weight="800" fill="#1C3FA3" letter-spacing="0.5">REQUEST ROUTING · §7.20</text>
+        <text x="22" y="420" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">→ Sunita Joshi · Block Lead Haveli</text>
+        <text x="22" y="432" font-family="Inter" font-size="7" fill="#475569">vendor in Wakad B-47 (your scope) · usual approver · 90% historical SLA: 22 min</text>
+
+        <!-- attachments -->
+        <text x="22" y="460" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">ATTACHMENTS · OPTIONAL</text>
+        <rect x="14" y="466" width="124" height="36" rx="6" fill="#fff" stroke="#E2E8F0"/>
+        <rect x="22" y="472" width="20" height="24" rx="3" fill="#FEE2E2"/>
+        <text x="32" y="488" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#DC2626">PDF</text>
+        <text x="46" y="482" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">B-2412 quote</text>
+        <text x="46" y="492" font-family="Inter" font-size="6" fill="#94A3B8">0.4 MB</text>
+
+        <rect x="142" y="466" width="116" height="36" rx="6" fill="#fff" stroke="#CBD5E1" stroke-dasharray="2 2"/>
+        <text x="200" y="488" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="700" fill="#475569">+ Add file</text>
+
+        <!-- action bar -->
+        <rect x="14" y="516" width="104" height="40" rx="20" fill="#fff" stroke="#CBD5E1"/>
+        <text x="66" y="540" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="700" fill="#475569">Save draft</text>
+        <rect x="124" y="516" width="142" height="40" rx="20" fill="#D4A017"/>
+        <text x="195" y="540" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="800" fill="#0D2461">↑ Send to Sunita</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§7.2 · Issue request &nbsp;+&nbsp; §7.20 · Scope routing &nbsp;+&nbsp; §7.21 · Co-sign trigger preview</span>
+      <h4>Worker fills purpose + recipient + amount + validity; system surfaces co-sign trigger and Lead routing</h4>
+      <p class="body">A three-step request flow that fits in one screen. Ravi has already picked the template (step 1); this is step 2 where the heavy lifting happens. The amount field shows an inline red note the moment it crosses the ₹5 lakh threshold — letting the worker know <em>upfront</em> that this will require co-sign, so they don't get a surprise rejection later. The blue routing card surfaces who the request goes to and why ("vendor in Wakad B-47, your scope, your usual approver, historical SLA 22 min") — transparency about who is about to be asked to authorise this letter. Quote attachment is optional but encouraged for vendor templates: it gives the issuing Lead context to authorise without needing a separate clarification chat.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Vendor field has type-ahead from prior vendor directory; new vendors auto-create with GSTIN-fetched name</li>
+        <li>Amount inline-validates against §7.21 thresholds; co-sign warning appears live as the user types</li>
+        <li>If the request scope reaches outside the worker's normal sub-tree → routing card auto-changes to a Lead whose scope covers the recipient (§7.20)</li>
+        <li><em>Save draft</em> lands in a Drafts collection inside the wallet for later resume</li>
+        <li><em>↑ Send to Sunita</em> creates a §7 request item visible in Sunita's issue queue (next screen) + a §5 system message in their DM</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>If vendor is on a blacklist (prior misuse, ECI sanction) → red banner blocks submit with explanation + appeal route</li>
+        <li>If chosen template is MCC-restricted and Pune Cantonment is in MCC → blocked at submit with §6.26-style explanation</li>
+        <li>If worker's request rate exceeds personal cap (rare) → soft warning + manager-notified flow</li>
+        <li>If chosen Lead is on leave → routing auto-switches to Acting (§7.22); request shows "via Acting Asha"</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§7 Approval Letters</span><span>05 &middot; Mobile · part 2a</span></div>
+</section>
+
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 2 (cont.)</span><h2>Lead's mobile issue flow &middot; multi-assignment context picker</h2></div><div class="label">§7.2 + §7.18 + §7.3 + §7.21</div></div>
+  <div class="rule"></div>
+
+  <!-- =============== SCREEN CARD 4 · §7.18 Multi-assignment signing context =============== -->
+  <div class="screen-card lead">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#FFFFFF"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#1C3FA3">‹  Requests</text>
+        <rect x="190" y="64" width="64" height="18" rx="9" fill="#D4A017"/>
+        <text x="222" y="76" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#0D2461">PREVIEW</text>
+
+        <text x="22" y="100" font-family="JetBrains Mono" font-size="9" font-weight="800" fill="#1C3FA3">L-7411 (draft)</text>
+        <text x="22" y="116" font-family="Inter" font-size="8.5" fill="#475569">Vendor authorization · Bharat Banners · ₹ 6.2 L</text>
+        <text x="22" y="128" font-family="Inter" font-size="7" fill="#94A3B8">requested by Ravi Kumar · 4 min ago</text>
+
+        <!-- assignment context picker -->
+        <rect x="14" y="142" width="252" height="106" rx="10" fill="#FFF5DC" stroke="#FBE7B0"/>
+        <text x="22" y="156" font-family="Manrope" font-size="6.5" font-weight="800" fill="#B58610" letter-spacing="0.5">SIGN AS · §7.18 ASSIGNMENT CONTEXT</text>
+
+        <!-- option 1 selected -->
+        <rect x="22" y="164" width="234" height="36" rx="6" fill="#fff" stroke="#D4A017" stroke-width="1.5"/>
+        <circle cx="32" cy="182" r="6" fill="#D4A017"/>
+        <circle cx="32" cy="182" r="2.5" fill="#fff"/>
+        <text x="44" y="180" font-family="Inter" font-size="9" font-weight="800" fill="#0D2461">Block Lead Haveli (primary)</text>
+        <text x="44" y="190" font-family="Inter" font-size="6.5" fill="#475569">letterhead: Block Office Haveli · authority: Haveli sub-tree</text>
+
+        <!-- option 2 -->
+        <rect x="22" y="204" width="234" height="36" rx="6" fill="#fff" stroke="#E2E8F0"/>
+        <circle cx="32" cy="222" r="6" fill="#fff" stroke="#CBD5E1"/>
+        <text x="44" y="220" font-family="Inter" font-size="9" font-weight="700" fill="#0D2461">Mahila Aghadi · Block Cmt Member</text>
+        <text x="44" y="230" font-family="Inter" font-size="6.5" fill="#7C3AED">wing letterhead · §7.19 · §7.25 wing co-sign rules</text>
+
+        <!-- scope check -->
+        <rect x="14" y="258" width="252" height="34" rx="8" fill="#DCFCE7" stroke="#BBF7D0"/>
+        <text x="22" y="272" font-family="Manrope" font-size="6.5" font-weight="800" fill="#15803D" letter-spacing="0.5">SCOPE CHECK · §7.20</text>
+        <text x="22" y="284" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">✓ Wakad B-47 in Haveli sub-tree · your authority</text>
+
+        <!-- co-sign chain -->
+        <rect x="14" y="300" width="252" height="68" rx="8" fill="#FEE2E2" stroke="#FECACA"/>
+        <text x="22" y="314" font-family="Manrope" font-size="6.5" font-weight="800" fill="#DC2626" letter-spacing="0.5">CO-SIGN REQUIRED · §7.21</text>
+        <text x="22" y="326" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">Amount &gt; ₹ 5 L · Vendor template threshold</text>
+        <text x="22" y="338" font-family="Inter" font-size="7" fill="#475569">→ Anil Patil · District Lead Pune Rural</text>
+        <text x="22" y="350" font-family="Inter" font-size="7" fill="#475569">  notified · historical SLA: 14 min</text>
+        <text x="22" y="362" font-family="Inter" font-size="6.5" fill="#B58610">designation footer: Anil is also Nagar Sevak W-7 PMC · §7.23 toggle</text>
+
+        <!-- external designation toggle -->
+        <rect x="14" y="378" width="252" height="32" rx="8" fill="#fff" stroke="#FBE7B0"/>
+        <text x="22" y="392" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">Include external designations on letter</text>
+        <text x="22" y="402" font-family="Inter" font-size="6.5" fill="#B58610">§7.23 · adds civic weight when vendor verifies</text>
+        <rect x="220" y="384" width="32" height="20" rx="10" fill="#16A34A"/>
+        <circle cx="240" cy="394" r="8" fill="#fff"/>
+
+        <!-- preview button -->
+        <rect x="14" y="420" width="252" height="34" rx="8" fill="#E6ECFB" stroke="#C7D3F0"/>
+        <text x="22" y="434" font-family="Manrope" font-size="6.5" font-weight="800" fill="#1C3FA3" letter-spacing="0.5">PDF PREVIEW · §7.4</text>
+        <text x="22" y="446" font-family="Inter" font-size="7.5" fill="#0D2461">tap to preview generated PDF · letterhead + body + QR + 2 sigs</text>
+        <text x="244" y="442" text-anchor="end" font-family="Inter" font-size="11" fill="#1C3FA3">›</text>
+
+        <!-- stored sig confirmation -->
+        <rect x="14" y="462" width="252" height="42" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+        <path d="M22,484 Q32,472 42,482 T62,486 T84,478 T108,486" stroke="#0D2461" stroke-width="1.4" fill="none"/>
+        <text x="118" y="478" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Stored signature ready · §7.3</text>
+        <text x="118" y="490" font-family="Inter" font-size="6.5" fill="#94A3B8">captured 12 Aug 2024 · re-capture in §9.4</text>
+
+        <!-- action bar -->
+        <rect x="14" y="516" width="104" height="40" rx="20" fill="#fff" stroke="#CBD5E1"/>
+        <text x="66" y="540" text-anchor="middle" font-family="Manrope" font-size="8.5" font-weight="700" fill="#DC2626">Reject</text>
+        <rect x="124" y="516" width="142" height="40" rx="20" fill="#0D2461"/>
+        <text x="195" y="540" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="800" fill="#FBE7B0">Sign &amp; send to co-signer</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§7.18 · Multi-assignment context &nbsp;+&nbsp; §7.20 · Scope &nbsp;+&nbsp; §7.21 · Co-sign chain</span>
+      <h4>Lead reviews request, picks which assignment to sign as, sees scope check + co-sign chain inline</h4>
+      <p class="body">Sunita gets Ravi's request and opens it. The gold panel at the top is the §7.18 differentiator — she holds two active assignments (Block Lead Haveli, Mahila Aghadi Block Cmt Member), and the letter she's about to sign produces different letterheads, different scopes of authority, and different co-sign chains depending on which she picks. Block Lead is selected because the request is for general (not wing-specific) authorisation. The green scope check (§7.20) confirms Wakad sits within her Haveli sub-tree. The red co-sign block fires because the amount exceeds ₹5 lakh — the system surfaces who will be pulled in (Anil) and pre-loads his external designation if she enables the footer (§7.23). The stored signature (§7.3) banner reassures her that she does not need to redo finger-signing — the signature captured at her profile setup is ready to apply.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Tap the alternate assignment option → letterhead, authority scope, and co-sign chain all re-evaluate immediately</li>
+        <li>Tap PDF preview → renders the full A4 letter with both signature placeholders + QR; pinch-zoom to review</li>
+        <li>Toggle external designation → letterhead footer adds "also Nagar Sevak W-7 PMC" for cosigner; verify page (§7.9) shows that designation cross-link</li>
+        <li><em>Reject</em> → reason picker (insufficient detail, wrong template, MCC concern, out of scope, fraud suspected); requester notified</li>
+        <li><em>Sign &amp; send to co-signer</em> → applies Sunita's stored sig + DMs Anil for co-sign; full PDF generates only after Anil signs</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>If Sunita switches signing context mid-flow → modal "this will recompute co-sign chain and scope check" with confirmation</li>
+        <li>If Anil is on leave → §7.22 acting attribution; co-signer auto-becomes Acting Asha; letter footer notes "for Anil Patil on leave"</li>
+        <li>If Anil's term ends before he can cosign → request routes to whoever currently holds the District Lead role; if vacant, escalates to Top Leader</li>
+        <li>If volume cap is hit (§7.17) — e.g., 4 vendor authorizations in a day — soft warning then hard block until cool-off</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§7 Approval Letters</span><span>06 &middot; Mobile · part 2b</span></div>
+</section>
+
+<!-- ================== SECTION 3 · MOBILE · PART 3 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 3 of 4</span><h2>Co-signer approval &middot; District Lead's mobile cosign queue</h2></div><div class="label">§7.15 + §7.21 + §7.23</div></div>
+  <div class="rule"></div>
+  <p class="lede">Anil receives a push notification: "Co-sign required · L-7411 · Sunita Joshi has issued · ₹6.2L vendor authorization for Wakad B-47 rally". The cosign queue surfaces all pending items with originator, amount, urgency, and the issuer's confidence stamp. The cosign action carries the same audit weight as the original sign — Anil's name and external designation appear on the final letter.</p>
+
+  <div class="group-title">C · Co-sign approval &amp; revoke lifecycle</div>
+
+  <!-- =============== SCREEN CARD 5 · §7.15 Cosign queue =============== -->
+  <div class="screen-card lead">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#F8FAFC"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#1C3FA3">‹  Letters</text>
+        <text x="22" y="100" font-family="Manrope" font-size="14" font-weight="800" fill="#0D2461">Co-sign queue</text>
+        <text x="22" y="116" font-family="Inter" font-size="8.5" fill="#475569">Anil Patil · District Lead Pune Rural · also Nagar Sevak W-7 PMC</text>
+
+        <!-- KPI strip -->
+        <g transform="translate(22,128)">
+          <rect x="0" y="0" width="74" height="40" rx="6" fill="#FEE2E2" stroke="#FECACA"/>
+          <text x="37" y="18" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#DC2626">3</text>
+          <text x="37" y="32" text-anchor="middle" font-family="Inter" font-size="7" fill="#DC2626">pending</text>
+          <rect x="80" y="0" width="74" height="40" rx="6" fill="#FEF3C7" stroke="#FDE68A"/>
+          <text x="117" y="18" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#B45309">1</text>
+          <text x="117" y="32" text-anchor="middle" font-family="Inter" font-size="7" fill="#B45309">SLA breach risk</text>
+          <rect x="160" y="0" width="74" height="40" rx="6" fill="#DCFCE7" stroke="#BBF7D0"/>
+          <text x="197" y="18" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#15803D">98%</text>
+          <text x="197" y="32" text-anchor="middle" font-family="Inter" font-size="7" fill="#15803D">on-time cosign</text>
+        </g>
+
+        <!-- focused cosign item -->
+        <rect x="14" y="180" width="252" height="200" rx="10" fill="#fff" stroke="#FBE7B0" stroke-width="1.5"/>
+        <rect x="14" y="180" width="252" height="24" rx="10" fill="#FFF5DC"/>
+        <rect x="14" y="194" width="252" height="10" fill="#FFF5DC"/>
+        <text x="22" y="196" font-family="Manrope" font-size="6.5" font-weight="800" fill="#B58610" letter-spacing="0.5">CO-SIGN REQUIRED · ROUTINE VENDOR</text>
+        <rect x="180" y="186" width="72" height="14" rx="7" fill="#DC2626"/>
+        <text x="216" y="196" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#fff">SLA: 1h 24m</text>
+
+        <text x="22" y="220" font-family="JetBrains Mono" font-size="8.5" font-weight="800" fill="#1C3FA3">L-7411</text>
+        <text x="22" y="234" font-family="Manrope" font-size="11" font-weight="800" fill="#0D2461">Bharat Banners · ₹ 6,20,000</text>
+        <text x="22" y="246" font-family="Inter" font-size="7.5" fill="#475569">Rally banners · 1 June Aundh ground</text>
+
+        <!-- issuer info -->
+        <rect x="14" y="256" width="252" height="44" rx="8" fill="#E6ECFB"/>
+        <circle cx="32" cy="278" r="11" fill="#0E7490"/>
+        <text x="32" y="282" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="700" fill="#fff">S</text>
+        <text x="48" y="272" font-family="Inter" font-size="8.5" font-weight="800" fill="#0D2461">Sunita Joshi · Block Lead Haveli</text>
+        <text x="48" y="282" font-family="Inter" font-size="7" fill="#475569">issued 18 min ago · stored sig applied · §7.3</text>
+        <text x="48" y="291" font-family="Inter" font-size="6.5" fill="#15803D">98% historical accuracy · 0 prior revokes</text>
+
+        <!-- vendor + scope verify -->
+        <text x="22" y="316" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">VENDOR + SCOPE CHECK</text>
+        <text x="22" y="330" font-family="Inter" font-size="7.5" fill="#1F2937">✓ Bharat Banners · GSTIN 27ABC...</text>
+        <text x="22" y="342" font-family="Inter" font-size="7.5" fill="#15803D">✓ vendor not on blacklist · 4 prior letters this org</text>
+        <text x="22" y="354" font-family="Inter" font-size="7.5" fill="#1F2937">✓ Wakad B-47 in your district scope · §7.20</text>
+        <text x="22" y="366" font-family="Inter" font-size="7.5" fill="#15803D">✓ within volume cap · 1 of 4 vendor sigs today</text>
+
+        <!-- designation footer toggle -->
+        <rect x="14" y="392" width="252" height="40" rx="8" fill="#FFF5DC" stroke="#FBE7B0"/>
+        <text x="22" y="406" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">Include Nagar Sevak designation on cosign</text>
+        <text x="22" y="416" font-family="Inter" font-size="6.5" fill="#B58610">§7.23 · adds your civic title to the verify page footer</text>
+        <text x="22" y="426" font-family="Inter" font-size="6.5" fill="#15803D">vendor will see "Anil Patil · Dist Pres NCP · also Nagar Sevak W-7 PMC"</text>
+        <rect x="220" y="398" width="32" height="20" rx="10" fill="#16A34A"/>
+        <circle cx="240" cy="408" r="8" fill="#fff"/>
+
+        <!-- preview PDF -->
+        <rect x="14" y="442" width="252" height="34" rx="8" fill="#fff" stroke="#CBD5E1"/>
+        <text x="22" y="456" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">REVIEW PDF</text>
+        <text x="22" y="468" font-family="Inter" font-size="7.5" fill="#0D2461">tap to preview the letter as it will appear to the vendor</text>
+        <text x="244" y="464" text-anchor="end" font-family="Inter" font-size="11" fill="#1C3FA3">›</text>
+
+        <!-- next pending preview -->
+        <text x="22" y="498" font-family="Manrope" font-size="7" font-weight="800" fill="#475569" letter-spacing="0.5">NEXT IN QUEUE</text>
+        <text x="22" y="510" font-family="Inter" font-size="7.5" fill="#475569">L-7418 · Padyatra permit · Mulshi · Block Lead Vaibhav · ₹ 1.2 L · 38 min</text>
+
+        <!-- action bar -->
+        <rect x="14" y="520" width="78" height="34" rx="17" fill="#fff" stroke="#DC2626"/>
+        <text x="53" y="540" text-anchor="middle" font-family="Manrope" font-size="8" font-weight="700" fill="#DC2626">Reject</text>
+        <rect x="98" y="520" width="78" height="34" rx="17" fill="#fff" stroke="#CBD5E1"/>
+        <text x="137" y="540" text-anchor="middle" font-family="Manrope" font-size="8" font-weight="700" fill="#475569">Query</text>
+        <rect x="182" y="520" width="84" height="34" rx="17" fill="#D4A017"/>
+        <text x="224" y="540" text-anchor="middle" font-family="Manrope" font-size="8.5" font-weight="800" fill="#0D2461">✓ Co-sign</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§7.15 · Co-sign &nbsp;+&nbsp; §7.21 · Chain &nbsp;+&nbsp; §7.23 · Designation footer</span>
+      <h4>Cosigner sees issuer history, scope/blacklist/cap checks, and toggle for adding external designation</h4>
+      <p class="body">Anil's cosign queue is engineered for fast triage. Each pending item surfaces the four signals he needs: <strong>amount + purpose</strong> (top), <strong>issuer's track record</strong> (98% accuracy, 0 prior revokes — pulled from §7.14 audit), <strong>scope + blacklist + cap checks</strong> (all green ticks pre-run), and the optional <strong>external designation footer</strong> toggle (§7.23) that decides whether his Nagar Sevak title appears on the verify page. The SLA pill at the top right surfaces urgency — the historical cosign SLA is 14 min, this one is 1h 24m to breach, so still comfortable but visible. <em>Query</em> opens a DM to the issuer for clarification without rejecting; useful when the request is sound but missing context.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Tap issuer card → opens Sunita's full §1.5 profile + last 10 letters she issued with their outcomes</li>
+        <li>Tap PDF preview → renders the cosigned letter as it will appear; both signatures shown with placement</li>
+        <li>External designation toggle → footer text updates live; verify page will optionally cross-link to municipal directory (§7.26)</li>
+        <li><em>Query</em> → DM to Sunita pre-filled with cosign-context; pauses SLA clock until she replies</li>
+        <li><em>✓ Co-sign</em> → applies Anil's stored signature, generates final PDF, fires push notification to Ravi's wallet</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>If Anil rejects → reason captured + audit row; issuer notified + can amend and re-submit; vendor never sees the rejected attempt</li>
+        <li>If cosign SLA breaches → §3.10-style escalation: pings Top Leader; if still no action, soft-disable Sunita's high-sensitivity templates until resolved</li>
+        <li>If Sunita's signing context was wing-Mahila → cosign chain switches to wing chain per §7.25 (joint-committee co-sign rules)</li>
+        <li>If issuer revoked between issue and cosign → cosign queue item disappears with explanation; cosigner sees in audit log</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§7 Approval Letters</span><span>07 &middot; Mobile · part 3a</span></div>
+</section>
+
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 3 (cont.)</span><h2>Revoke flow &middot; pull a letter back from the world</h2></div><div class="label">§7.11 + §7.14 + §7.13 re-issue</div></div>
+  <div class="rule"></div>
+
+  <!-- =============== SCREEN CARD 6 · §7.11 Revoke =============== -->
+  <div class="screen-card lead">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#FFFFFF"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#1C3FA3">‹  L-7411</text>
+
+        <!-- header banner -->
+        <rect x="14" y="92" width="252" height="40" rx="10" fill="#DC2626"/>
+        <text x="22" y="106" font-family="Manrope" font-size="6.5" font-weight="800" fill="#FFD7D7" letter-spacing="0.5">REVOKE LETTER · §7.11</text>
+        <text x="22" y="120" font-family="Inter" font-size="9" font-weight="700" fill="#fff">Invalidates in the world — past scans preserved</text>
+
+        <!-- letter recap -->
+        <rect x="14" y="142" width="252" height="46" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+        <text x="22" y="156" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#1C3FA3">L-7411</text>
+        <text x="22" y="170" font-family="Inter" font-size="9" font-weight="800" fill="#0D2461">Bharat Banners · ₹ 6.2 L</text>
+        <text x="22" y="182" font-family="Inter" font-size="7" fill="#475569">issued 22 May · scanned 6 times by 2 devices</text>
+
+        <!-- impact -->
+        <text x="22" y="206" font-family="Manrope" font-size="7" font-weight="800" fill="#475569" letter-spacing="0.5">IMPACT</text>
+        <g transform="translate(14,212)">
+          <rect x="0" y="0" width="124" height="40" rx="6" fill="#FFF5DC" stroke="#FBE7B0"/>
+          <text x="62" y="18" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#B58610">6</text>
+          <text x="62" y="32" text-anchor="middle" font-family="Inter" font-size="7" fill="#B58610">prior verify scans</text>
+
+          <rect x="128" y="0" width="124" height="40" rx="6" fill="#FEE2E2" stroke="#FECACA"/>
+          <text x="190" y="18" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#DC2626">future</text>
+          <text x="190" y="32" text-anchor="middle" font-family="Inter" font-size="7" fill="#DC2626">scans → REVOKED page</text>
+        </g>
+
+        <!-- reason -->
+        <text x="22" y="278" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">REASON · CATEGORY</text>
+
+        <g transform="translate(14,288)">
+          <rect x="0" y="0" width="252" height="26" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5"/>
+          <circle cx="14" cy="13" r="6" fill="#DC2626"/>
+          <circle cx="14" cy="13" r="2.5" fill="#fff"/>
+          <text x="28" y="17" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">Vendor cancelled · re-issue with new vendor</text>
+
+          <rect x="0" y="30" width="252" height="22" rx="6" fill="#fff" stroke="#E2E8F0"/>
+          <circle cx="14" cy="41" r="6" fill="#fff" stroke="#CBD5E1"/>
+          <text x="28" y="45" font-family="Inter" font-size="8.5" fill="#475569">Amount or scope changed materially</text>
+
+          <rect x="0" y="56" width="252" height="22" rx="6" fill="#fff" stroke="#E2E8F0"/>
+          <circle cx="14" cy="67" r="6" fill="#fff" stroke="#CBD5E1"/>
+          <text x="28" y="71" font-family="Inter" font-size="8.5" fill="#475569">Suspected misuse / fraud</text>
+
+          <rect x="0" y="82" width="252" height="22" rx="6" fill="#fff" stroke="#E2E8F0"/>
+          <circle cx="14" cy="93" r="6" fill="#fff" stroke="#CBD5E1"/>
+          <text x="28" y="97" font-family="Inter" font-size="8.5" fill="#475569">Compliance / ECI / MCC concern</text>
+
+          <rect x="0" y="108" width="252" height="22" rx="6" fill="#fff" stroke="#E2E8F0"/>
+          <circle cx="14" cy="119" r="6" fill="#fff" stroke="#CBD5E1"/>
+          <text x="28" y="123" font-family="Inter" font-size="8.5" fill="#475569">Other (specify)</text>
+        </g>
+
+        <!-- notes -->
+        <rect x="14" y="430" width="252" height="46" rx="6" fill="#F8FAFC" stroke="#CBD5E1"/>
+        <text x="22" y="444" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">NOTES · OPTIONAL</text>
+        <text x="22" y="458" font-family="Inter" font-size="8" fill="#1F2937">Vendor delivery date slipped 5 days · using</text>
+        <text x="22" y="468" font-family="Inter" font-size="8" fill="#1F2937">Marathi Mandap instead. Re-issuing L-7421.</text>
+
+        <!-- reissue toggle -->
+        <rect x="14" y="484" width="252" height="30" rx="6" fill="#FFF5DC" stroke="#FBE7B0"/>
+        <text x="22" y="496" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">Re-issue after revoke (§7.13)</text>
+        <text x="22" y="506" font-family="Inter" font-size="6.5" fill="#B58610">opens composer with body + scope pre-filled · new vendor field blank</text>
+        <rect x="220" y="490" width="32" height="20" rx="10" fill="#16A34A"/>
+        <circle cx="240" cy="500" r="8" fill="#fff"/>
+
+        <!-- action bar -->
+        <rect x="14" y="524" width="104" height="32" rx="16" fill="#fff" stroke="#CBD5E1"/>
+        <text x="66" y="544" text-anchor="middle" font-family="Manrope" font-size="8.5" font-weight="700" fill="#475569">Cancel</text>
+        <rect x="124" y="524" width="142" height="32" rx="16" fill="#DC2626"/>
+        <text x="195" y="544" text-anchor="middle" font-family="Manrope" font-size="8.5" font-weight="800" fill="#fff">Revoke · PIN required</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§7.11 · Revoke &nbsp;+&nbsp; §7.10 · Scan log &nbsp;+&nbsp; §7.13 · Re-issue</span>
+      <h4>Revoke a letter — past scans preserved; future verify shows REVOKED; optional re-issue pre-fills composer</h4>
+      <p class="body">Revoke is the controlled pull-back for letters whose authority is no longer valid. Unlike §6 announcement recall, §7 revoke must contend with letters that have already been displayed to vendors — the impact panel shows 6 prior verify scans, none of which can be retroactively un-shown. The system handles this honestly: past scans remain in the §7.10 log with their original "valid" decision attached to that moment in time; only future scans now return the REVOKED page. The amber re-issue toggle (§7.13) is on by default because most revokes are "the world changed, we need a new letter" rather than "this was wrong". The new letter carries a breadcrumb to the revoked predecessor so audit can reconstruct the chain.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Each reason category is audit-logged separately; <em>Suspected misuse</em> escalates to Compliance immediately (§7.14)</li>
+        <li>Re-issue toggle → on confirm, composer opens with body pre-filled; new vendor / amount / dates as the operator's choice</li>
+        <li>PIN re-entry required for revoke (same as §0.5); bio-unlock allowed where enabled</li>
+        <li>Revoke notifies the recipient worker, the issuing Lead (if different from revoker), and the co-signer when applicable</li>
+        <li>Revoke pushes a banner to the worker's wallet within 1s; offline-cached letters update on next sync</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>Only the issuer, the cosigner, or Top Leader can revoke (per §7 Who-can-do-what); attempts by others get 403 + audit row</li>
+        <li>If the letter has been used as proof in a §8 event log → event log preserves the original letter reference + a revoke annotation</li>
+        <li>If vendor has scanned within the last 5 minutes (likely in a live transaction) → soft modal "vendor recently scanned — call them?" before commit</li>
+        <li>Mass-revoke (e.g., a fraud event impacting many letters) is a desktop-only path with multi-letter selection + bulk reason</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§7 Approval Letters</span><span>08 &middot; Mobile · part 3b</span></div>
+</section>
+
+<!-- ================== SECTION 4 · DESKTOP · PART 1 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 4 · Desktop · part 1 of 4</span><h2>Public QR verify page &middot; no login, 3-second load, tamper-evident</h2></div><div class="label">§7.9 + §7.16 + §7.26</div></div>
+  <div class="rule"></div>
+  <p class="lede">This is the public web page anyone with the URL (typically obtained by scanning the QR on a worker's phone) can load. No NCPConnect account required. The page renders mobile-first for vendor convenience but is shown here in desktop browser form to demonstrate the full layout including the external-designation cross-link panel. The page is the most-loaded surface in §7 — design priorities are clarity, speed, and unambiguous valid/revoked/expired status.</p>
+
+  <div class="desk-card">
+    <div class="top-row"><span class="cap">§7.9 · Public verify &nbsp;+&nbsp; §7.16 · Tamper-evidence &nbsp;+&nbsp; §7.26 · External authority cross-link</span><span class="label" style="color:var(--ink-3);">public web · vendor-side · no app required</span></div>
+    <h4>Vendor lands on verify.ncpconnect.in/L-7411 — confirms issuer, scope, validity, signatures, external designation</h4>
+
+    <svg viewBox="0 0 720 440" width="100%" style="max-width:540pt; filter:url(#browserShadow); display:block; margin:0 auto;">
+      <use href="#browserchrome"/>
+      <text x="360" y="20" text-anchor="middle" font-family="Inter" font-size="8" fill="#475569">verify.ncpconnect.in/L-7411</text>
+
+      <rect x="0" y="32" width="720" height="408" fill="#F8FAFC"/>
+
+      <!-- top status band - GREEN VALID -->
+      <rect x="0" y="32" width="720" height="64" fill="url(#navyG)"/>
+      <circle cx="60" cy="64" r="22" fill="#DCFCE7"/>
+      <circle cx="60" cy="64" r="14" fill="#16A34A"/>
+      <text x="60" y="68" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#fff">✓</text>
+      <text x="98" y="56" font-family="Manrope" font-size="14" font-weight="800" fill="#fff">VALID · authorisation confirmed</text>
+      <text x="98" y="72" font-family="Inter" font-size="9" fill="#DCFCE7">Letter L-7411 · issued by NCP Pune Rural District Committee · expires 5 June 2026</text>
+      <text x="98" y="86" font-family="Inter" font-size="7" fill="#cdd6f4">tamper-check passed · server-signed · last verified 3s ago</text>
+
+      <rect x="600" y="46" width="100" height="36" rx="18" fill="#D4A017"/>
+      <text x="650" y="68" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="800" fill="#0D2461">Report misuse</text>
+
+      <!-- main two-column body -->
+      <!-- LEFT: letter details -->
+      <rect x="14" y="110" width="448" height="318" rx="10" fill="#fff" stroke="#E2E8F0"/>
+
+      <!-- letterhead area -->
+      <rect x="14" y="110" width="448" height="56" rx="10" fill="#FFF5DC"/>
+      <rect x="14" y="156" width="448" height="10" fill="#FFF5DC"/>
+      <circle cx="40" cy="138" r="14" fill="#0D2461"/>
+      <text x="40" y="142" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#FBE7B0">N</text>
+      <text x="62" y="130" font-family="Manrope" font-size="11" font-weight="800" fill="#0D2461">NCP — Nationalist Congress Party</text>
+      <text x="62" y="142" font-family="Inter" font-size="8" fill="#475569">Pune Rural District Committee · Block Office Haveli, Pune</text>
+      <text x="62" y="154" font-family="Inter" font-size="7" fill="#B58610">issuance under assignment: Block Lead Haveli · §7.18</text>
+
+      <text x="24" y="184" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">PURPOSE</text>
+      <text x="24" y="200" font-family="Manrope" font-size="12" font-weight="800" fill="#0D2461">Vendor authorization</text>
+      <text x="24" y="216" font-family="Inter" font-size="8.5" fill="#1F2937">Bharat Banners Pvt Ltd is authorised to provide rally banner services for</text>
+      <text x="24" y="228" font-family="Inter" font-size="8.5" fill="#1F2937">the 1 June 2026 Aundh ground rally on behalf of NCP Pune Rural District.</text>
+
+      <!-- Authorised + validity grid -->
+      <text x="24" y="252" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">AUTHORISED AMOUNT</text>
+      <text x="24" y="266" font-family="Manrope" font-size="11" font-weight="800" fill="#0D2461">₹ 6,20,000</text>
+      <text x="24" y="276" font-family="Inter" font-size="7" fill="#94A3B8">(six lakh twenty thousand only)</text>
+
+      <text x="180" y="252" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">VALID FROM → UNTIL</text>
+      <text x="180" y="266" font-family="Manrope" font-size="11" font-weight="800" fill="#0D2461">22 May → 5 Jun</text>
+      <text x="180" y="276" font-family="Inter" font-size="7" fill="#15803D">14 days · 12 days remaining</text>
+
+      <text x="324" y="252" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">SCOPE OF AUTHORITY</text>
+      <text x="324" y="266" font-family="Manrope" font-size="11" font-weight="800" fill="#0D2461">Pune Rural · §7.20</text>
+      <text x="324" y="276" font-family="Inter" font-size="7" fill="#94A3B8">Wakad B-47 (within scope)</text>
+
+      <!-- Signatures -->
+      <text x="24" y="300" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">SIGNED BY · §7.21 CO-SIGN CHAIN</text>
+
+      <rect x="24" y="306" width="206" height="58" rx="6" fill="#F8FAFC" stroke="#E2E8F0"/>
+      <path d="M34,336 Q46,322 58,332 T78,328 T108,338 T148,328 T190,338" stroke="#0D2461" stroke-width="1.6" fill="none"/>
+      <text x="34" y="316" font-family="Manrope" font-size="6.5" font-weight="800" fill="#0D2461">SUNITA JOSHI</text>
+      <text x="34" y="356" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">Block Lead Haveli · NCP</text>
+      <text x="34" y="364" font-family="Inter" font-size="6" fill="#475569">signed 22 May 11:22 AM</text>
+
+      <rect x="234" y="306" width="216" height="58" rx="6" fill="#FFF5DC" stroke="#FBE7B0"/>
+      <path d="M244,336 Q256,322 268,332 T288,328 T318,338 T358,328 T410,338" stroke="#0D2461" stroke-width="1.6" fill="none"/>
+      <text x="244" y="316" font-family="Manrope" font-size="6.5" font-weight="800" fill="#B58610">ANIL PATIL (CO-SIGN)</text>
+      <text x="244" y="356" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">District President NCP Pune Rural</text>
+      <text x="244" y="364" font-family="Inter" font-size="6" fill="#B58610">also Nagar Sevak Ward 7, PMC · §7.23</text>
+
+      <text x="24" y="386" font-family="Inter" font-size="6.5" fill="#94A3B8">Server-signed PDF SHA-256: 8d4f...c712 · §7.16 · verify chain valid</text>
+      <text x="24" y="398" font-family="Inter" font-size="6.5" fill="#94A3B8">Cryptographic signature: NCPConnect-CA · valid until 2031</text>
+
+      <text x="24" y="418" font-family="Inter" font-size="7" fill="#1C3FA3" font-weight="700">Download original PDF · 78 KB</text>
+
+      <!-- RIGHT: trust panel + scan log + report -->
+      <rect x="476" y="110" width="232" height="318" rx="10" fill="#fff" stroke="#E2E8F0"/>
+
+      <text x="490" y="128" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">ISSUER PROFILE</text>
+
+      <rect x="486" y="136" width="216" height="64" rx="8" fill="#FFF5DC" stroke="#FBE7B0"/>
+      <circle cx="506" cy="160" r="14" fill="#D4A017"/>
+      <text x="506" y="164" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#0D2461">A</text>
+      <text x="528" y="152" font-family="Inter" font-size="9" font-weight="800" fill="#0D2461">Anil Patil</text>
+      <text x="528" y="162" font-family="Inter" font-size="7" fill="#475569">District President · Pune Rural · NCP</text>
+      <text x="528" y="172" font-family="Inter" font-size="7" fill="#B58610">also Nagar Sevak · Ward 7 · PMC</text>
+      <text x="528" y="184" font-family="Inter" font-size="6.5" fill="#1C3FA3">↗ verify on PMC directory · §7.26</text>
+      <text x="528" y="192" font-family="Inter" font-size="6" fill="#94A3B8">cross-link confirms designation active</text>
+
+      <text x="490" y="220" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">RECENT VERIFY SCANS · §7.10</text>
+
+      <g transform="translate(486,228)">
+        <rect x="0" y="0" width="216" height="20" rx="4" fill="#F8FAFC"/>
+        <text x="6" y="13" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">22 May 11:42 AM</text>
+        <text x="210" y="13" text-anchor="end" font-family="Inter" font-size="6.5" fill="#475569">Wakad · iOS · vendor</text>
+
+        <rect x="0" y="24" width="216" height="20" rx="4" fill="#F8FAFC"/>
+        <text x="6" y="37" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">22 May 2:18 PM</text>
+        <text x="210" y="37" text-anchor="end" font-family="Inter" font-size="6.5" fill="#475569">Wakad · Android · same</text>
+
+        <rect x="0" y="48" width="216" height="20" rx="4" fill="#F8FAFC"/>
+        <text x="6" y="61" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">23 May 10:05 AM</text>
+        <text x="210" y="61" text-anchor="end" font-family="Inter" font-size="6.5" fill="#475569">Pune · iOS · printer</text>
+
+        <text x="0" y="84" font-family="Inter" font-size="6.5" fill="#94A3B8">+ 3 more · all within scope · no anomalies</text>
+      </g>
+
+      <!-- report misuse -->
+      <rect x="486" y="332" width="216" height="84" rx="8" fill="#FEE2E2" stroke="#FECACA"/>
+      <text x="494" y="346" font-family="Manrope" font-size="6.5" font-weight="800" fill="#DC2626" letter-spacing="0.5">SOMETHING WRONG?</text>
+      <text x="494" y="360" font-family="Inter" font-size="7.5" fill="#0D2461">Report misuse if this letter</text>
+      <text x="494" y="372" font-family="Inter" font-size="7.5" fill="#0D2461">looks fake, has been used outside</text>
+      <text x="494" y="384" font-family="Inter" font-size="7.5" fill="#0D2461">its stated purpose, or you suspect</text>
+      <text x="494" y="396" font-family="Inter" font-size="7.5" fill="#0D2461">fraud.</text>
+      <rect x="494" y="402" width="200" height="22" rx="11" fill="#DC2626"/>
+      <text x="594" y="416" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="800" fill="#fff">Report misuse · anonymous</text>
+    </svg>
+
+    <p class="body" style="margin-top:8pt;">This is the public surface — no login, no app, just a URL the vendor's phone opens after scanning the QR. The page is engineered for unambiguous comprehension by people who are not NCPConnect users. The green status band at the top says "VALID" with a tick — a vendor's primary question is answered in the first second. Below sits the full letter content in a clean letterhead frame: purpose, amount, validity, scope, signatures. Both signatures appear with the cosigner's external designation (§7.23) annotated and cross-linked (§7.26) to the PMC municipal directory for one-click civic verification. The right rail shows the issuer profile with the same external-authority cross-link, the recent scan log (§7.10) for transparency about who else has verified this letter, and a red <em>Report misuse</em> CTA that lets any verifier flag suspected fraud anonymously.</p>
+    <div class="label">Interactions</div>
+    <ul>
+      <li>Page is mobile-first (this desktop view is the wider variant); &lt; 50 KB initial paint; loads in 3s on 3G</li>
+      <li>Status band variants: <span class="pill ok">VALID</span> (green) · <span class="pill warn">EXPIRED</span> (amber) · <span class="pill bad">REVOKED</span> (red) — colour + icon + text triple-redundant</li>
+      <li>External-designation cross-link (§7.26) opens the municipal directory in a new tab — adds civic legitimacy beyond party authority</li>
+      <li><em>Download original PDF</em> serves the server-signed PDF; vendor can attach to their own records</li>
+      <li><em>Report misuse</em> opens an anonymous form; submissions land in §7.14 audit + Compliance queue</li>
+    </ul>
+    <div class="label">Edge cases</div>
+    <ul>
+      <li>If letter is revoked → entire band turns red; banner explains "this letter was withdrawn on [date] · reason: [category]"; PDF download disabled but past scans preserved</li>
+      <li>If letter is expired → amber band + "expired on [date]" · scan log still visible; PDF download remains for record-keeping</li>
+      <li>If cross-link to municipal directory fails (timeout, designation no longer listed) → amber pill "external verification temporarily unavailable" rather than failing the whole page</li>
+      <li>Scan log shows coarse geo + device fingerprint hash only; no PII about the verifier; rate-limited to prevent enumeration attacks</li>
+    </ul>
+  </div>
+
+  <div class="pagefoot"><span>§7 Approval Letters</span><span>09 &middot; Desktop · part 1</span></div>
+</section>
+
+<!-- ================== SECTION 4 · DESKTOP · PART 2 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 4 · Desktop · part 2 of 4</span><h2>Issuance audit &middot; scan-log anomaly detection · misuse forensic</h2></div><div class="label">§7.14 + §7.10 + §7.17</div></div>
+  <div class="rule"></div>
+
+  <div class="desk-card">
+    <div class="top-row"><span class="cap">§7.14 · Issuance audit &nbsp;+&nbsp; §7.10 · Scan log &nbsp;+&nbsp; §7.17 · Volume cap</span><span class="label" style="color:var(--ink-3);">Top Leader + Compliance · org-wide</span></div>
+    <h4>Audit console · volume KPIs · anomaly queue · scan log drill · per-issuer health card</h4>
+
+    <svg viewBox="0 0 720 440" width="100%" style="max-width:540pt; filter:url(#browserShadow); display:block; margin:0 auto;">
+      <use href="#browserchrome"/>
+      <text x="360" y="20" text-anchor="middle" font-family="Inter" font-size="8" fill="#475569">app.ncpconnect.in/letters/audit</text>
+
+      <rect x="0" y="32" width="720" height="408" fill="#F8FAFC"/>
+
+      <!-- header -->
+      <rect x="0" y="32" width="720" height="42" fill="#fff" stroke="#E2E8F0"/>
+      <text x="14" y="50" font-family="Manrope" font-size="11" font-weight="800" fill="#0D2461">Letters · audit &amp; forensic</text>
+      <text x="14" y="62" font-family="Inter" font-size="7.5" fill="#475569">org-wide · last 30 days · 142 issued · 8 revoked · 1,847 verify scans · 3 anomalies open</text>
+
+      <rect x="540" y="44" width="84" height="22" rx="11" fill="#fff" stroke="#CBD5E1"/>
+      <text x="582" y="58" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="700" fill="#475569">As-of-date ▾</text>
+      <rect x="628" y="44" width="80" height="22" rx="11" fill="#D4A017"/>
+      <text x="668" y="58" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="800" fill="#0D2461">Export</text>
+
+      <!-- KPI strip -->
+      <g transform="translate(14,82)">
+        <rect x="0" y="0" width="116" height="46" rx="6" fill="#fff" stroke="#E2E8F0"/>
+        <text x="58" y="22" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#0D2461">142</text>
+        <text x="58" y="38" text-anchor="middle" font-family="Inter" font-size="7" fill="#475569">issued · 30d</text>
+
+        <rect x="120" y="0" width="116" height="46" rx="6" fill="#DCFCE7" stroke="#BBF7D0"/>
+        <text x="178" y="22" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#15803D">1,847</text>
+        <text x="178" y="38" text-anchor="middle" font-family="Inter" font-size="7" fill="#15803D">verify scans</text>
+
+        <rect x="240" y="0" width="116" height="46" rx="6" fill="#FEF3C7" stroke="#FDE68A"/>
+        <text x="298" y="22" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#B45309">8</text>
+        <text x="298" y="38" text-anchor="middle" font-family="Inter" font-size="7" fill="#B45309">revoked · 5.6%</text>
+
+        <rect x="360" y="0" width="116" height="46" rx="6" fill="#FEE2E2" stroke="#FECACA"/>
+        <text x="418" y="22" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#DC2626">3</text>
+        <text x="418" y="38" text-anchor="middle" font-family="Inter" font-size="7" fill="#DC2626">anomalies open</text>
+
+        <rect x="480" y="0" width="116" height="46" rx="6" fill="#FFF5DC" stroke="#FBE7B0"/>
+        <text x="538" y="22" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#B58610">14m</text>
+        <text x="538" y="38" text-anchor="middle" font-family="Inter" font-size="7" fill="#B58610">avg cosign SLA</text>
+
+        <rect x="600" y="0" width="100" height="46" rx="6" fill="#fff" stroke="#E2E8F0"/>
+        <text x="650" y="22" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#0D2461">99.7%</text>
+        <text x="650" y="38" text-anchor="middle" font-family="Inter" font-size="7" fill="#475569">tamper-check pass</text>
+      </g>
+
+      <!-- LEFT: anomaly queue -->
+      <text x="14" y="148" font-family="Manrope" font-size="7" font-weight="800" fill="#DC2626" letter-spacing="0.5">ANOMALY QUEUE · §7.14 MISUSE DETECTION</text>
+
+      <g transform="translate(14,154)">
+        <!-- anomaly 1 -->
+        <rect x="0" y="0" width="340" height="56" rx="8" fill="#fff" stroke="#FECACA" stroke-width="1.2"/>
+        <rect x="0" y="0" width="3" height="56" fill="#DC2626"/>
+        <rect x="10" y="6" width="84" height="12" rx="6" fill="#FEE2E2"/>
+        <text x="52" y="15" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#DC2626">GEO-MISMATCH</text>
+        <text x="100" y="14" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#1C3FA3">L-7211</text>
+        <text x="330" y="14" text-anchor="end" font-family="Inter" font-size="6.5" fill="#94A3B8">17 min ago</text>
+        <text x="10" y="32" font-family="Inter" font-size="9" font-weight="700" fill="#0D2461">Rally permit scanned 8× across 4 cities in 3d</text>
+        <text x="10" y="44" font-family="Inter" font-size="7" fill="#DC2626">Pune · Mumbai · Nashik · Aurangabad · scope only allows Pune</text>
+        <text x="10" y="52" font-family="Inter" font-size="6.5" fill="#475569">issuer: Vaibhav K (Block Lead Mulshi) · auto-paused new letters from this issuer</text>
+
+        <!-- anomaly 2 -->
+        <rect x="0" y="62" width="340" height="56" rx="8" fill="#fff" stroke="#FDE68A" stroke-width="1.2"/>
+        <rect x="0" y="62" width="3" height="56" fill="#D97706"/>
+        <rect x="10" y="68" width="80" height="12" rx="6" fill="#FEF3C7"/>
+        <text x="50" y="76" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#B45309">VELOCITY SPIKE</text>
+        <text x="96" y="76" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#1C3FA3">L-7188 + 6 more</text>
+        <text x="330" y="76" text-anchor="end" font-family="Inter" font-size="6.5" fill="#94A3B8">3h ago</text>
+        <text x="10" y="94" font-family="Inter" font-size="9" font-weight="700" fill="#0D2461">7 vendor letters issued by 1 Lead in 4 hours</text>
+        <text x="10" y="106" font-family="Inter" font-size="7" fill="#B45309">approaching daily cap of 8 · §7.17 · cool-off triggers at 9th</text>
+        <text x="10" y="114" font-family="Inter" font-size="6.5" fill="#475569">issuer: Pradeep S (Block Lead Khed) · all within scope · review for legitimacy</text>
+
+        <!-- anomaly 3 -->
+        <rect x="0" y="124" width="340" height="56" rx="8" fill="#fff" stroke="#FDE68A" stroke-width="1.2"/>
+        <rect x="0" y="124" width="3" height="56" fill="#D97706"/>
+        <rect x="10" y="130" width="80" height="12" rx="6" fill="#FEF3C7"/>
+        <text x="50" y="138" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#B45309">DESIG FORGERY</text>
+        <text x="96" y="138" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#1C3FA3">L-7099</text>
+        <text x="330" y="138" text-anchor="end" font-family="Inter" font-size="6.5" fill="#94A3B8">2d ago</text>
+        <text x="10" y="156" font-family="Inter" font-size="9" font-weight="700" fill="#0D2461">External designation term-end mid-letter · §7.26</text>
+        <text x="10" y="168" font-family="Inter" font-size="7" fill="#B45309">cosigner's Nagar Sevak term ended 1 May · letter issued 4 May</text>
+        <text x="10" y="176" font-family="Inter" font-size="6.5" fill="#475569">cosigner: Ramesh K · verify page footer now hidden retroactively</text>
+      </g>
+
+      <!-- RIGHT: per-issuer health + per-template volume -->
+      <text x="364" y="148" font-family="Manrope" font-size="7" font-weight="800" fill="#475569" letter-spacing="0.5">PER-ISSUER HEALTH · 30d</text>
+
+      <g transform="translate(364,154)">
+        <rect x="0" y="0" width="346" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+        <circle cx="14" cy="11" r="8" fill="#0E7490"/>
+        <text x="14" y="14" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="700" fill="#fff">S</text>
+        <text x="28" y="14" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Sunita Joshi · Block Lead Haveli</text>
+        <text x="230" y="14" font-family="JetBrains Mono" font-size="7" fill="#475569">28 issued</text>
+        <text x="280" y="14" font-family="JetBrains Mono" font-size="7" fill="#15803D">0 revoke</text>
+        <text x="334" y="14" text-anchor="end" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#15803D">99%</text>
+
+        <rect x="0" y="26" width="346" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+        <circle cx="14" cy="37" r="8" fill="#1C3FA3"/>
+        <text x="14" y="40" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="700" fill="#fff">A</text>
+        <text x="28" y="40" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Anil Patil · District Lead Pune Rural</text>
+        <text x="230" y="40" font-family="JetBrains Mono" font-size="7" fill="#475569">42 issued</text>
+        <text x="280" y="40" font-family="JetBrains Mono" font-size="7" fill="#B45309">1 revoke</text>
+        <text x="334" y="40" text-anchor="end" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#15803D">97%</text>
+
+        <rect x="0" y="52" width="346" height="22" rx="4" fill="#FEE2E2"/>
+        <circle cx="14" cy="63" r="8" fill="#DC2626"/>
+        <text x="14" y="66" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="700" fill="#fff">V</text>
+        <text x="28" y="66" font-family="Inter" font-size="7.5" font-weight="700" fill="#DC2626">Vaibhav K · Block Lead Mulshi · paused</text>
+        <text x="230" y="66" font-family="JetBrains Mono" font-size="7" fill="#475569">14 issued</text>
+        <text x="280" y="66" font-family="JetBrains Mono" font-size="7" fill="#DC2626">3 revoke</text>
+        <text x="334" y="66" text-anchor="end" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#DC2626">62%</text>
+
+        <rect x="0" y="78" width="346" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+        <circle cx="14" cy="89" r="8" fill="#7C3AED"/>
+        <text x="14" y="92" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="700" fill="#fff">N</text>
+        <text x="28" y="92" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Nita Patel · Mahila Aghadi Dist Pres</text>
+        <text x="230" y="92" font-family="JetBrains Mono" font-size="7" fill="#475569">18 issued</text>
+        <text x="280" y="92" font-family="JetBrains Mono" font-size="7" fill="#15803D">0 revoke</text>
+        <text x="334" y="92" text-anchor="end" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#15803D">100%</text>
+
+        <text x="0" y="118" font-family="Inter" font-size="6.5" fill="#94A3B8">+ 12 more issuers · sort by issued / revoked / pass-rate</text>
+      </g>
+
+      <!-- per-template volume -->
+      <text x="364" y="296" font-family="Manrope" font-size="7" font-weight="800" fill="#475569" letter-spacing="0.5">PER-TEMPLATE VOLUME · §7.17 CAPS</text>
+
+      <g transform="translate(364,302)">
+        <rect x="0" y="0" width="346" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+        <text x="8" y="14" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Vendor authorization</text>
+        <rect x="160" y="6" width="120" height="10" rx="2" fill="#E2E8F0"/>
+        <rect x="160" y="6" width="68" height="10" rx="2" fill="#0D2461"/>
+        <text x="338" y="14" text-anchor="end" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#0D2461">62 / 100</text>
+
+        <rect x="0" y="26" width="346" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+        <text x="8" y="40" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Rally permit</text>
+        <rect x="160" y="32" width="120" height="10" rx="2" fill="#E2E8F0"/>
+        <rect x="160" y="32" width="48" height="10" rx="2" fill="#0D2461"/>
+        <text x="338" y="40" text-anchor="end" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#0D2461">38 / 80</text>
+
+        <rect x="0" y="52" width="346" height="22" rx="4" fill="#FEF3C7"/>
+        <text x="8" y="66" font-family="Inter" font-size="7.5" font-weight="700" fill="#B45309">Campaign authorization</text>
+        <rect x="160" y="58" width="120" height="10" rx="2" fill="#FDE68A"/>
+        <rect x="160" y="58" width="108" height="10" rx="2" fill="#D97706"/>
+        <text x="338" y="66" text-anchor="end" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#B45309">36 / 40</text>
+
+        <rect x="0" y="78" width="346" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+        <text x="8" y="92" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Event approval</text>
+        <rect x="160" y="84" width="120" height="10" rx="2" fill="#E2E8F0"/>
+        <rect x="160" y="84" width="14" height="10" rx="2" fill="#0D2461"/>
+        <text x="338" y="92" text-anchor="end" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#0D2461">6 / 50</text>
+      </g>
+    </svg>
+
+    <p class="body" style="margin-top:8pt;">The audit console is where Compliance lives — and where misuse becomes visible before it becomes scandal. The anomaly queue (left) surfaces three live cases: a geo-mismatch (rally permit scanned across 4 cities when scope only allows Pune — auto-paused the issuer per §7.17 cool-off), a velocity spike (one Lead issuing 7 vendor letters in 4 hours — within cap but worth a human review), and a designation-forgery edge (cosigner's Nagar Sevak term ended between cosign and re-verify, surfaced by §7.26 cross-link). Right rail shows per-issuer health (Sunita 99% pass rate, Vaibhav at 62% with 3 revokes — paused), and per-template volume against §7.17 caps (Campaign authorization at 36/40 — amber, approaching cap). Every action on this console writes to the §9.8 audit trail.</p>
+    <div class="label">Interactions</div>
+    <ul>
+      <li>Click an anomaly → drill into the full §7.10 scan log for that letter with per-scan device + geo + timestamp</li>
+      <li>Per-issuer row → opens that issuer's 30-day history with every letter, cosign, revoke, scan event</li>
+      <li>Click a per-template bar → drill into all letters issued under that template; CSV export per filter</li>
+      <li><em>Export</em> → notarised PDF + CSV bundle for Compliance archives; signed by §9.8 audit chain</li>
+      <li><kbd>As-of-date</kbd> picker → reconstructs audit state as of any past date; useful for forensic timeline reconstruction</li>
+    </ul>
+    <div class="label">Edge cases</div>
+    <ul>
+      <li>Auto-pause of issuer (red row) → that issuer cannot issue new letters until Compliance review clears; existing letters remain valid</li>
+      <li>Per-template cap exceeded → soft-block new issuance with cool-off countdown; Top Leader override available with audit reason</li>
+      <li>Anomaly false-positive (rare but real) → "dismiss with reason" path; ML model retrains on confirmed/dismissed labels</li>
+      <li>Scan log retention: per-scan rows kept indefinitely per DPDP-compliant retention; geo coarsened to city after 90 days</li>
+    </ul>
+  </div>
+
+  <div class="pagefoot"><span>§7 Approval Letters</span><span>10 &middot; Desktop · part 2</span></div>
+</section>
+
+<!-- ================== SECTION 4 · DESKTOP · PART 3 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 4 · Desktop · part 3 of 4</span><h2>Template library &middot; co-sign rules &middot; volume caps &middot; wing letterheads</h2></div><div class="label">§7.1 + §7.15 + §7.17 + §7.19 + §7.24</div></div>
+  <div class="rule"></div>
+
+  <div class="desk-card tier-top">
+    <div class="top-row"><span class="cap">§7.1 · Template library &nbsp;+&nbsp; §7.15 · Co-sign rules &nbsp;+&nbsp; §7.19 · Wing letterheads &nbsp;+&nbsp; §7.24 · Ad-hoc unit letterhead</span><span class="label" style="color:var(--ink-3);">Top Leader · org config · template authoring</span></div>
+    <h4>Template editor — body, fields, thresholds, co-sign rules, per-template caps, wing/unit letterhead variants</h4>
+
+    <svg viewBox="0 0 720 440" width="100%" style="max-width:540pt; filter:url(#browserShadow); display:block; margin:0 auto;">
+      <use href="#browserchrome"/>
+      <text x="360" y="20" text-anchor="middle" font-family="Inter" font-size="8" fill="#475569">app.ncpconnect.in/letters/templates/vendor-authorization</text>
+
+      <rect x="0" y="32" width="720" height="408" fill="#F8FAFC"/>
+
+      <!-- header -->
+      <rect x="0" y="32" width="720" height="42" fill="#fff" stroke="#E2E8F0"/>
+      <text x="14" y="50" font-family="Manrope" font-size="11" font-weight="800" fill="#0D2461">Vendor authorization · template editor</text>
+      <text x="14" y="62" font-family="Inter" font-size="7.5" fill="#475569">org-wide · version 4 · live · 142 letters issued under v4 · used by 18 issuers</text>
+
+      <rect x="500" y="44" width="84" height="22" rx="11" fill="#fff" stroke="#CBD5E1"/>
+      <text x="542" y="58" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="700" fill="#475569">Preview v5</text>
+      <rect x="588" y="44" width="56" height="22" rx="11" fill="#fff" stroke="#0D2461"/>
+      <text x="616" y="58" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="700" fill="#0D2461">Draft</text>
+      <rect x="648" y="44" width="62" height="22" rx="11" fill="#D4A017"/>
+      <text x="679" y="58" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="800" fill="#0D2461">Save v5</text>
+
+      <!-- LEFT: template list -->
+      <rect x="0" y="74" width="170" height="366" fill="#fff" stroke="#E2E8F0"/>
+      <text x="14" y="90" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">TEMPLATES · 12</text>
+
+      <rect x="0" y="98" width="170" height="26" fill="#FFF5DC"/>
+      <rect x="0" y="98" width="3" height="26" fill="#D4A017"/>
+      <text x="10" y="114" font-family="Inter" font-size="8" font-weight="800" fill="#0D2461">Vendor authorization · v4</text>
+
+      <rect x="0" y="126" width="170" height="22" fill="#fff"/>
+      <text x="10" y="140" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Rally permit · v3</text>
+
+      <rect x="0" y="150" width="170" height="22" fill="#fff"/>
+      <text x="10" y="164" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Event approval · v2</text>
+
+      <rect x="0" y="174" width="170" height="22" fill="#fff"/>
+      <text x="10" y="188" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Campaign authorization · v3</text>
+
+      <rect x="0" y="198" width="170" height="22" fill="#fff"/>
+      <text x="10" y="212" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">D2D enrollment · v2</text>
+
+      <rect x="0" y="222" width="170" height="22" fill="#fff"/>
+      <text x="10" y="236" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Padyatra permit · v1</text>
+
+      <text x="14" y="262" font-family="Manrope" font-size="6.5" font-weight="800" fill="#7C3AED" letter-spacing="0.5">WING VARIANTS</text>
+      <text x="14" y="278" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Mahila vendor auth · §7.19</text>
+      <text x="14" y="294" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Yuva campaign · §7.19</text>
+
+      <text x="14" y="318" font-family="Manrope" font-size="6.5" font-weight="800" fill="#B58610" letter-spacing="0.5">AD-HOC UNIT · §7.24</text>
+      <text x="14" y="334" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Manifesto Cmt</text>
+      <text x="14" y="350" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Screening Cmt</text>
+      <text x="14" y="366" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Election Cell 2026</text>
+
+      <rect x="6" y="402" width="158" height="24" rx="12" fill="#fff" stroke="#D4A017" stroke-dasharray="2 2"/>
+      <text x="85" y="416" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="700" fill="#B58610">+ New template</text>
+
+      <!-- CENTER: template body editor -->
+      <rect x="170" y="74" width="340" height="366" fill="#FFFFFF" stroke="#E2E8F0"/>
+
+      <text x="184" y="90" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">BODY TEMPLATE · {{merge fields}}</text>
+      <rect x="180" y="98" width="320" height="140" rx="6" fill="#F8FAFC" stroke="#CBD5E1"/>
+      <text x="190" y="114" font-family="Inter" font-size="8.5" fill="#1F2937">{{recipient_name}} is authorised to provide</text>
+      <text x="190" y="126" font-family="Inter" font-size="8.5" fill="#1F2937">{{service_description}} for {{purpose}} on</text>
+      <text x="190" y="138" font-family="Inter" font-size="8.5" fill="#1F2937">behalf of {{issuer_unit}}.</text>
+      <text x="190" y="156" font-family="Inter" font-size="8.5" fill="#1F2937">Authorised amount: ₹ {{amount}}</text>
+      <text x="190" y="168" font-family="Inter" font-size="8.5" fill="#1F2937">({{amount_words}} only).</text>
+      <text x="190" y="186" font-family="Inter" font-size="8.5" fill="#1F2937">This authorisation is valid from {{valid_from}}</text>
+      <text x="190" y="198" font-family="Inter" font-size="8.5" fill="#1F2937">to {{valid_until}}. Authority of issuer:</text>
+      <text x="190" y="210" font-family="Inter" font-size="8.5" fill="#1F2937">{{issuer_role}} of {{issuer_scope}}.</text>
+      <text x="190" y="228" font-family="Inter" font-size="7" font-style="italic" fill="#7C3AED">{{external_designation_footer if §7.23 enabled}}</text>
+
+      <!-- required fields -->
+      <text x="184" y="254" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">REQUIRED FIELDS</text>
+      <g transform="translate(180,260)">
+        <rect x="0" y="0" width="76" height="18" rx="9" fill="#E6ECFB"/>
+        <text x="38" y="12" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="700" fill="#1C3FA3">recipient_name</text>
+        <rect x="80" y="0" width="74" height="18" rx="9" fill="#E6ECFB"/>
+        <text x="117" y="12" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="700" fill="#1C3FA3">service_desc</text>
+        <rect x="158" y="0" width="54" height="18" rx="9" fill="#E6ECFB"/>
+        <text x="185" y="12" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="700" fill="#1C3FA3">amount</text>
+        <rect x="216" y="0" width="56" height="18" rx="9" fill="#E6ECFB"/>
+        <text x="244" y="12" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="700" fill="#1C3FA3">valid_until</text>
+        <rect x="276" y="0" width="48" height="18" rx="9" fill="#fff" stroke="#CBD5E1" stroke-dasharray="2 2"/>
+        <text x="300" y="12" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="700" fill="#475569">+ add</text>
+      </g>
+
+      <!-- options row -->
+      <text x="184" y="298" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">OPTIONS</text>
+      <g transform="translate(180,304)">
+        <rect x="0" y="0" width="156" height="22" rx="6" fill="#fff" stroke="#E2E8F0"/>
+        <rect x="6" y="6" width="10" height="10" rx="2" fill="#16A34A"/>
+        <text x="22" y="14" font-family="Inter" font-size="7.5" fill="#1F2937">Require GSTIN attach</text>
+        <rect x="160" y="0" width="160" height="22" rx="6" fill="#fff" stroke="#E2E8F0"/>
+        <rect x="166" y="6" width="10" height="10" rx="2" fill="#16A34A"/>
+        <text x="182" y="14" font-family="Inter" font-size="7.5" fill="#1F2937">Q&amp;A enabled · §7.12</text>
+
+        <rect x="0" y="28" width="156" height="22" rx="6" fill="#fff" stroke="#E2E8F0"/>
+        <rect x="6" y="34" width="10" height="10" rx="2" fill="#16A34A"/>
+        <text x="22" y="42" font-family="Inter" font-size="7.5" fill="#1F2937">Designation footer · §7.23</text>
+        <rect x="160" y="28" width="160" height="22" rx="6" fill="#fff" stroke="#E2E8F0"/>
+        <rect x="166" y="34" width="10" height="10" rx="2" fill="#fff" stroke="#CBD5E1"/>
+        <text x="182" y="42" font-family="Inter" font-size="7.5" fill="#475569">MCC-restricted · §7.26 / §9.14</text>
+      </g>
+
+      <!-- preview pdf chip -->
+      <rect x="180" y="402" width="320" height="24" rx="6" fill="#E6ECFB" stroke="#C7D3F0"/>
+      <text x="190" y="418" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">Preview generated PDF with sample data</text>
+      <text x="494" y="418" text-anchor="end" font-family="Inter" font-size="11" fill="#1C3FA3">›</text>
+
+      <!-- RIGHT: rules pane -->
+      <rect x="510" y="74" width="210" height="366" fill="#fff" stroke="#E2E8F0"/>
+
+      <text x="524" y="90" font-family="Manrope" font-size="6.5" font-weight="800" fill="#DC2626" letter-spacing="0.5">CO-SIGN RULES · §7.15 + §7.21</text>
+
+      <rect x="518" y="98" width="194" height="40" rx="6" fill="#FEE2E2" stroke="#FECACA"/>
+      <text x="526" y="112" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">Amount &gt; ₹ 5 L · one level up</text>
+      <text x="526" y="122" font-family="Inter" font-size="6.5" fill="#DC2626">Block Lead → District Lead</text>
+      <text x="526" y="132" font-family="Inter" font-size="6.5" fill="#DC2626">District Lead → State Lead</text>
+
+      <rect x="518" y="142" width="194" height="32" rx="6" fill="#FEE2E2" stroke="#FECACA"/>
+      <text x="526" y="156" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">Scope mismatch · auto-cosigner</text>
+      <text x="526" y="166" font-family="Inter" font-size="6.5" fill="#DC2626">add Lead whose scope covers recipient</text>
+
+      <text x="524" y="194" font-family="Manrope" font-size="6.5" font-weight="800" fill="#B58610" letter-spacing="0.5">VOLUME CAPS · §7.17</text>
+      <g transform="translate(518,202)">
+        <rect x="0" y="0" width="194" height="24" rx="6" fill="#FFF5DC" stroke="#FBE7B0"/>
+        <text x="8" y="14" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">8 per day per Lead</text>
+        <text x="186" y="14" text-anchor="end" font-family="JetBrains Mono" font-size="7" fill="#B58610">cool-off 6h</text>
+
+        <rect x="0" y="28" width="194" height="24" rx="6" fill="#FFF5DC" stroke="#FBE7B0"/>
+        <text x="8" y="42" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">100 per template per org · 30d</text>
+        <text x="186" y="42" text-anchor="end" font-family="JetBrains Mono" font-size="7" fill="#B58610">62 used</text>
+
+        <rect x="0" y="56" width="194" height="24" rx="6" fill="#FFF5DC" stroke="#FBE7B0"/>
+        <text x="8" y="70" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">5L vendor without cosign · 1/yr</text>
+        <text x="186" y="70" text-anchor="end" font-family="JetBrains Mono" font-size="7" fill="#B58610">0 used</text>
+      </g>
+
+      <text x="524" y="306" font-family="Manrope" font-size="6.5" font-weight="800" fill="#7C3AED" letter-spacing="0.5">WING CO-SIGN · §7.25</text>
+      <rect x="518" y="312" width="194" height="40" rx="6" fill="#F5F3FF" stroke="#DDD6FE"/>
+      <text x="526" y="326" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">Wing letters &gt; District: cosign</text>
+      <text x="526" y="336" font-family="Inter" font-size="6.5" fill="#7C3AED">by Main party District President</text>
+      <text x="526" y="346" font-family="Inter" font-size="6.5" fill="#475569">preserves wing autonomy at Block- · adds main party check above</text>
+
+      <text x="524" y="374" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">VERSION HISTORY · §9.21</text>
+      <text x="524" y="388" font-family="Inter" font-size="7" fill="#1F2937">v4 · live · since 12 Apr 2026</text>
+      <text x="524" y="400" font-family="Inter" font-size="7" fill="#1F2937">v3 · added Q&amp;A toggle · 2 Mar</text>
+      <text x="524" y="412" font-family="Inter" font-size="7" fill="#1F2937">v2 · cosign threshold 5L · 1 Jan</text>
+      <text x="524" y="424" font-family="Inter" font-size="7" fill="#94A3B8">v1 · initial · 20 Nov 2025</text>
+    </svg>
+
+    <p class="body" style="margin-top:8pt;">Template authoring is where Top Leader (or org admin) defines the rules every issuer downstream must follow. Templates carry their body with merge fields, required field set, options (GSTIN attach, Q&amp;A enable, designation footer, MCC restriction), and — critically — cosign rules + volume caps. The right rail makes the authority constraints first-class: amount &gt; ₹5 L → one-level-up cosign; scope mismatch → auto-cosigner; 8 vendor letters per day per Lead with 6h cool-off. Wing variants (Mahila vendor auth, Yuva campaign) inherit body but carry distinct letterheads (§7.19) and wing co-sign rules (§7.25). Ad-hoc unit templates (Manifesto Cmt, Screening Cmt, Election Cell 2026) get unique letterheads (§7.24) during the unit's lifetime; after dissolution, letters issued under those templates remain valid with an archived-unit watermark. Version history (§9.21) preserves the rename + threshold-change trail.</p>
+    <div class="label">Interactions</div>
+    <ul>
+      <li>Click a template (left) → full editor opens; <em>+ New template</em> uses the body editor with starter merge fields</li>
+      <li>Click a merge field chip → defines field type (text · enum · amount · date · file) + validation rules; field becomes available in body via <code>{{name}}</code></li>
+      <li>Cosign rules → click to add additional thresholds (e.g., amount &gt; ₹10 L → two cosigners; scope = multi-district → State Lead cosign)</li>
+      <li>Volume caps → per-Lead daily, per-template monthly, special-rules (e.g., 5L-without-cosign annual override) — all configurable</li>
+      <li>Preview PDF → renders a sample letter with merge data; useful before publishing v5 of a template</li>
+    </ul>
+    <div class="label">Edge cases</div>
+    <ul>
+      <li>Publishing a new template version applies to <strong>new issuances only</strong>; existing letters remain on their original version (§9.21 rename preservation)</li>
+      <li>Wing variant changes are scoped to wing — Mahila template edit doesn't affect Main party templates</li>
+      <li>Ad-hoc unit template auto-dissolves with the unit; new issuance disabled but past letters remain valid with watermark</li>
+      <li>MCC-restricted toggle → at §6.26 + §7.26 evaluator, MCC window blocks compose; per-template granularity (some scheme templates yes, others no)</li>
+    </ul>
+  </div>
+
+  <div class="pagefoot"><span>§7 Approval Letters</span><span>11 &middot; Desktop · part 3</span></div>
+</section>
+
+<!-- ================== SECTION 4 · DESKTOP · PART 4 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 4 · Desktop · part 4 of 4</span><h2>Multi-recipient bulk issuance &middot; one letter, many workers</h2></div><div class="label">§7.5 + §7.4 + §7.21</div></div>
+  <div class="rule"></div>
+
+  <div class="desk-card">
+    <div class="top-row"><span class="cap">§7.5 · Multi-recipient &nbsp;+&nbsp; §7.4 · PDF gen &nbsp;+&nbsp; §7.21 · Co-sign batch</span><span class="label" style="color:var(--ink-3);">Lead · desktop · bulk D2D enrollment authorisations</span></div>
+    <h4>One letter body, 32 workers, 32 personalised PDFs · single cosign batch covers all</h4>
+
+    <svg viewBox="0 0 720 440" width="100%" style="max-width:540pt; filter:url(#browserShadow); display:block; margin:0 auto;">
+      <use href="#browserchrome"/>
+      <text x="360" y="20" text-anchor="middle" font-family="Inter" font-size="8" fill="#475569">app.ncpconnect.in/letters/issue/bulk</text>
+
+      <rect x="0" y="32" width="720" height="408" fill="#F8FAFC"/>
+
+      <!-- header -->
+      <rect x="0" y="32" width="720" height="42" fill="#fff" stroke="#E2E8F0"/>
+      <text x="14" y="50" font-family="Manrope" font-size="11" font-weight="800" fill="#0D2461">Bulk issue · D2D enrollment authorization</text>
+      <text x="14" y="62" font-family="Inter" font-size="7.5" fill="#475569">template v2 · 32 recipients selected · 1 cosign chain · est. 1m 12s generation</text>
+
+      <rect x="540" y="44" width="84" height="22" rx="11" fill="#fff" stroke="#CBD5E1"/>
+      <text x="582" y="58" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="700" fill="#475569">Save batch</text>
+      <rect x="628" y="44" width="80" height="22" rx="11" fill="#D4A017"/>
+      <text x="668" y="58" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="800" fill="#0D2461">Issue 32 →</text>
+
+      <!-- LEFT: recipient picker -->
+      <rect x="0" y="74" width="280" height="366" fill="#fff" stroke="#E2E8F0"/>
+      <text x="14" y="90" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">RECIPIENTS · 32 SELECTED</text>
+
+      <!-- search filter -->
+      <rect x="10" y="98" width="260" height="22" rx="11" fill="#F8FAFC" stroke="#CBD5E1"/>
+      <text x="18" y="112" font-family="Inter" font-size="7.5" fill="#94A3B8">⌕  filter workers · scope · wing · status</text>
+
+      <!-- predicate chip -->
+      <rect x="10" y="128" width="260" height="32" rx="6" fill="#E6ECFB" stroke="#C7D3F0"/>
+      <text x="18" y="141" font-family="Manrope" font-size="6.5" font-weight="800" fill="#1C3FA3" letter-spacing="0.5">PREDICATE · §2.17</text>
+      <text x="18" y="153" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">Booth Vols + Sakhis · Wakad + Aundh · active</text>
+
+      <!-- recipient rows -->
+      <g transform="translate(10,168)">
+        <rect x="0" y="0" width="260" height="22" rx="4" fill="#F8FAFC"/>
+        <rect x="6" y="6" width="10" height="10" rx="2" fill="#16A34A"/>
+        <text x="22" y="14" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Sakhi Priya · Wakad B-47</text>
+        <text x="254" y="14" text-anchor="end" font-family="Inter" font-size="6.5" fill="#94A3B8">primary</text>
+
+        <rect x="0" y="26" width="260" height="22" rx="4" fill="#fff"/>
+        <rect x="6" y="32" width="10" height="10" rx="2" fill="#16A34A"/>
+        <text x="22" y="40" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Sakhi Anita · Wakad B-48</text>
+        <text x="254" y="40" text-anchor="end" font-family="Inter" font-size="6.5" fill="#94A3B8">primary</text>
+
+        <rect x="0" y="52" width="260" height="22" rx="4" fill="#fff"/>
+        <rect x="6" y="58" width="10" height="10" rx="2" fill="#16A34A"/>
+        <text x="22" y="66" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Ravi Kumar · Wakad B-47</text>
+        <text x="254" y="66" text-anchor="end" font-family="Inter" font-size="6.5" fill="#94A3B8">Booth Pres</text>
+
+        <rect x="0" y="78" width="260" height="22" rx="4" fill="#fff"/>
+        <rect x="6" y="84" width="10" height="10" rx="2" fill="#16A34A"/>
+        <text x="22" y="92" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Suresh M · Aundh B-12</text>
+        <text x="254" y="92" text-anchor="end" font-family="Inter" font-size="6.5" fill="#94A3B8">primary</text>
+
+        <rect x="0" y="104" width="260" height="22" rx="4" fill="#FEF3C7"/>
+        <rect x="6" y="110" width="10" height="10" rx="2" fill="#D97706"/>
+        <text x="22" y="118" font-family="Inter" font-size="7.5" font-weight="700" fill="#B45309">Manoj T · Aundh B-15 · on leave</text>
+        <text x="254" y="118" text-anchor="end" font-family="Inter" font-size="6.5" fill="#B45309">→ Acting Asha</text>
+
+        <rect x="0" y="130" width="260" height="22" rx="4" fill="#fff"/>
+        <rect x="6" y="136" width="10" height="10" rx="2" fill="#16A34A"/>
+        <text x="22" y="144" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Lata K · Aundh B-12</text>
+        <text x="254" y="144" text-anchor="end" font-family="Inter" font-size="6.5" fill="#94A3B8">Mahila</text>
+
+        <text x="0" y="174" font-family="Inter" font-size="7" fill="#94A3B8">+ 26 more · all matching predicate · scope-cleared</text>
+      </g>
+
+      <text x="14" y="378" font-family="Manrope" font-size="6.5" font-weight="800" fill="#DC2626" letter-spacing="0.5">EXCLUDED · 2</text>
+      <text x="14" y="392" font-family="Inter" font-size="7" fill="#DC2626">Rohit J · on long-leave (no Acting yet)</text>
+      <text x="14" y="406" font-family="Inter" font-size="7" fill="#DC2626">Pradeep S · auto-paused (anomaly)</text>
+
+      <!-- CENTER + RIGHT: shared body + per-recipient PDF preview -->
+      <rect x="280" y="74" width="440" height="366" fill="#FFFFFF" stroke="#E2E8F0"/>
+
+      <!-- body shared block -->
+      <text x="294" y="90" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">SHARED BODY · ONE TEMPLATE INSTANCE</text>
+      <rect x="290" y="98" width="420" height="86" rx="6" fill="#F8FAFC" stroke="#E2E8F0"/>
+      <text x="300" y="114" font-family="Inter" font-size="8.5" fill="#1F2937">{{recipient_name}} is authorised to conduct</text>
+      <text x="300" y="126" font-family="Inter" font-size="8.5" fill="#1F2937">door-to-door enrollment activities in {{ward}} for</text>
+      <text x="300" y="138" font-family="Inter" font-size="8.5" fill="#1F2937">NCP Pune Rural District during the period</text>
+      <text x="300" y="150" font-family="Inter" font-size="8.5" fill="#1F2937">22 May to 5 June 2026.</text>
+      <text x="300" y="166" font-family="Inter" font-size="8.5" fill="#1F2937">Issued under Block Lead authority · scope: Haveli</text>
+      <text x="300" y="178" font-family="Inter" font-size="7" font-style="italic" fill="#7C3AED">{{recipient_name}}, {{ward}} merge from row</text>
+
+      <!-- cosign banner -->
+      <rect x="290" y="194" width="420" height="36" rx="8" fill="#FEE2E2" stroke="#FECACA"/>
+      <text x="300" y="208" font-family="Manrope" font-size="6.5" font-weight="800" fill="#DC2626" letter-spacing="0.5">CO-SIGN BATCH · §7.21</text>
+      <text x="300" y="220" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">Bulk &gt; 20 recipients → 1 cosign by Anil Patil covers all 32</text>
+      <text x="300" y="228" font-family="Inter" font-size="6.5" fill="#475569">batch hash signed once · individual PDFs derive from batch signature</text>
+
+      <!-- per-recipient PDF preview thumbnails -->
+      <text x="294" y="250" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">PER-RECIPIENT PDF · PREVIEW · 3 OF 32</text>
+
+      <g transform="translate(290,258)">
+        <!-- PDF thumb 1 -->
+        <rect x="0" y="0" width="130" height="120" rx="6" fill="#fff" stroke="#E2E8F0"/>
+        <rect x="6" y="6" width="118" height="14" rx="3" fill="#FFF5DC"/>
+        <text x="10" y="15" font-family="Manrope" font-size="6" font-weight="800" fill="#0D2461">NCP · Haveli Block</text>
+        <text x="10" y="34" font-family="Inter" font-size="6" fill="#0D2461">L-7501 · Sakhi Priya · Wakad B-47</text>
+        <rect x="10" y="42" width="110" height="2" fill="#E2E8F0"/>
+        <text x="10" y="56" font-family="Inter" font-size="6" fill="#475569">authorised D2D · 22 May–5 Jun</text>
+        <text x="10" y="68" font-family="Inter" font-size="6" fill="#475569">scope: Wakad Ward 47</text>
+        <rect x="86" y="78" width="34" height="34" fill="url(#qrPattern)"/>
+        <text x="10" y="92" font-family="Inter" font-size="5" fill="#94A3B8">Block Lead</text>
+        <text x="10" y="100" font-family="Inter" font-size="5" fill="#94A3B8">+ District cosign</text>
+        <text x="10" y="108" font-family="Inter" font-size="5" fill="#15803D">✓ tamper sig valid</text>
+
+        <!-- PDF thumb 2 -->
+        <rect x="142" y="0" width="130" height="120" rx="6" fill="#fff" stroke="#E2E8F0"/>
+        <rect x="148" y="6" width="118" height="14" rx="3" fill="#FFF5DC"/>
+        <text x="152" y="15" font-family="Manrope" font-size="6" font-weight="800" fill="#0D2461">NCP · Haveli Block</text>
+        <text x="152" y="34" font-family="Inter" font-size="6" fill="#0D2461">L-7502 · Sakhi Anita · Wakad B-48</text>
+        <rect x="152" y="42" width="110" height="2" fill="#E2E8F0"/>
+        <text x="152" y="56" font-family="Inter" font-size="6" fill="#475569">authorised D2D · 22 May–5 Jun</text>
+        <text x="152" y="68" font-family="Inter" font-size="6" fill="#475569">scope: Wakad Ward 48</text>
+        <rect x="228" y="78" width="34" height="34" fill="url(#qrPattern)"/>
+        <text x="152" y="92" font-family="Inter" font-size="5" fill="#94A3B8">Block Lead</text>
+        <text x="152" y="100" font-family="Inter" font-size="5" fill="#94A3B8">+ District cosign</text>
+        <text x="152" y="108" font-family="Inter" font-size="5" fill="#15803D">✓ tamper sig valid</text>
+
+        <!-- PDF thumb 3 -->
+        <rect x="284" y="0" width="130" height="120" rx="6" fill="#fff" stroke="#E2E8F0"/>
+        <rect x="290" y="6" width="118" height="14" rx="3" fill="#FFF5DC"/>
+        <text x="294" y="15" font-family="Manrope" font-size="6" font-weight="800" fill="#0D2461">NCP · Haveli Block</text>
+        <text x="294" y="34" font-family="Inter" font-size="6" fill="#0D2461">L-7503 · Ravi Kumar · Wakad B-47</text>
+        <rect x="294" y="42" width="110" height="2" fill="#E2E8F0"/>
+        <text x="294" y="56" font-family="Inter" font-size="6" fill="#475569">authorised D2D · 22 May–5 Jun</text>
+        <text x="294" y="68" font-family="Inter" font-size="6" fill="#475569">scope: Wakad Ward 47 · Booth 47</text>
+        <rect x="370" y="78" width="34" height="34" fill="url(#qrPattern)"/>
+        <text x="294" y="92" font-family="Inter" font-size="5" fill="#94A3B8">Block Lead</text>
+        <text x="294" y="100" font-family="Inter" font-size="5" fill="#94A3B8">+ District cosign</text>
+        <text x="294" y="108" font-family="Inter" font-size="5" fill="#15803D">✓ tamper sig valid</text>
+      </g>
+
+      <text x="294" y="396" font-family="Inter" font-size="7" fill="#94A3B8">+ 29 more PDFs · scroll · or batch-preview all</text>
+
+      <rect x="290" y="408" width="420" height="20" rx="6" fill="#E6ECFB" stroke="#C7D3F0"/>
+      <text x="298" y="421" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">Batch hash: 4f12...8c91 · §7.16 server-signed · 32 PDFs derive cryptographically</text>
+    </svg>
+
+    <p class="body" style="margin-top:8pt;">Bulk issuance is the desktop-primary path when the same authorisation must be issued to many workers simultaneously — D2D enrollment drives, polling-day deployment, padyatra volunteer authorisations. The recipient picker (left) uses the same §2.17 predicate engine §6 uses for audience builders; workers excluded for cause (on leave without Acting, auto-paused by anomaly) surface explicitly. Each recipient gets a <em>personalised PDF</em> with their name, scope, and ward merged in from the row — 32 unique L-IDs (L-7501 through L-7532). The cosign batch (§7.21) covers all 32 with one Anil Patil cosign; individually-derived PDFs share the batch's cryptographic chain (§7.16). Revoke at batch level pulls all 32; revoke at individual letter level pulls just that one.</p>
+    <div class="label">Interactions</div>
+    <ul>
+      <li>Recipient checkboxes are pre-selected by the predicate; uncheck individually to exclude</li>
+      <li>Click an excluded recipient → reason explained (on leave + no Acting, auto-paused, scope outside) with fix path</li>
+      <li>PDF thumbnails are pre-rendered with sample QRs; click any thumbnail to open full PDF preview in modal</li>
+      <li><em>Issue 32 →</em> kicks off generation pipeline: ~2s per PDF (parallelised), batch hash signed, push notifications fan out to 32 wallets</li>
+      <li>Batch-revoke option appears in the audit console once any letter from the batch is in the wild</li>
+    </ul>
+    <div class="label">Edge cases</div>
+    <ul>
+      <li>If batch exceeds per-template org cap (e.g., D2D auth at 100/30d) → soft-block with explanation; Top Leader override available</li>
+      <li>If a recipient's assignment changes between batch compose and generation (rare race) → that PDF gets a "see notes" footnote with new assignment</li>
+      <li>Cosign batch SLA: 30 min for batches &gt; 20 letters (vs 14 min for single letters); breach escalates to Top Leader</li>
+      <li>Bulk-revoke of a batch is a desktop-only path with PIN re-entry + reason category; individual PDFs marked REVOKED with batch reason inherited</li>
+    </ul>
+  </div>
+
+  <div class="pagefoot"><span>§7 Approval Letters</span><span>12 &middot; Desktop · part 4</span></div>
+</section>
+
+<!-- ================== SECTION 5 · CAPABILITY CATALOG ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 5</span><h2>Capability catalog · part 1</h2></div><div class="label">Templates · issuance · wallet · verification</div></div>
+  <div class="rule"></div>
+  <p class="lede">Every §7 capability in the spec, mapped to the screen in this file. The first 17 cover the base letter lifecycle from template to issuance to public verification to revoke. The next 9 (next page) cover the spine-aware extensions.</p>
+
+  <h3 style="margin-top:8pt;">Templates &amp; issuance · 7.1 – 7.5</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:5%;">#</th><th style="width:22%;">Capability</th><th>Detail</th><th style="width:22%;">Screen in this file</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">7.1</td><td><strong>Letter templates</strong></td><td>Rally permit · event approval · vendor authorization · campaign authorization · custom. Versioned per §9.21 rename audit. Per-template throttle and cosign rules.</td><td>S4 · Part 3 · template library + editor</td></tr>
+      <tr><td class="mono">7.2</td><td><strong>Issue a letter</strong></td><td>Pick template → fill purpose, recipients, validity, body → preview PDF → sign. Worker-initiated request flow lands here for Lead.</td><td>S3 · Part 2a · worker request · S3 · Part 2b · Lead issue</td></tr>
+      <tr><td class="mono">7.3</td><td><strong>Stored signature</strong></td><td>Captured once at profile setup (§0.13), auto-applied to issued letters. Re-capture from §9.4 settings.</td><td>S3 · Part 2b · stored sig banner · S3 · Part 1b sig area</td></tr>
+      <tr><td class="mono">7.4</td><td><strong>PDF generation</strong></td><td>A4 with letterhead, body, validity, issuer + designation + signature, QR, watermark. Sub-2s render. Bulk parallelised.</td><td>S3 · Part 1b · letter PDF · S4 · Part 1 · public PDF · S4 · Part 4 · thumbnails</td></tr>
+      <tr><td class="mono">7.5</td><td><strong>Multi-recipient</strong></td><td>One letter, many workers; each copy embeds recipient name + scope. Batch cosign covers all. Bulk-revoke at batch or letter level.</td><td>S4 · Part 4 · bulk issuance flow</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">Worker surface · 7.6 – 7.8</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:5%;">#</th><th style="width:22%;">Capability</th><th>Detail</th><th style="width:22%;">Screen in this file</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">7.6</td><td><strong>Worker wallet</strong></td><td>"My letters" — valid + expired collapsed, search by purpose / vendor / L-ID. Per-card validity countdown, scan count, status pill.</td><td>S3 · Part 1a · wallet</td></tr>
+      <tr><td class="mono">7.7</td><td><strong>Full-screen display mode</strong></td><td>Optimised for showing to vendors / officials. Brightness auto-max · large QR · validity countdown · server-signed watermark.</td><td>S3 · Part 1b · full-screen display</td></tr>
+      <tr><td class="mono">7.8</td><td><strong>Offline access</strong></td><td>Letters cached locally; QR still scannable when verifier is online. Cloud icon (☁) on wallet card indicates cached state.</td><td>S3 · Part 1a · cloud icon on card 2</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">Verification &amp; lifecycle · 7.9 – 7.14 · 7.16</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:5%;">#</th><th style="width:22%;">Capability</th><th>Detail</th><th>Screen in this file</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">7.9</td><td><strong>QR verification (public)</strong></td><td>Scan → public web page (no login) showing authenticity, validity, issuer, scope. Mobile-first; 3s load on 3G.</td><td>S4 · Part 1 · full public verify page</td></tr>
+      <tr><td class="mono">7.10</td><td><strong>Scan log</strong></td><td>Timestamp, coarse geo (city-level), device fingerprint hash — per scan. Visible in audit console + on verify page.</td><td>S4 · Part 1 · scan log right rail · S4 · Part 2 · drill into letter</td></tr>
+      <tr><td class="mono">7.11</td><td><strong>Revoke</strong></td><td>With reason → QR shows REVOKED → worker wallet shows banner. Past scans preserved. PIN re-entry required.</td><td>S3 · Part 3b · revoke flow</td></tr>
+      <tr><td class="mono">7.12</td><td><strong>Auto-expiry</strong></td><td>After valid_until; optional T-1 day reminder push to worker. Expired letters fall to wallet archive but remain queryable.</td><td>S3 · Part 1a · expires-in-3d card</td></tr>
+      <tr><td class="mono">7.13</td><td><strong>Re-issue</strong></td><td>"Re-issue with new dates" preserves history. Breadcrumb on new letter links to revoked predecessor.</td><td>S3 · Part 3b · revoke flow · re-issue toggle</td></tr>
+      <tr><td class="mono">7.14</td><td><strong>Issuance audit</strong></td><td>Compliance view, exportable; misuse pattern detection (geo-mismatch, velocity spike, designation forgery). Auto-pause on confirmed anomaly.</td><td>S4 · Part 2 · audit console + anomaly queue</td></tr>
+      <tr><td class="mono">7.16</td><td><strong>Tamper-evidence</strong></td><td>Server-signed PDF (SHA-256, NCPConnect-CA); verify page confirms on-paper content matches record. Screenshot-detection on verify.</td><td>S3 · Part 1b watermark · S4 · Part 1 verify chain · S4 · Part 4 batch hash</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">Authority controls · 7.15 · 7.17</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:5%;">#</th><th style="width:22%;">Capability</th><th>Detail</th><th>Screen in this file</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">7.15</td><td><strong>Approval chain (co-sign)</strong></td><td>High-sensitivity templates require co-sign from one level up. Configurable thresholds in template editor.</td><td>S3 · Part 3a · cosign queue · S4 · Part 3 · cosign rules pane</td></tr>
+      <tr><td class="mono">7.17</td><td><strong>Volume cap &amp; rate-limit</strong></td><td>Per-template throttle prevents misuse. Per-Lead daily cap with cool-off. Per-template-per-org monthly cap. Configurable special-rules.</td><td>S4 · Part 2 · per-template volume bars · S4 · Part 3 · cap config</td></tr>
+    </tbody>
+  </table>
+
+  <div class="pagefoot"><span>§7 Approval Letters</span><span>13 &middot; Capability catalog 1</span></div>
+</section>
+
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 5 (cont.)</span><h2>Capability catalog · part 2 · spine-aware</h2></div><div class="label">7.18 – 7.26</div></div>
+  <div class="rule"></div>
+  <p class="lede">Nine capabilities differentiate §7 from a generic digital-signature tool. Each reads a specific spine dimension to make authority structural rather than maintained-by-hand.</p>
+
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:5%;">#</th><th style="width:24%;">Capability</th><th>Detail</th><th style="width:22%;">Screen in this file</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">7.18</td><td><strong>Multi-assignment signing context</strong></td><td>Signer picks which active assignment they're signing under at issue time. Letterhead, designation footer, scope authority, cosign chain all derive from the picked assignment.</td><td>S3 · Part 2b · gold "Sign as" picker</td></tr>
+      <tr><td class="mono">7.19</td><td><strong>Wing-specific letterheads</strong></td><td>Mahila Aghadi letters carry Mahila letterhead variant. Yuva, IT Cell, Farmers Cell — each its own template, distinguishable on QR-verify.</td><td>S4 · Part 3 · wing variants list</td></tr>
+      <tr><td class="mono">7.20</td><td><strong>Scope-bounded letter authority</strong></td><td>Block Lead can only issue within their block's scope. Attempting to authorise vendor outside scope warns and requires cosigner with wider scope.</td><td>S3 · Part 2b · green scope check · S3 · Part 2a · routing card</td></tr>
+      <tr><td class="mono">7.21</td><td><strong>Co-sign chain follows role + scope hierarchy</strong></td><td>High-sensitivity auto-requires cosign from next level up in signer's chain. Can be in-line OR sequential per template. Scope mismatch adds scope-covering cosigner.</td><td>S3 · Part 2b · red cosign banner · S4 · Part 3 · cosign rules · S4 · Part 4 batch</td></tr>
+      <tr><td class="mono">7.22</td><td><strong>Acting-issued letters with attribution</strong></td><td>When Acting, letter shows "issued by [name], Acting [Role], for [Substantive name on leave]". Verify page honest about substitution.</td><td>Referenced in S3 · Part 2a routing edge case · S3 · Part 2b acting fallback</td></tr>
+      <tr><td class="mono">7.23</td><td><strong>External-designation footer</strong></td><td>When issuer holds elected position, letterhead optionally includes external designation as secondary signature line, giving civic weight beyond the party's.</td><td>S3 · Part 1b · Anil designation · S3 · Part 3a · toggle · S4 · Part 1 verify</td></tr>
+      <tr><td class="mono">7.24</td><td><strong>Ad-hoc unit letterhead</strong></td><td>Manifesto Cmt, Screening Cmt, Election Cell — each ad-hoc unit gets unique letterhead during its lifetime. Post-dissolution, letters remain valid with archived-unit watermark.</td><td>S4 · Part 3 · ad-hoc unit templates list</td></tr>
+      <tr><td class="mono">7.25</td><td><strong>Wing co-sign rules</strong></td><td>Mahila letters issued at District level can optionally require cosign from Main party District President — preserves wing autonomy while keeping main party in the loop.</td><td>S3 · Part 2b · §7.25 reference · S4 · Part 3 wing-cosign pane</td></tr>
+      <tr><td class="mono">7.26</td><td><strong>Designation-verified by external authority</strong></td><td>Public verify page optionally cross-links to official gazette / municipal corp directory confirming signer's external designation is current. Adds civic legitimacy.</td><td>S4 · Part 1 · "verify on PMC directory" link</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note" style="margin-top:14pt;"><strong>The spine reads happen at every issuance event</strong> — compose-time context pick, cosign-chain compute, scope check, MCC gate, designation footer toggle, archive watermark eval. Per evaluation: §7.18 assignment context → §7.19 wing letterhead routing → §7.20 scope verify → §7.21 cosign chain expand → §7.22 acting substitution → §7.23 designation overlay → §7.24 ad-hoc unit watermark → §7.25 wing co-sign rules → §7.26 external authority cross-link. Each evaluation writes one audit row referenced by template version + assignment snapshot + scope eval result, so years later "by what authority was this letter issued?" is a single SQL query against the §9.8 trail.</div>
+
+  <div class="pagefoot"><span>§7 Approval Letters</span><span>14 &middot; Capability catalog 2</span></div>
+</section>
+
+<!-- ================== SECTION 6 · PERMISSION MATRIX ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 6</span><h2>Permission matrix</h2></div><div class="label">Persona × §7 action</div></div>
+  <div class="rule"></div>
+  <p class="lede">Ground requests, holds, displays. Lead issues within scope, cosigns one level down, revokes own. Top Leader configures templates, caps, audit retention. Staff acts strictly via principal. Wing convenor issues under wing letterhead with wing-cosign rules. Public scans QR for verify — no auth required.</p>
+
+  <h3 style="margin-top:8pt;">Hold &amp; display &amp; request</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:30%;">Action</th><th class="center" style="width:10%;">Ground</th><th class="center" style="width:12%;">Lead</th><th class="center" style="width:12%;">Top Leader</th><th class="center" style="width:14%;">Staff (delegated)</th><th class="center" style="width:12%;">Wing convenor</th><th class="center" style="width:10%;">Public</th></tr></thead>
+    <tbody>
+      <tr><td>Hold + display issued letter (§7.6 + §7.7)</td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">via principal</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Request a letter (§7.2)</td><td class="center"><span class="pill ok">in-app</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill warn">rare · self-issues</span></td><td class="center"><span class="pill ok">via principal</span></td><td class="center"><span class="pill ok">wing scope</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Offline access (§7.8)</td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">via principal</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">Issue, sign, cosign</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:30%;">Action</th><th class="center" style="width:10%;">Ground</th><th class="center" style="width:12%;">Lead</th><th class="center" style="width:12%;">Top Leader</th><th class="center" style="width:14%;">Staff (delegated)</th><th class="center" style="width:12%;">Wing convenor</th><th class="center" style="width:10%;">Public</th></tr></thead>
+    <tbody>
+      <tr><td>Issue letter (§7.2 + §7.4)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">sub-tree</span></td><td class="center"><span class="pill ok">org</span></td><td class="center"><span class="pill ok">via principal</span></td><td class="center"><span class="pill ok">wing scope</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Pick signing assignment context (§7.18)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">own assignments</span></td><td class="center"><span class="pill ok">all own</span></td><td class="center"><span class="pill ok">principal's</span></td><td class="center"><span class="pill ok">wing assignments</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Bulk issuance · multi-recipient (§7.5)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">sub-tree</span></td><td class="center"><span class="pill ok">org</span></td><td class="center"><span class="pill ok">via principal</span></td><td class="center"><span class="pill ok">wing</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Co-sign high-sensitivity (§7.15)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">one level up · sub-tree</span></td><td class="center"><span class="pill ok">any</span></td><td class="center"><span class="pill warn">if delegated</span></td><td class="center"><span class="pill ok">wing chain</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Include external designation footer (§7.23)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">own designations</span></td><td class="center"><span class="pill ok">own</span></td><td class="center"><span class="pill warn">via principal · audited</span></td><td class="center"><span class="pill ok">wing's</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Revoke own letter (§7.11)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">own</span></td><td class="center"><span class="pill ok">org</span></td><td class="center"><span class="pill ok">via principal</span></td><td class="center"><span class="pill ok">own</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Revoke another's letter</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill warn">sub-tree · reason</span></td><td class="center"><span class="pill ok">org · reason</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill warn">wing · reason</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">Verify, audit, configure</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:30%;">Action</th><th class="center" style="width:10%;">Ground</th><th class="center" style="width:12%;">Lead</th><th class="center" style="width:12%;">Top Leader</th><th class="center" style="width:14%;">Staff (delegated)</th><th class="center" style="width:12%;">Wing convenor</th><th class="center" style="width:10%;">Public</th></tr></thead>
+    <tbody>
+      <tr><td>Public QR verify (§7.9)</td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">no auth</span></td></tr>
+      <tr><td>View own issuance audit (§7.14)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">own</span></td><td class="center"><span class="pill ok">org</span></td><td class="center"><span class="pill ok">principal's</span></td><td class="center"><span class="pill ok">wing</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Anomaly queue + auto-pause action (§7.14)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">org · Compliance</span></td><td class="center"><span class="pill warn">if granted</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Report misuse on verify page</td><td class="center"><span class="pill ok">via verify</span></td><td class="center"><span class="pill ok">via verify</span></td><td class="center"><span class="pill ok">via verify</span></td><td class="center"><span class="pill ok">via verify</span></td><td class="center"><span class="pill ok">via verify</span></td><td class="center"><span class="pill ok">anonymous</span></td></tr>
+      <tr><td>Configure templates (§7.1) + caps (§7.17)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill warn">wing-variant only</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Configure cosign rules (§7.21)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Org-wide audit log (§9.8)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">Compliance</span></td><td class="center"><span class="pill warn">if granted</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="pagefoot"><span>§7 Approval Letters</span><span>15 &middot; Permission matrix</span></div>
+</section>
+
+<!-- ================== SECTION 7 · HOW CONNECTS ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 7</span><h2>How §7 connects to the rest of the platform</h2></div><div class="label">Reads · writes · worked examples</div></div>
+  <div class="rule"></div>
+  <p class="lede">§7 is the authority-carrying feature: it reads the spine to determine who can sign what under which scope, and it writes back to almost every operational feature when a letter authorises real-world action — events get permits, vendors get auth, padyatras get route approvals, election cells get screening signatures.</p>
+
+  <div class="grid-2" style="margin-top:6pt;">
+    <div class="card tinted" style="padding:14pt 16pt;">
+      <h3 style="color:var(--gold-2); font-size:11pt;">§7 reads from…</h3>
+      <table style="margin-top:6pt;">
+        <thead><tr><th style="width:24%;">Source</th><th>What §7 needs</th></tr></thead>
+        <tbody>
+          <tr><td><strong>§2 Spine</strong></td><td>· §2.1 geography (scope check) · §2.3 roles (signing authority) · §2.4 wings (letterhead variant) · §2.5 multi-scope (cosigner search)<br/>· §2.6 acting status (§7.22 attribution)<br/>· §2.7 ad-hoc units (§7.24 letterhead lifecycle)<br/>· §2.13 external designations (§7.23 footer · §7.26 cross-link)<br/>· §2.17 routing rules (cosigner auto-pick)</td></tr>
+          <tr><td><strong>§0 Auth/Profile</strong></td><td>· §0.13 stored signature (§7.3 auto-apply)<br/>· §0.5 PIN (revoke re-auth)</td></tr>
+          <tr><td><strong>§1 Members</strong></td><td>· Person rows + active assignments (issuer eligibility, cosign chain)<br/>· §1.7 leave state (acting fallback for cosign)<br/>· §1.32 delegations (§7.25 staff-via-principal sign)<br/>· §1.34 delegation audit (aide-of audit-honesty)</td></tr>
+          <tr><td><strong>§9 Settings</strong></td><td>· §9.14 election calendar (MCC restrict templates)<br/>· §9.21 catalog versioning (template rename preservation)<br/>· §9.8 audit log governance (retention windows)</td></tr>
+          <tr><td><strong>External</strong></td><td>· Municipal directory APIs (§7.26 cross-link)<br/>· GSTIN lookup (vendor field auto-fetch)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card gold" style="padding:14pt 16pt;">
+      <h3 style="color:var(--navy); font-size:11pt;">§7 writes to…</h3>
+      <table style="margin-top:6pt;">
+        <thead><tr><th style="width:24%;">Destination</th><th>What §7 produces</th></tr></thead>
+        <tbody>
+          <tr><td><strong>§8 Events</strong></td><td>· Event permits attached to event records (§8.6)<br/>· Vendor authorizations linked to event vendor list (§8.7)<br/>· Revoke ripples to event log with rationale</td></tr>
+          <tr><td><strong>§6 Announcements</strong></td><td>· Letters attachable to rally announcements as permit proof<br/>· Revoke can trigger announcement-recall when event-critical</td></tr>
+          <tr><td><strong>§5 Chat</strong></td><td>· "Compose &amp; send letter" can post system-message in related unit group<br/>· DM thread for cosign queries / clarifications</td></tr>
+          <tr><td><strong>§4 Tasks</strong></td><td>· Cosign requests appear as inbox items + push notifications<br/>· Bulk-issue can spawn distribution tasks for printed-copy delivery</td></tr>
+          <tr><td><strong>§3 Grievance</strong></td><td>· Misuse reports from public verify (§7.14) can spawn §3 confidential disciplinary tickets</td></tr>
+          <tr><td><strong>§9 Audit</strong></td><td>· Append-only · hash-chained · weekly notarised<br/>· Per-letter trail: compose, sign, cosign, revoke, every scan event<br/>· Aide-of (§1.34) preserved for years-later forensic queries</td></tr>
+          <tr><td><strong>§10 Voter ops</strong></td><td>· Election-day worker authorisations issued in bulk for poll-day team<br/>· Ad-hoc Election-Day Team letterheads (§7.24)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h3 style="margin-top:14pt;">Two worked examples</h3>
+  <div class="rule"></div>
+  <div class="card" style="padding:12pt 14pt; margin-top:6pt;">
+    <h4>Example 1 — Worker requests vendor auth; Lead issues with co-sign chain; vendor scans QR before delivering banners; misuse-detection clears</h4>
+    <p class="micro" style="margin-top:4pt;">22 May 11:04 AM, Ravi (Booth President Wakad) requests a vendor authorization for Bharat Banners (₹6.2 L, 1 June rally). The request lands in Sunita's (Block Lead Haveli) cosign queue. She opens, sees Ravi's request, picks her "Block Lead Haveli" signing assignment (§7.18 — over the alternate Mahila Cmt Member option). Scope check (§7.20) clears: Wakad B-47 in Haveli sub-tree. Amount &gt; ₹5 L triggers cosign (§7.21); Anil Patil (District Lead) gets pushed for cosign. 11:22 AM Sunita signs; 11:40 AM Anil cosigns and toggles his external designation (§7.23, Nagar Sevak Ward 7 PMC) onto the footer. PDF generates (§7.4) with both signatures + QR + watermark; lands in Ravi's wallet (§7.6) at 11:42 AM. 11:43 AM Ravi opens full-screen display (§7.7), brightness maxes, shows the vendor's account manager. Vendor scans QR; public verify page (§7.9) loads in 2.8s, green VALID + both signatures + PMC directory cross-link (§7.26) confirming Anil's Nagar Sevak status. Vendor confirms delivery slot for 31 May setup. 22 May 6:08 PM and 23 May 10:05 AM the letter is scanned again (vendor's logistics manager, printer for label verification); §7.10 records both with coarse geo (Wakad, Pune). §7.14 anomaly detector evaluates each scan against scope; all within Pune, no anomaly. <strong>Touch-points:</strong> §7.2 → §7.18 → §7.20 → §7.21 → §7.3 → §7.23 → §7.4 → §7.16 → §7.6 → §7.7 → §7.9 → §7.10 → §7.14 → §7.26 → §9.8. <strong>Audit:</strong> 1 request + 1 sign + 1 cosign + 6 scan rows + 1 anomaly-cleared decision = 10 rows, plus the cryptographic chain on the PDF.</p>
+  </div>
+  <div class="card" style="padding:12pt 14pt; margin-top:10pt;">
+    <h4>Example 2 — Anomaly detector catches a forged-scope rally permit being scanned in 4 cities; auto-pauses the issuer; Compliance reviews; lessons feed template update</h4>
+    <p class="micro" style="margin-top:4pt;">17 May, Vaibhav (Block Lead Mulshi) issues L-7211, a rally permit for Mulshi. Over the next 3 days, §7.10 records 8 scans across 4 cities (Pune, Mumbai, Nashik, Aurangabad). §7.14 misuse detector flags <em>GEO-MISMATCH</em>: rally permit template's scope is single-block but scan log shows multi-city pattern. Auto-action: Vaibhav's issuer privileges pause (§7.17 cool-off) — he cannot issue new letters until Compliance review. 17 May 14:42 IST the audit console (S4 · Part 2) shows the anomaly at the top. Compliance officer drills into L-7211; full scan log shows 4 of the 8 scans came from devices outside any reasonable rally-permit use case. They contact Vaibhav; turns out he had shared the QR image on a public WhatsApp group thinking it was "just informational". Letter is revoked (§7.11) with reason category <em>Suspected misuse</em>; re-issue toggle on (§7.13) with new audience-restricted scope. Template editor (S4 · Part 3) is updated: rally-permit template now carries an explicit do-not-share-publicly warning at compose time. Vaibhav's pause lifts after the review + a refresher training. Per-issuer health card (S4 · Part 2) reflects: 14 issued, 3 revoke, 62% pass-rate — visible to Top Leader. <strong>Touch-points:</strong> §7.10 → §7.14 → §7.17 → §7.11 → §7.13 → §7.1 (template update) → §7.14 (issuer-health row). <strong>Critical property:</strong> the anomaly detector caught what a human reviewer could not have caught in real time, and the auto-pause prevented further misuse before Compliance could investigate.</p>
+  </div>
+
+  <div class="note" style="margin-top:14pt;"><strong>The §7 connective property.</strong> Other features <em>describe</em> what the party intends to do; §7 is what makes that intent <em>legally and operationally enforceable in the world</em>. A rally that has §7 permits attached can be defended to police; a vendor that has §7 authorisation can be paid through party finance; an Election Cell with §7-issued screening letters can stake election-ticket nominations under audit. Without §7, every interaction with external parties is a "trust me" interaction; with §7, it is a "scan this and verify" interaction. The 3-second public verify page is the wedge — it costs the party nothing once built, costs the verifier nothing forever, and forecloses entire categories of misuse that paper letters made possible.</div>
+
+  <div class="pagefoot"><span>§7 Approval Letters</span><span>16 &middot; How this connects</span></div>
+</section>
+
+<!-- ================== SECTION 8 · EDGE CASES &amp; SCENARIOS ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 8</span><h2>Edge cases &amp; scenarios</h2></div><div class="label">Audit against themes A–F</div></div>
+  <div class="rule"></div>
+  <p class="lede">Scenarios pulled from <code>NCPConnect_Hierarchy_Scenarios.html</code> plus operational edges raised during the §7 spec pass. <span class="pill ok">✓ covered</span> · <span class="pill warn">◐ partial</span> · <span class="pill bad">✗ gap</span>.</p>
+
+  <h3 style="margin-top:12pt;">A · Lifecycle of person &amp; position</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §7 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">A.1</td><td>Issuer's term ends mid-letter validity</td><td>Letter remains valid until valid_until — authority was conferred at the moment of issuance and the §7.18 assignment context is captured. New requests from same person require current assignment. Verify page shows historical "Issued by [name], [Role] (term ended [date])" annotation if scanned post-term.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">A.6</td><td>Issuer on personal leave mid-cosign queue</td><td>§7.22 + §5.24 acting handoff. Acting Lead receives pending cosigns; letters cosigned by Acting show "Acting [Name] for [Substantive on leave]" on verify page. On return, substantive holder sees historical letters in their issuance audit.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">A.7</td><td>Issuer dies / hard-deactivates after issuing</td><td>Past letters remain valid through validity_until. New requests routed to successor or escalated to next level. Audit row notes "issuer deactivated [date]" on the letter's history; verify page remains honest.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">A.13</td><td>Acting Head fills in for cosign</td><td>§7.22 acting attribution. Cosign goes to Acting; verify page shows both signatures with Acting annotation. Substantive returns → in-flight cosign queue transfers; audit records both.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">A.19</td><td>Anti-defection · issuer crosses to rival party</td><td>§1.7 hard deactivation. All future letter requests blocked for that person. Past letters remain valid until expiry — they were issued under valid party authority at that moment. Letter history annotated; revoke option remains available to successor Lead.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">B · Special unit types &amp; ad-hoc</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §7 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">B.4</td><td>Disciplinary committee letters · confidential</td><td>Confidential templates (§7.24 ad-hoc unit letterheads) carry restricted access; recipient list hidden from sub-tree audits. Public verify still functions but issuer details show only "Disciplinary Committee" without individual member identities.</td><td class="center"><span class="pill warn">◐ verify-page redaction UX pending</span></td></tr>
+      <tr><td class="mono">B.6</td><td>Election-Day Team letterheads (poll day)</td><td>§7.24 ad-hoc unit letterhead spins up at EDT creation; bulk-issue (§7.5) per booth volunteer. Auto-archive at EDT dissolution; letters remain valid through poll-day expiry with archived-unit watermark.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">B.7</td><td>Padyatra · multi-day, multi-location letters</td><td>Padyatra ad-hoc unit owns letterhead; per-leg permits issued sequentially. Location-stamped scans (§7.10) reveal padyatra movement. Bulk-revoke option for full padyatra cancellation.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">B.9</td><td>Membership drive · bulk D2D enrollment letters</td><td>§7.5 + §7.24 fully covered. Drive ad-hoc unit issues per-worker authorisation; bulk cosign by drive convenor; auto-archive on drive close; per-worker per-ward scope.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">B.10</td><td>Screening committee · candidate-screening letters</td><td>§7.24 Screening Cmt letterhead with §7.25 wing co-sign rules. Output letters used for ticket-distribution decisions. Confidential within committee.</td><td class="center"><span class="pill warn">◐ ticket-distribution integration pending</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">C · Time, history &amp; election cycle</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §7 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">C.4</td><td>As-of-date letter audit replay</td><td>§9.17 time-travel + §9.21 catalog versioning. Auditor reconstructs which template version + assignment + scope was in effect at issuance date. Verify page renders letter in its v-at-issuance form even if template has moved on.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">C.6</td><td>MCC mode — restricted templates blocked</td><td>§7.26 + §9.14 election calendar. Scheme-launch + foundation-stone templates disable during MCC window. Existing letters issued pre-MCC remain valid; new requests are blocked at compose.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">C.1</td><td>External designation term-end mid-letter</td><td>§7.26 cross-link catches term-end at verify time. Past valid scans preserved; future scans show "designation expired [date] — letter authority still party-side valid" annotation.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">D · Geography &amp; structural changes</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §7 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">D.1</td><td>Ward delimitation between issue and scan</td><td>Letter's scope is captured at issuance against the geography master version then live. §9.10 refresh updates geography but past letters retain original scope label; verify page renders with as-of-issue scope.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">D.4</td><td>District bifurcation mid-letter validity</td><td>Letter's scope preserves old district name + adds "(now [new district name])" annotation on verify page. Successor District Lead inherits revoke authority.</td><td class="center"><span class="pill warn">◐ successor revoke UX pending</span></td></tr>
+      <tr><td class="mono">D.8</td><td>Wing dissolution between issue and scan</td><td>Wing letterheads (§7.19) and wing co-sign rules (§7.25) frozen at issuance. Past wing-issued letters remain valid with "wing dissolved [date]" annotation. New issuance under dissolved wing blocked.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">D.2</td><td>Multi-scope leader issues letter covering 2 states</td><td>§7.20 scope is captured as scope-set (e.g., "Maharashtra + Goa state coverage"); cosign required from any leader covering the multi-state intersection. Verify page shows full scope-set.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">E + F · Operational &amp; integrity</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §7 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">E.1</td><td>Internal-elections committee pulls letter audit</td><td>§9.8 hash-chained export. Per-letter: composer (incl. aide-of), assignment context, cosign chain, every scan event, revoke history. Notarised PDF + CSV. Per-issuer health summaries.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">E.2</td><td>"Show us all rally permits issued in MH last quarter"</td><td>Audit console (S4 · Part 2) filterable query → CSV export. Per-letter trail with template version, scope, validity, scan-count, status. Compliance-friendly.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">F.1</td><td>Compromised phone → unauthorized signing</td><td>§9.4 active-sessions remote-revoke. Letter signing requires stored sig + active session; bio-unlock required for cosign on configured orgs. Anomaly detector (§7.14) catches velocity spikes from unfamiliar devices.</td><td class="center"><span class="pill warn">◐ device-attest v2 pending</span></td></tr>
+      <tr><td class="mono">F.2</td><td>Forged signature image inserted into a fake PDF</td><td>§7.16 server-signed PDF + §7.9 verify page hash check detect forgery. Verify page returns red "tamper-check FAILED · PDF does not match server record" + auto-Compliance alert.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">F.3</td><td>Letter shared publicly on WhatsApp — geo-mismatch</td><td>§7.14 anomaly detector (worked example 2 in §7). Multi-city scan pattern auto-pauses issuer; revoke + re-issue path with audience-restricted scope.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">F.4</td><td>QR scraped + reproduced on counterfeit paper</td><td>§7.9 verify page is the trust surface, not the paper. Counterfeit paper with valid QR → verify shows the real letter (counterfeit body is moot). Recipients trained to verify body against on-screen rendering.</td><td class="center"><span class="pill warn">◐ recipient-training material pending</span></td></tr>
+      <tr><td class="mono">F.5</td><td>External designation forgery (claim Nagar Sevak when not)</td><td>§7.26 cross-link to municipal directory catches forgery at verify time. Future verify shows amber "external designation cannot be confirmed" warning. Audit alert to Compliance.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">F.7</td><td>Stealth audit by Top Leader</td><td>Per-issuer audit views are author-visible by default; org-wide is Top Leader + Compliance with audit row written per query. Stealth-flag (no audit row) policy gap mirrors §5 + §6.</td><td class="center"><span class="pill bad">✗ policy gap</span></td></tr>
+      <tr><td class="mono">F.9</td><td>Audit-log immutability</td><td>§9.8 SHA-256 hash-chained, weekly notarised. Letter cryptographic chain (§7.16) participates in the same trail. DPDP 5-year minimum + indefinite for critical events (issuance, revoke).</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">F.10</td><td>Public verify page DDoS or scan-log enumeration</td><td>Verify endpoint rate-limited per IP; scan log shows only the last 6 scans (paginated for issuer). Enumeration attempts trigger Compliance alert.</td><td class="center"><span class="pill warn">◐ DDoS mitigation v2 pending</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="grid-3" style="margin-top:14pt;">
+    <div class="card green">
+      <h4>Coverage summary</h4>
+      <p class="micro" style="margin-top:4pt;"><strong>18 covered</strong> · <strong>5 partial</strong> · <strong>1 policy gap</strong> (F.7 stealth audit — mirrors §5/§6 stealth-observation gap; design has not approved invisible audit observation).</p>
+    </div>
+    <div class="card amber">
+      <h4>Must-decide items</h4>
+      <p class="micro" style="margin-top:4pt;">1) Stealth audit (F.7) — allow at all? &nbsp; 2) Successor revoke UX after district bifurcation (D.4). &nbsp; 3) Verify-page redaction for confidential committee letters (B.4). &nbsp; 4) Recipient-training material for counterfeit-paper case (F.4). &nbsp; 5) Screening committee ticket-distribution integration (B.10).</p>
+    </div>
+    <div class="card red">
+      <h4>Cross-feature dependencies</h4>
+      <p class="micro" style="margin-top:4pt;">§7 partials depend on: §1 device-attestation v2 (compromised phone case), §9 audit-log governance for redaction policies, §9.14 election calendar for MCC template gating, external municipal-directory APIs for §7.26 cross-link reliability.</p>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§7 Approval Letters</span><span>17 &middot; Edge cases &amp; scenarios</span></div>
+</section>
+
+<!-- ================== APPENDIX · END NOTE ================== -->
+<section class="page pad" style="background:#0D2461; color:#fff; min-height:265mm;">
+  <div style="padding:14mm 8mm 0;">
+  <span class="eyebrow" style="color:var(--gold-bg);">End of §7</span>
+  <h2 style="color:#fff; font-size:24pt; margin-top:6pt; max-width:170mm;">A vendor scans a QR. Three seconds later, they know.</h2>
+  <h2 style="color:var(--gold-bg); font-size:18pt; margin-top:4pt; max-width:170mm; font-weight:600;">Party authority, made verifiable in the world.</h2>
+  <div class="rule" style="background:var(--gold); margin-top:10pt;"></div>
+  <p style="font-size:11pt; line-height:1.6; color:#E6ECFB; max-width:170mm; margin-top:14pt;">
+    §3 routed; §4 produced work; §5 conversed; §6 broadcast with proof of delivery; §7 has now turned the §2 spine into <em>verifiable, scope-bounded, tamper-evident artefacts of party authority</em>. A worker in front of a vendor no longer says "trust me"; they say "scan this". The vendor sees the issuer, the scope, the validity, the cryptographic chain, optionally the cosigner's civic title cross-linked to the municipal directory. The 3-second public verify page costs the party nothing once built and the vendor nothing forever — the asymmetry that makes the artefact actually useful at the margin. Misuse is caught by scope checks at issue-time, cap throttles at the rate level, anomaly detectors at the scan-log level. Revoke pulls letters back from the world honestly. Acting holders sign with attribution. Wings keep their letterheads. Ad-hoc units like Election Cells get unique letterheads that archive cleanly. Every letter writes to an audit chain that survives leadership transitions and ECI reviews alike.
+  </p>
+  <p style="font-size:11pt; line-height:1.6; color:#E6ECFB; max-width:170mm; margin-top:10pt;">
+    Next: <strong style="color:#FBE7B0;">§8 Event Management</strong> takes everything built so far and orchestrates it for the events the party actually runs — rallies, padyatras, public meetings, training camps, fundraisers, election rallies. One Event entity wires together the §7 permits, the §4 volunteer tasks, the §6 outreach broadcasts, the §5 day-of coordination chats, the §3 live issue reporter, and the §10 election-day connections. 42 screens; the pre-during-post phases of every event; the day-of control room; the post-event ROI report. Where §7 carried authority into the world, §8 deploys the operational machinery to make events happen at the scale the party needs.
+  </p>
+
+  <div style="margin-top:24pt; display:flex; gap:14pt; flex-wrap:wrap;">
+    <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); border-radius:10pt; padding:14pt; min-width:200pt;">
+      <div style="font-family:'Manrope'; font-size:8pt; color:var(--gold-bg); letter-spacing:0.14em; font-weight:700;">JUST BUILT</div>
+      <div style="font-family:'Manrope'; font-size:14pt; font-weight:700; color:#fff; margin-top:4pt;">leader-07-letters.html</div>
+      <div style="font-size:9pt; color:#cdd6f4; margin-top:3pt;">38 screens · 26 capabilities · mobile + desktop + public verify · v2 layout</div>
+    </div>
+    <div style="background:rgba(212,160,23,0.18); border:1px solid var(--gold); border-radius:10pt; padding:14pt; min-width:200pt;">
+      <div style="font-family:'Manrope'; font-size:8pt; color:var(--gold-bg); letter-spacing:0.14em; font-weight:700;">UP NEXT</div>
+      <div style="font-family:'Manrope'; font-size:14pt; font-weight:700; color:#fff; margin-top:4pt;">leader-08-events.html</div>
+      <div style="font-size:9pt; color:#cdd6f4; margin-top:3pt;">42 screens · 3 phases · day-of control room · ROI report · multi-event dashboard</div>
+    </div>
+  </div>
+
+  <p style="font-size:8.5pt; color:#94A3B8; margin-top:48pt; max-width:170mm;">NCPConnect &middot; §7 Approval Letters &middot; per-feature walkthrough &middot; v2 layout &middot; 2026-05-22 &middot; build queue 8 / 20.</p>
+  </div>
+</section>
+
+</body>
+</html>

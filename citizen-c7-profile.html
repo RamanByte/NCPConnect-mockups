@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NCPConnect — §C7 Profile · Citizen App · Feature Walkthrough</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+  :root{
+    --navy:#0D2461; --navy-2:#1C3FA3; --navy-3:#3358C9;
+    --gold:#D4A017; --gold-2:#B58610; --gold-bg:#FBE7B0; --gold-soft:#FFF5DC;
+    --green:#16A34A; --green-bg:#DCFCE7; --green-soft:#F0FDF4;
+    --amber:#D97706; --amber-bg:#FEF3C7; --amber-soft:#FFFBEB;
+    --red:#DC2626; --red-bg:#FEE2E2; --red-soft:#FEF2F2;
+    --teal:#0E7490; --teal-bg:#CFFAFE; --teal-soft:#ECFEFF;
+    --purple:#7C3AED; --purple-bg:#EDE9FE; --purple-soft:#F5F3FF;
+    --ink:#0B1220; --ink-2:#1F2937; --ink-3:#475569; --ink-4:#94A3B8;
+    --n0:#FFFFFF; --n50:#F8FAFC; --n100:#F1F5F9; --n200:#E2E8F0; --n300:#CBD5E1;
+  }
+  @page { size: A4; margin: 14mm 12mm; }
+  * { box-sizing: border-box; }
+  html,body{ margin:0; padding:0; color:var(--ink); font-family:'Inter',-apple-system,system-ui,sans-serif; font-size:10pt; line-height:1.5; }
+  h1,h2,h3,h4{ font-family:'Manrope',Inter,sans-serif; color:var(--navy); margin:0; letter-spacing:-0.01em; }
+  h1{ font-size:28pt; font-weight:800; line-height:1.1; }
+  h2{ font-size:18pt; font-weight:700; line-height:1.15; margin-bottom:5pt; }
+  h3{ font-size:12pt; font-weight:700; margin-bottom:4pt; }
+  h4{ font-size:11.5pt; font-weight:700; margin-bottom:3pt; color:var(--ink); }
+  p{ margin:0 0 7pt; }
+  strong{ font-weight:600; color:var(--ink); }
+  em{ color:var(--ink-2); font-style:normal; font-weight:500; }
+  code{ font-family:'JetBrains Mono',monospace; font-size:0.88em; background:var(--n100); padding:1px 5px; border-radius:4px; color:var(--navy); }
+  kbd{ font-family:'JetBrains Mono',monospace; font-size:0.85em; background:#fff; border:1px solid var(--n300); border-bottom-width:2px; padding:0px 5px; border-radius:4px; color:var(--ink-2); }
+  ul{ margin:4pt 0 6pt; padding-left:14pt; }
+  ul li{ margin:1pt 0; font-size:9pt; line-height:1.45; }
+  .page{ page-break-after:always; padding:0; min-height:265mm; }
+  .page:last-child{ page-break-after:auto; }
+  .pad{ padding:16mm 8mm 0; }
+  .eyebrow{ font-family:'Manrope',sans-serif; font-size:8.5pt; font-weight:700; text-transform:uppercase; letter-spacing:0.16em; color:var(--gold-2); }
+  .lede{ font-size:11.5pt; line-height:1.5; color:var(--ink-2); font-weight:500; margin:5pt 0 12pt; }
+  .micro{ font-size:8.5pt; color:var(--ink-3); line-height:1.5; }
+  .tiny{ font-size:7.5pt; color:var(--ink-3); }
+  .rule{ height:3px; width:48px; background:var(--gold); border-radius:2px; margin:5pt 0 12pt; }
+  .cover{ height:268mm; background:linear-gradient(160deg,#0D2461 0%,#1C3FA3 55%,#3358C9 100%); color:#fff; padding:30mm 22mm 22mm; position:relative; overflow:hidden; }
+  .cover h1{ color:#fff; font-size:46pt; line-height:1.0; max-width:175mm; }
+  .cover h2{ color:#fff; font-size:20pt; font-weight:600; margin-top:6mm; max-width:170mm; line-height:1.2; }
+  .cover .sub{ font-size:12pt; color:#fff; margin-top:8mm; max-width:170mm; font-weight:500; line-height:1.55; opacity:0.95; }
+  .cover .badge{ display:inline-block; padding:5px 12px; background:rgba(255,255,255,0.18); border:1px solid #fff; color:#fff; border-radius:999px; font-family:'Manrope',sans-serif; font-weight:700; font-size:9pt; text-transform:uppercase; letter-spacing:0.12em; }
+  .cover .meta{ position:absolute; left:22mm; right:22mm; bottom:18mm; display:flex; justify-content:space-between; align-items:flex-end; color:#fff; font-size:9.5pt; opacity:0.9; }
+  .cover .grid-bg{ position:absolute; inset:0; opacity:0.05; background-image: linear-gradient(white 1px, transparent 1px), linear-gradient(90deg, white 1px, transparent 1px); background-size:24px 24px; }
+  .cover .star{ position:absolute; right:-60mm; top:-40mm; width:200mm; height:200mm; border-radius:50%; background:radial-gradient(circle at 30% 30%, rgba(212,160,23,0.35), transparent 60%); }
+  .cover-stat{ display:flex; gap:22pt; margin-top:14mm; flex-wrap:wrap; }
+  .cover-stat .tile{ background:rgba(255,255,255,0.10); border:1px solid rgba(255,255,255,0.20); border-radius:10pt; padding:9pt 12pt; min-width:36mm; }
+  .cover-stat .n{ font-family:'Manrope',sans-serif; font-weight:800; font-size:24pt; color:#FBE7B0; line-height:1; }
+  .cover-stat .l{ font-size:9pt; color:#fff; opacity:0.86; margin-top:4pt; font-weight:500; text-transform:uppercase; letter-spacing:0.08em; }
+  .cover-chips{ margin-top:12mm; display:flex; gap:8pt; flex-wrap:wrap; }
+  .cover-chip{ padding:5px 11px; background:rgba(251,231,176,0.16); border:1px solid rgba(251,231,176,0.45); color:#FBE7B0; border-radius:999px; font-family:'Manrope',sans-serif; font-weight:600; font-size:9pt; }
+  .section-head{ display:flex; justify-content:space-between; align-items:flex-end; gap:10pt; }
+  .section-head .label{ font-family:'Manrope',sans-serif; font-size:8pt; font-weight:700; text-transform:uppercase; letter-spacing:0.14em; color:var(--ink-4); }
+  .pagefoot{ margin-top:10pt; padding-top:6pt; border-top:1px solid var(--n200); display:flex; justify-content:space-between; color:var(--ink-4); font-family:'Manrope',sans-serif; font-size:7.5pt; font-weight:700; text-transform:uppercase; letter-spacing:0.12em; }
+  .two-col{ display:grid; grid-template-columns:1fr 1fr; gap:12pt; }
+  .three-col{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:10pt; }
+  .card{ background:#fff; border:1px solid var(--n200); border-radius:10pt; padding:11pt 13pt; }
+  .card .kicker{ font-family:'Manrope',sans-serif; font-size:8.5pt; font-weight:700; text-transform:uppercase; letter-spacing:0.12em; color:var(--gold-2); margin-bottom:5pt; }
+  table{ border-collapse:collapse; width:100%; font-size:8.5pt; margin-top:5pt; }
+  th,td{ text-align:left; padding:6pt 8pt; border-bottom:1px solid var(--n200); vertical-align:top; line-height:1.4; }
+  th{ background:var(--n50); font-family:'Manrope',sans-serif; font-weight:700; color:var(--navy); font-size:8pt; text-transform:uppercase; letter-spacing:0.06em; }
+  .screen-card{ display:grid; grid-template-columns:280pt 1fr; gap:16pt; margin:8pt 0 12pt; padding:11pt; background:var(--n50); border:1px solid var(--n200); border-radius:12pt; align-items:start; }
+  .screen-card .screen-svg{ background:#fff; border-radius:18pt; box-shadow:0 1px 3px rgba(13,36,97,0.06); padding:8pt; }
+  .screen-card .screen-svg svg{ width:100%; height:auto; display:block; }
+  .screen-card .screen-desc{ padding-top:2pt; }
+  .screen-card .screen-tag{ display:inline-block; padding:3px 8px; background:var(--navy); color:#fff; border-radius:999px; font-family:'Manrope',sans-serif; font-weight:700; font-size:7.5pt; text-transform:uppercase; letter-spacing:0.1em; margin-bottom:5pt; }
+  .screen-card h3{ font-size:13pt; margin-top:3pt; margin-bottom:5pt; }
+  .screen-card .screen-desc p{ font-size:9.5pt; line-height:1.5; margin-bottom:6pt; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute;" aria-hidden="true">
+  <defs>
+    <symbol id="statusbar" viewBox="0 0 280 38">
+      <rect x="0" y="0" width="280" height="38" fill="transparent"/>
+      <text x="22" y="22" font-family="Inter" font-size="9" font-weight="700" fill="#0B1220">9:41</text>
+      <circle cx="218" cy="20" r="2.6" fill="#0B1220"/>
+      <circle cx="228" cy="20" r="2.6" fill="#0B1220"/>
+      <circle cx="238" cy="20" r="2.6" fill="#0B1220"/>
+      <rect x="246" y="14" width="18" height="10" rx="2.5" fill="none" stroke="#0B1220" stroke-width="1.1"/>
+      <rect x="248" y="16" width="13" height="6" rx="1" fill="#0B1220"/>
+    </symbol>
+    <marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,1 L8,4.5 L0,8 Z" fill="#94A3B8"/></marker>
+    <marker id="ahg" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,1 L8,4.5 L0,8 Z" fill="#D4A017"/></marker>
+    <linearGradient id="navyGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1C3FA3"/><stop offset="100%" stop-color="#0D2461"/></linearGradient>
+  </defs>
+</svg>
+
+<!-- ================== COVER ================== -->
+<section class="cover">
+  <div class="grid-bg"></div>
+  <div class="star"></div>
+  <span class="badge">Citizen App &middot; §C7 &middot; 8 of 8 features</span>
+  <h1 style="margin-top:14mm;">Who you are. Who you trust. What the spine should call you.</h1>
+  <h2>The 14 settings that make every other Citizen feature serve you correctly.</h2>
+  <p class="sub">Profile is not a vanity screen. It is the place where Mrs Kulkarni tells NCPConnect she is 73 (so SOS routes to the Senior Welfare Cell), where Priya Deshmukh enables discreet panic (so the calculator gesture works), where Anil Patil opts into the sympathiser network (so he gets pinged for the missing-child alert two streets away). Identity here is operational &mdash; every flag has a real downstream consequence.</p>
+  <div class="cover-stat">
+    <div class="tile"><div class="n">14</div><div class="l">screens</div></div>
+    <div class="tile"><div class="n">14</div><div class="l">capabilities</div></div>
+    <div class="tile"><div class="n">100%</div><div class="l">mobile only</div></div>
+    <div class="tile"><div class="n">DPDP</div><div class="l">compliant</div></div>
+    <div class="tile"><div class="n">§9.15</div><div class="l">retention</div></div>
+  </div>
+  <div class="cover-chips">
+    <span class="cover-chip">trusted circle</span>
+    <span class="cover-chip">senior tag</span>
+    <span class="cover-chip">Mahila tag</span>
+    <span class="cover-chip">language pref</span>
+    <span class="cover-chip">sympathiser opt-in</span>
+    <span class="cover-chip">EPIC linkage</span>
+    <span class="cover-chip">right-to-erasure</span>
+  </div>
+  <div class="meta">
+    <div><strong>NCPConnect</strong> &middot; Citizen App walkthrough</div>
+    <div>v2 layout &middot; 2026-05-24 &middot; Pune-West pilot</div>
+  </div>
+</section>
+
+<!-- ================== SECTION 1 · SUMMARY ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 1</span><h2>Summary &mdash; the operational identity layer for everything downstream</h2></div><div class="label">profile is not optional · it is the spine input</div></div>
+  <div class="rule"></div>
+  <p class="lede">Profile is the place where the citizen and the spine establish a working contract. Each field is wired to at least one downstream feature: name + photo into the Sakhi-facing surfaces (§C2 grievance handler view), age into §C6.3 senior routing, trusted circle into §C6.1 protectors, language into every screen in every Citizen feature, Mahila tag into §C6 discreet panic, sympathiser opt-in into §C6.7 amplification. There are no decorative fields.</p>
+
+  <div class="two-col">
+    <div class="card" style="border-color:#FBE7B0; background:linear-gradient(180deg,var(--gold-soft),#fff);">
+      <div class="kicker">How spine reads profile</div>
+      <p class="micro" style="margin:0 0 6pt;"><strong>Identity (C7.1 + C7.2).</strong> The CRN <code>NCP-PUN-WAK-08421</code> is derived from constituency + ward + a 6-digit citizen index. It is the join key for §C2 grievances, §C4 schemes, §C6 alerts, §10 voter list. Change ward → CRN updates → all linked records preserve historical CRN in audit.</p>
+      <p class="micro" style="margin:0 0 6pt;"><strong>Tags (C7.5 + C7.6 + C7.7).</strong> Senior, Mahila, cell memberships. Each tag is a routing input. Mrs Kulkarni&apos;s senior tag turns on §C6.3; Priya&apos;s Mahila tag turns on §C6 discreet panic gesture in the calculator app.</p>
+      <p class="micro" style="margin:0;"><strong>Trusted circle (C7.4).</strong> The list of family + Sakhi who get pinged on SOS. Re-ordered by drag; one person can be marked "primary protector" (rings first). Excludable silently &mdash; the excluded person never knows.</p>
+    </div>
+    <div class="card" style="border-color:#FBE7B0; background:linear-gradient(180deg,var(--gold-soft),#fff);">
+      <div class="kicker">What this enables</div>
+      <p class="micro" style="margin:0 0 6pt;"><strong>Personalised feeds.</strong> §C4 schemes auto-match against tags. §C5 events filter by jurisdiction. §C3 reps show the citizen&apos;s actual MLA, Mayor, ward member &mdash; not a generic list.</p>
+      <p class="micro" style="margin:0 0 6pt;"><strong>Emergency-grade routing.</strong> §C6 cannot work without C7.4 trusted circle &middot; C7.5/C7.6 tags &middot; C7.2 address-of-record (for nearest-Sakhi resolver). Empty profile = degraded SOS (108 only, no human chain).</p>
+      <p class="micro" style="margin:0 0 6pt;"><strong>Privacy guarantees.</strong> C7.10 retention preferences let the citizen choose 30/90/365 day windows for grievance metadata, location history, audio recordings. §9.15 DPDP-compliant purge runs nightly.</p>
+      <p class="micro" style="margin:0;"><strong>Right-to-erasure.</strong> C7.14 deletes everything except audit-required hash digests (§9.8 — the deletion event itself is auditable).</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:14pt;">The 14-capability index</h3>
+  <table>
+    <thead><tr><th style="width:14%">Capability</th><th>What the citizen does here</th><th style="width:24%">Downstream consumer</th></tr></thead>
+    <tbody>
+      <tr><td><strong>C7.1 Identity</strong></td><td>Name (Marathi + English), photo, age, sex, date-of-birth</td><td>§C2 handler view · §C3 rep matching · §C6 routing</td></tr>
+      <tr><td><strong>C7.2 Address &amp; booth</strong></td><td>Constituency, ward, polling booth, home pin, work pin</td><td>§C6 nearest-Sakhi · §10 voter list · §C5 jurisdiction filter</td></tr>
+      <tr><td><strong>C7.3 Language</strong></td><td>Marathi (default) / Hindi / English &middot; per-screen override</td><td>All Citizen surfaces · TTS for §C6 audio playback</td></tr>
+      <tr><td><strong>C7.4 Trusted circle</strong></td><td>Family + Sakhi protectors · re-orderable · silent-exclude</td><td>§C6.1 SOS protectors panel · §C6.4 escalation chain</td></tr>
+      <tr><td><strong>C7.5 Senior tag</strong></td><td>Auto from age 60+ · toggleable · medical conditions optional</td><td>§C6.3 senior welfare panic · §C4 senior schemes</td></tr>
+      <tr><td><strong>C7.6 Mahila tag</strong></td><td>Women's safety routing &middot; discreet calculator panic enable</td><td>§C6.5 Mahila cell routing · §C6 discreet panic gesture</td></tr>
+      <tr><td><strong>C7.7 Cell/wing memberships</strong></td><td>SC/ST, Minority, OBC, Youth, Farmers · optional · per-cell consent</td><td>§C4 schemes match · §C5 cell-only events · §C6.5 routing</td></tr>
+      <tr><td><strong>C7.8 Sympathiser opt-in</strong></td><td>Agree to receive nearby §C6.7 alerts within 1 km geofence</td><td>§C6.7 amplification · §C5 volunteer asks</td></tr>
+      <tr><td><strong>C7.9 EPIC linkage</strong></td><td>Optional Voter ID number for §10 cross-link</td><td>§10 voter list management · §C3 rep voting record</td></tr>
+      <tr><td><strong>C7.10 Privacy &amp; retention</strong></td><td>30/90/365-day windows for metadata · location · audio</td><td>§9.15 DPDP purge nightly · §C6 audio retention</td></tr>
+      <tr><td><strong>C7.11 Devices &amp; sign-out</strong></td><td>List of signed-in devices · revoke per-device · biometric toggle</td><td>§9.8 device audit · session management</td></tr>
+      <tr><td><strong>C7.12 Help &amp; support</strong></td><td>Feedback, faq, contact citizen-support &middot; in-app chat fallback</td><td>Support ticketing · escalation to admin</td></tr>
+      <tr><td><strong>C7.13 About</strong></td><td>App version, build, last sync, legal notices, open-source credits</td><td>Diagnostics for support · audit trail of policy versions</td></tr>
+      <tr><td><strong>C7.14 Account deletion</strong></td><td>Right-to-erasure under DPDP &middot; 14-day grace &middot; auditable</td><td>§9.15 erasure pipeline · §9.8 deletion event hash-row</td></tr>
+    </tbody>
+  </table>
+
+  <p class="micro" style="margin-top:12pt; padding:8pt 10pt; background:var(--navy); color:#fff; border-radius:8pt;"><strong style="color:#FBE7B0;">DESIGN BET.</strong> Profile fields are not edits in a vacuum &mdash; every save triggers a re-compute of downstream caches (nearest-Sakhi for that user, scheme matches, rep mapping). The citizen sees the consequence immediately: change address → SOS protectors panel updates within 3 seconds. Identity is operational, not declarative.</p>
+
+  <div class="pagefoot"><span>§C7 Citizen Profile</span><span>01 &middot; Summary</span></div>
+</section>
+
+<!-- ================== SECTION 2 · FLOW ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 2</span><h2>The flow &mdash; from first-edit to spine-wide propagation</h2></div><div class="label">save · validate · propagate · audit</div></div>
+  <div class="rule"></div>
+  <p class="lede">A profile edit is not a row update &mdash; it is a transactional state change that fans out to every cache the citizen&apos;s identity touches. The flow below walks one realistic edit (Mrs Kulkarni adds her son Rohan to the trusted circle) from tap-save to the moment Rohan&apos;s phone receives the &quot;you are now a protector for Lakshmi Kulkarni&quot; confirmation.</p>
+
+  <svg viewBox="0 0 760 360" width="100%" style="margin-top:4pt;">
+    <rect x="0" y="20" width="760" height="56" fill="#FFF5DC" rx="6"/>
+    <rect x="0" y="20" width="160" height="56" fill="#F5D88A" opacity="0.55" rx="6"/>
+    <text x="12" y="42" font-family="Manrope" font-size="9" font-weight="700" fill="#B58610" letter-spacing="0.06em">CITIZEN · MRS KULKARNI</text>
+    <text x="12" y="58" font-family="Inter" font-size="7.5" fill="#8B5A09">edits trusted circle</text>
+    <text x="12" y="68" font-family="Inter" font-size="7" fill="#8B5A09">adds son Rohan</text>
+
+    <rect x="0" y="86" width="760" height="56" fill="#DBEAFE" rx="6"/>
+    <rect x="0" y="86" width="160" height="56" fill="#BFDBFE" opacity="0.55" rx="6"/>
+    <text x="12" y="108" font-family="Manrope" font-size="9" font-weight="700" fill="#1C3FA3" letter-spacing="0.06em">SPINE · VALIDATION</text>
+    <text x="12" y="124" font-family="Inter" font-size="7.5" fill="#1C3FA3">phone format · CRN match</text>
+    <text x="12" y="134" font-family="Inter" font-size="7" fill="#1C3FA3">consent envelope check</text>
+
+    <rect x="0" y="152" width="760" height="56" fill="#DCFCE7" rx="6"/>
+    <rect x="0" y="152" width="160" height="56" fill="#BBF7D0" opacity="0.55" rx="6"/>
+    <text x="12" y="174" font-family="Manrope" font-size="9" font-weight="700" fill="#15803D" letter-spacing="0.06em">FAN-OUT · CACHE REFRESH</text>
+    <text x="12" y="190" font-family="Inter" font-size="7.5" fill="#15803D">SOS protector list · §C6</text>
+    <text x="12" y="200" font-family="Inter" font-size="7" fill="#15803D">audit row · §9.8</text>
+
+    <rect x="0" y="218" width="760" height="56" fill="#EDE9FE" rx="6"/>
+    <rect x="0" y="218" width="160" height="56" fill="#DDD6FE" opacity="0.55" rx="6"/>
+    <text x="12" y="240" font-family="Manrope" font-size="9" font-weight="700" fill="#7C3AED" letter-spacing="0.06em">ROHAN · CONSENT PROMPT</text>
+    <text x="12" y="256" font-family="Inter" font-size="7.5" fill="#5B21B6">push notif on his phone</text>
+    <text x="12" y="266" font-family="Inter" font-size="7" fill="#5B21B6">accept/decline within 48h</text>
+
+    <rect x="0" y="284" width="760" height="56" fill="#FEE2E2" rx="6"/>
+    <rect x="0" y="284" width="160" height="56" fill="#FECACA" opacity="0.55" rx="6"/>
+    <text x="12" y="306" font-family="Manrope" font-size="9" font-weight="700" fill="#DC2626" letter-spacing="0.06em">LIVE · §C6 USES IT</text>
+    <text x="12" y="322" font-family="Inter" font-size="7.5" fill="#DC2626">SOS now rings Rohan</text>
+    <text x="12" y="332" font-family="Inter" font-size="7" fill="#DC2626">audit row visible to both</text>
+
+    <line x1="160" y1="20" x2="160" y2="340" stroke="rgba(15,23,42,0.10)" stroke-width="1"/>
+
+    <circle cx="200" cy="48" r="14" fill="#D4A017"/>
+    <text x="200" y="53" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#0D2461">1</text>
+    <text x="222" y="42" font-family="Inter" font-size="8" font-weight="800" fill="#B58610">tap "add to trusted circle"</text>
+    <text x="222" y="54" font-family="Inter" font-size="7.5" fill="#475569">enters Rohan's name + phone + relation (son)</text>
+    <text x="222" y="66" font-family="Inter" font-size="7" fill="#94A3B8">all fields Marathi-first · phone format auto-checked</text>
+
+    <line x1="200" y1="62" x2="200" y2="100" stroke="#D4A017" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+
+    <circle cx="200" cy="114" r="14" fill="#1C3FA3"/>
+    <text x="200" y="119" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">2</text>
+    <text x="222" y="108" font-family="Inter" font-size="8" font-weight="800" fill="#1C3FA3">spine validates</text>
+    <text x="222" y="120" font-family="Inter" font-size="7.5" fill="#475569">phone is real, not blacklisted, CRN-match if Rohan is in spine</text>
+    <text x="222" y="132" font-family="Inter" font-size="7" fill="#94A3B8">DPDP consent envelope drafted (not stored yet)</text>
+
+    <line x1="200" y1="128" x2="200" y2="166" stroke="#1C3FA3" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+
+    <circle cx="200" cy="180" r="14" fill="#16A34A"/>
+    <text x="200" y="185" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">3</text>
+    <text x="222" y="174" font-family="Inter" font-size="8" font-weight="800" fill="#15803D">cache refresh + audit</text>
+    <text x="222" y="186" font-family="Inter" font-size="7.5" fill="#475569">§C6 protector list now includes Rohan (pending consent)</text>
+    <text x="222" y="198" font-family="Inter" font-size="7" fill="#94A3B8">§9.8 row: profile_edit(lakshmi, +rohan, pending)</text>
+
+    <line x1="200" y1="194" x2="200" y2="232" stroke="#16A34A" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+
+    <circle cx="200" cy="246" r="14" fill="#7C3AED"/>
+    <text x="200" y="251" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">4</text>
+    <text x="222" y="240" font-family="Inter" font-size="8" font-weight="800" fill="#7C3AED">Rohan receives consent prompt</text>
+    <text x="222" y="252" font-family="Inter" font-size="7.5" fill="#475569">push notif: &quot;Your mother Lakshmi added you as SOS protector — accept?&quot;</text>
+    <text x="222" y="264" font-family="Inter" font-size="7" fill="#94A3B8">48-hour window · auto-decline if no response · Lakshmi notified either way</text>
+
+    <line x1="200" y1="260" x2="200" y2="298" stroke="#7C3AED" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+
+    <circle cx="200" cy="312" r="14" fill="#DC2626"/>
+    <text x="200" y="317" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#fff">✓</text>
+    <text x="222" y="306" font-family="Inter" font-size="8" font-weight="800" fill="#DC2626">live · §C6 uses the new circle</text>
+    <text x="222" y="318" font-family="Inter" font-size="7.5" fill="#475569">Rohan accepts; SOS now rings him in parallel with Sakhi Priya</text>
+    <text x="222" y="330" font-family="Inter" font-size="7" fill="#94A3B8">both Lakshmi and Rohan see "protector since 2026-05-24" in their respective profiles</text>
+  </svg>
+
+  <p class="micro" style="margin-top:10pt;"><strong>The whole transaction is roughly 90 seconds end-to-end</strong> &mdash; 4 seconds for the spine to validate and fan-out, then up to 48 hours for Rohan&apos;s consent. The protector list shows him in a "pending" state during that window. Mrs Kulkarni&apos;s SOS still works during the wait; it just doesn&apos;t ring Rohan until consent lands. The consent step exists because adding someone to your trusted circle is, effectively, conscripting them &mdash; they need to opt in.</p>
+
+  <div class="pagefoot"><span>§C7 Citizen Profile</span><span>02 &middot; The flow</span></div>
+</section>
+
+<!-- ================== SECTION 3 · MOBILE SCREENS ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 &middot; mobile screens 1 of 4</span><h2>Profile home &mdash; identity card, tag chips, the one-tap into every sub-screen</h2></div><div class="label">home of §C7 · entry point</div></div>
+  <div class="rule"></div>
+
+  <div class="screen-card">
+    <div class="screen-svg">
+      <svg viewBox="0 0 280 580">
+        <rect x="0" y="0" width="280" height="580" rx="36" ry="36" fill="#0B1220"/>
+        <rect x="6" y="6" width="268" height="568" rx="32" ry="32" fill="#F8FAFC"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="62" font-family="Manrope" font-size="14" font-weight="800" fill="#0D2461">माझे प्रोफाइल</text>
+        <text x="22" y="76" font-family="Inter" font-size="8" fill="#475569">My Profile</text>
+
+        <rect x="14" y="86" width="252" height="98" rx="12" fill="url(#navyGrad)"/>
+        <circle cx="48" cy="135" r="26" fill="#FBE7B0"/>
+        <text x="48" y="142" text-anchor="middle" font-family="Manrope" font-size="20" font-weight="800" fill="#0D2461">LK</text>
+        <text x="86" y="118" font-family="Manrope" font-size="13" font-weight="800" fill="#fff">लक्ष्मी कुलकर्णी</text>
+        <text x="86" y="132" font-family="Inter" font-size="8.5" font-weight="600" fill="#FBE7B0">Lakshmi Kulkarni · 73</text>
+        <text x="86" y="146" font-family="Inter" font-size="7.5" fill="#fff">📍 वाकड, पुणे-पश्चिम · बूथ 47</text>
+        <text x="86" y="158" font-family="JetBrains Mono" font-size="7" fill="#FBE7B0">NCP-PUN-WAK-08421</text>
+        <text x="86" y="172" font-family="Inter" font-size="6.5" fill="#fff" opacity="0.7">Member since: Apr 2026 · last updated 2 days ago</text>
+
+        <text x="22" y="208" font-family="Manrope" font-size="10" font-weight="700" fill="#0D2461">सक्रिय टॅग्ज · ACTIVE TAGS</text>
+        <rect x="14" y="216" width="68" height="22" rx="11" fill="#FEF3C7" stroke="#FDE68A"/>
+        <text x="48" y="231" text-anchor="middle" font-family="Manrope" font-size="8" font-weight="700" fill="#92400E">👵 SENIOR</text>
+        <rect x="86" y="216" width="76" height="22" rx="11" fill="#EDE9FE" stroke="#DDD6FE"/>
+        <text x="124" y="231" text-anchor="middle" font-family="Manrope" font-size="8" font-weight="700" fill="#5B21B6">🩺 MEDICAL</text>
+        <rect x="166" y="216" width="92" height="22" rx="11" fill="#DCFCE7" stroke="#BBF7D0"/>
+        <text x="212" y="231" text-anchor="middle" font-family="Manrope" font-size="8" font-weight="700" fill="#15803D">💚 SYMPATHISER</text>
+
+        <rect x="14" y="248" width="80" height="46" rx="8" fill="#fff" stroke="#E2E8F0"/>
+        <text x="22" y="266" font-family="Manrope" font-size="13" font-weight="800" fill="#0D2461">3</text>
+        <text x="22" y="286" font-family="Inter" font-size="7" fill="#475569">trusted circle</text>
+        <text x="22" y="294" font-family="Inter" font-size="6" fill="#94A3B8">2 family · 1 Sakhi</text>
+
+        <rect x="100" y="248" width="80" height="46" rx="8" fill="#fff" stroke="#E2E8F0"/>
+        <text x="108" y="266" font-family="Manrope" font-size="13" font-weight="800" fill="#0D2461">7</text>
+        <text x="108" y="286" font-family="Inter" font-size="7" fill="#475569">linked schemes</text>
+        <text x="108" y="294" font-family="Inter" font-size="6" fill="#94A3B8">§C4 auto-match</text>
+
+        <rect x="186" y="248" width="80" height="46" rx="8" fill="#fff" stroke="#E2E8F0"/>
+        <text x="194" y="266" font-family="Manrope" font-size="13" font-weight="800" fill="#0D2461">12</text>
+        <text x="194" y="286" font-family="Inter" font-size="7" fill="#475569">my representatives</text>
+        <text x="194" y="294" font-family="Inter" font-size="6" fill="#94A3B8">MLA → ward</text>
+
+        <text x="22" y="318" font-family="Manrope" font-size="10" font-weight="700" fill="#0D2461">सेटिंग्ज · SETTINGS</text>
+
+        <rect x="14" y="326" width="252" height="34" rx="8" fill="#fff" stroke="#E2E8F0"/>
+        <text x="22" y="344" font-family="Inter" font-size="9" font-weight="700" fill="#0D2461">👤 ओळख · Identity &amp; address</text>
+        <text x="22" y="354" font-family="Inter" font-size="7" fill="#475569">name, photo, age, ward, polling booth</text>
+        <text x="258" y="346" text-anchor="end" font-family="Manrope" font-size="11" fill="#94A3B8">›</text>
+
+        <rect x="14" y="364" width="252" height="34" rx="8" fill="#fff" stroke="#FECACA"/>
+        <text x="22" y="382" font-family="Inter" font-size="9" font-weight="700" fill="#DC2626">🛡 विश्वासू मंडळ · Trusted circle (3)</text>
+        <text x="22" y="392" font-family="Inter" font-size="7" fill="#7F1D1D">Sakhi Priya · Rohan (son) · Sushma (daughter)</text>
+        <text x="258" y="384" text-anchor="end" font-family="Manrope" font-size="11" fill="#94A3B8">›</text>
+
+        <rect x="14" y="402" width="252" height="34" rx="8" fill="#fff" stroke="#FBE7B0"/>
+        <text x="22" y="420" font-family="Inter" font-size="9" font-weight="700" fill="#B45309">🏷 टॅग्ज · Tags &amp; cell memberships</text>
+        <text x="22" y="430" font-family="Inter" font-size="7" fill="#92400E">Senior · Medical · OBC · Sympathiser opt-in</text>
+        <text x="258" y="422" text-anchor="end" font-family="Manrope" font-size="11" fill="#94A3B8">›</text>
+
+        <rect x="14" y="440" width="252" height="34" rx="8" fill="#fff" stroke="#E2E8F0"/>
+        <text x="22" y="458" font-family="Inter" font-size="9" font-weight="700" fill="#0D2461">🌐 भाषा · Language &middot; Marathi (मराठी)</text>
+        <text x="22" y="468" font-family="Inter" font-size="7" fill="#475569">switch any time · per-screen override available</text>
+        <text x="258" y="460" text-anchor="end" font-family="Manrope" font-size="11" fill="#94A3B8">›</text>
+
+        <rect x="14" y="478" width="252" height="34" rx="8" fill="#fff" stroke="#E2E8F0"/>
+        <text x="22" y="496" font-family="Inter" font-size="9" font-weight="700" fill="#0D2461">🔒 गोपनीयता · Privacy &amp; retention</text>
+        <text x="22" y="506" font-family="Inter" font-size="7" fill="#475569">data retention · audio · location · DPDP controls</text>
+        <text x="258" y="498" text-anchor="end" font-family="Manrope" font-size="11" fill="#94A3B8">›</text>
+
+        <rect x="14" y="516" width="252" height="34" rx="8" fill="#fff" stroke="#E2E8F0"/>
+        <text x="22" y="534" font-family="Inter" font-size="9" font-weight="700" fill="#0D2461">📱 साधने · Devices &amp; sign-out</text>
+        <text x="22" y="544" font-family="Inter" font-size="7" fill="#475569">2 active devices · biometric on</text>
+        <text x="258" y="536" text-anchor="end" font-family="Manrope" font-size="11" fill="#94A3B8">›</text>
+
+        <rect x="14" y="554" width="252" height="18" rx="6" fill="#fff" stroke="#E2E8F0"/>
+        <text x="42" y="567" font-family="Inter" font-size="7" fill="#94A3B8">🆘 मदत</text>
+        <text x="100" y="567" font-family="Inter" font-size="7" fill="#94A3B8">📝 तक्रार</text>
+        <text x="156" y="567" font-family="Inter" font-size="7" fill="#94A3B8">👥 प्रतिनिधी</text>
+        <text x="220" y="567" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">👤 प्रोफाइल</text>
+      </svg>
+    </div>
+    <div class="screen-desc">
+      <span class="screen-tag">Profile home · the entry point</span>
+      <h3>Identity card top, tag chips middle, six sub-screens below &mdash; every tap leads somewhere consequential</h3>
+      <p>The home of §C7 leads with the citizen&apos;s <strong>identity card</strong>: name in Marathi (large), English transliteration (smaller), age, polling booth address, and the <code>CRN</code> that the spine uses as the join key everywhere. The card is navy-gradient because identity is the spine&apos;s primary key &mdash; it deserves the same visual weight as the SOS screen does in §C6.</p>
+      <p>Below the identity card sit the <strong>active tag chips</strong>: Senior (yellow), Medical (purple for cell), Sympathiser (green). These are the at-a-glance view of every flag that affects how the spine routes for this citizen. Mrs Kulkarni knows at one glance: yes, I am marked senior, yes, my medical context is on, yes, I have opted into the sympathiser network. No surprises.</p>
+      <p>The <strong>quick-stats row</strong> shows the three numbers that matter most: trusted circle size (3 — adequate for SOS), linked schemes (7 — Pradhan Mantri Vaya Vandana, MSRTC senior pass, etc.), and the count of representatives mapped to her ward. Tapping any tile zooms into the relevant detail screen.</p>
+      <p>The <strong>six sub-screen entries</strong> below cover identity-and-address (C7.1+C7.2), trusted circle (C7.4), tags (C7.5-C7.7), language (C7.3), privacy (C7.10), and devices (C7.11). The trusted-circle row carries a red border to indicate its safety-critical status &mdash; if this list is empty or wrong, §C6 SOS is degraded.</p>
+      <p class="micro"><strong>Self-policing.</strong> If any tag affects active features (e.g., senior tag is on but the citizen has no trusted circle, meaning senior panic has no one to ring), the home screen surfaces a yellow banner: "Your SOS will only reach 108 &mdash; add at least one trusted contact". The profile screen is its own quality-control surface.</p>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C7 Citizen Profile</span><span>03a &middot; Profile home</span></div>
+</section>
+
+<!-- =================== SCREEN 2 — TRUSTED CIRCLE EDITOR =================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 &middot; mobile screens 2 of 4</span><h2>Trusted circle editor &mdash; the safety-critical screen, with consent and silent-exclude</h2></div><div class="label">C7.4 · the input to §C6</div></div>
+  <div class="rule"></div>
+
+  <div class="screen-card">
+    <div class="screen-svg">
+      <svg viewBox="0 0 280 580">
+        <rect x="0" y="0" width="280" height="580" rx="36" ry="36" fill="#0B1220"/>
+        <rect x="6" y="6" width="268" height="568" rx="32" ry="32" fill="#FEF2F2"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="60" font-family="Inter" font-size="8" fill="#7F1D1D">‹ Profile</text>
+        <text x="22" y="76" font-family="Manrope" font-size="13" font-weight="800" fill="#7F1D1D">विश्वासू मंडळ · Trusted circle</text>
+        <text x="22" y="88" font-family="Inter" font-size="7.5" fill="#991B1B">These people are notified instantly when you press SOS</text>
+
+        <rect x="14" y="98" width="252" height="76" rx="10" fill="#fff" stroke="#16A34A" stroke-width="2"/>
+        <rect x="14" y="98" width="252" height="20" rx="10 10 0 0" fill="#16A34A"/>
+        <text x="22" y="112" font-family="Manrope" font-size="8" font-weight="800" fill="#fff">⭐ PRIMARY PROTECTOR · rings first</text>
+        <circle cx="40" cy="146" r="16" fill="#16A34A"/>
+        <text x="40" y="151" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#fff">SP</text>
+        <text x="64" y="138" font-family="Inter" font-size="9" font-weight="700" fill="#0D2461">Sakhi Priya Bhonsle</text>
+        <text x="64" y="150" font-family="Inter" font-size="7.5" fill="#475569">Wakad Booth 47 · NCP Sakhi · 8 min away</text>
+        <text x="64" y="162" font-family="Inter" font-size="7" fill="#16A34A">✓ accepted · since 2026-04-12 · auto-suggested</text>
+        <text x="258" y="166" text-anchor="end" font-family="Manrope" font-size="11" fill="#94A3B8">⋮</text>
+
+        <rect x="14" y="180" width="252" height="60" rx="10" fill="#fff" stroke="#E2E8F0"/>
+        <circle cx="40" cy="210" r="14" fill="#1C3FA3"/>
+        <text x="40" y="214" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">RK</text>
+        <text x="62" y="202" font-family="Inter" font-size="9" font-weight="700" fill="#0D2461">Rohan Kulkarni · मुलगा</text>
+        <text x="62" y="214" font-family="Inter" font-size="7.5" fill="#475569">son · +91 98xxx · Bengaluru</text>
+        <text x="62" y="226" font-family="Inter" font-size="7" fill="#16A34A">✓ accepted · since 2026-05-24 · today</text>
+        <text x="258" y="216" text-anchor="end" font-family="Manrope" font-size="11" fill="#94A3B8">⋮</text>
+
+        <rect x="14" y="246" width="252" height="60" rx="10" fill="#fff" stroke="#FDE68A" stroke-width="1.5"/>
+        <circle cx="40" cy="276" r="14" fill="#D97706"/>
+        <text x="40" y="280" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">SK</text>
+        <text x="62" y="268" font-family="Inter" font-size="9" font-weight="700" fill="#0D2461">Sushma Kale · मुलगी</text>
+        <text x="62" y="280" font-family="Inter" font-size="7.5" fill="#475569">daughter · +91 99xxx · Mumbai</text>
+        <text x="62" y="292" font-family="Inter" font-size="7" font-weight="700" fill="#D97706">⏱ pending · invited 2026-05-24 · 41h left to accept</text>
+        <text x="258" y="282" text-anchor="end" font-family="Manrope" font-size="11" fill="#94A3B8">⋮</text>
+
+        <rect x="14" y="312" width="252" height="44" rx="10" fill="#fff" stroke="#DC2626" stroke-dasharray="4 3"/>
+        <text x="140" y="328" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="700" fill="#DC2626">+ नवीन व्यक्ती जोडा · Add someone</text>
+        <text x="140" y="342" text-anchor="middle" font-family="Inter" font-size="7" fill="#7F1D1D">family · friend · neighbour · Sakhi</text>
+
+        <rect x="14" y="364" width="252" height="32" rx="8" fill="#FEF3C7" stroke="#FDE68A"/>
+        <text x="22" y="380" font-family="Inter" font-size="7.5" font-weight="700" fill="#B45309">↕ क्रमवारीसाठी ओढा · Drag to reorder</text>
+        <text x="22" y="390" font-family="Inter" font-size="7" fill="#92400E">Primary protector rings first · others ring in parallel from T+4s</text>
+
+        <text x="22" y="416" font-family="Manrope" font-size="9" font-weight="700" fill="#7F1D1D">🔇 गुप्त वगळणी · SILENT EXCLUDE</text>
+        <text x="22" y="428" font-family="Inter" font-size="7" fill="#475569">If anyone in your family is a threat, exclude them silently.</text>
+        <text x="22" y="438" font-family="Inter" font-size="7" fill="#475569">They will not appear here, will not know they are excluded.</text>
+
+        <rect x="14" y="446" width="252" height="34" rx="8" fill="#fff" stroke="#FECACA"/>
+        <text x="22" y="464" font-family="Inter" font-size="8.5" font-weight="600" fill="#0D2461">Excluded: 0 people</text>
+        <text x="22" y="474" font-family="Inter" font-size="6.5" fill="#94A3B8">Mahila Aghadi can advise · contact local Sakhi for help</text>
+        <text x="258" y="466" text-anchor="end" font-family="Manrope" font-size="11" fill="#94A3B8">›</text>
+
+        <rect x="14" y="488" width="252" height="60" rx="10" fill="#FEE2E2" stroke="#FECACA"/>
+        <text x="22" y="506" font-family="Manrope" font-size="9" font-weight="700" fill="#7F1D1D">💡 का? · WHY THIS MATTERS</text>
+        <text x="22" y="520" font-family="Inter" font-size="7.5" fill="#7F1D1D">An empty trusted circle means your SOS reaches only 108.</text>
+        <text x="22" y="532" font-family="Inter" font-size="7.5" fill="#7F1D1D">Add at least one trusted person so a human is on the way too.</text>
+        <text x="22" y="544" font-family="Inter" font-size="6.5" fill="#991B1B">§C6.1 + §C6.4 escalation chain depend on this list</text>
+
+        <rect x="14" y="552" width="252" height="20" rx="6" fill="#fff" stroke="#E2E8F0"/>
+        <text x="32" y="566" font-family="Inter" font-size="7" fill="#94A3B8">🆘</text>
+        <text x="84" y="566" font-family="Inter" font-size="7" fill="#94A3B8">📝</text>
+        <text x="142" y="566" font-family="Inter" font-size="7" fill="#94A3B8">👥</text>
+        <text x="210" y="566" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">👤 प्रोफाइल</text>
+      </svg>
+    </div>
+    <div class="screen-desc">
+      <span class="screen-tag">Trusted circle &middot; C7.4 · feeds §C6 directly</span>
+      <h3>Three people, ranked, consented, and silently-excludable &mdash; the closest thing to a safety contract in the app</h3>
+      <p>The trusted-circle editor is the screen where Mrs Kulkarni names the three people who will be reached when she presses SOS. The first entry &mdash; <strong>Sakhi Priya Bhonsle</strong> &mdash; is marked as <em>primary protector</em>: she rings first. The other two ring in parallel from T+4s. The ranking matters: in the escalation chain (§C6.4), the spine knows whose phone to walk up first.</p>
+      <p>Each entry shows <strong>consent state</strong>. Rohan accepted today &mdash; green check. Sushma is still in the 48-hour window &mdash; amber pending. The spine does not pretend Sushma is reachable until she has explicitly opted in; her phone will not ring on an SOS until her acceptance lands. Mrs Kulkarni sees this honestly &mdash; the screen tells the truth about who will actually receive her alert today.</p>
+      <p>The <strong>silent-exclude</strong> drawer at the bottom is the answer to the &quot;but what if a family member is the threat&quot; problem. A citizen can exclude any specific person from her SOS routing without that person knowing. The excluded person sees no notification, no list change, no audit-visible event from their side. The exclusion is honoured at the spine&apos;s routing layer &middot; not by hiding the entry in UI but by removing them from the protector resolver.</p>
+      <p>The <strong>red &quot;why this matters&quot;</strong> banner at the bottom is the only place in the app that explicitly couples this screen to its downstream consequence. Empty list = degraded SOS = 108 only. It is the one warning Mrs Kulkarni cannot dismiss without acknowledging.</p>
+      <p class="micro"><strong>The reorder gesture.</strong> A long-press-and-drag re-ranks the list. The primary protector slot is a special drop target with a star icon &middot; promoting someone to primary triggers a one-tap confirm &middot; the spine writes a §9.8 row noting the reorder.</p>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C7 Citizen Profile</span><span>03b &middot; Trusted circle</span></div>
+</section>
+
+<!-- =================== SCREEN 3 — TAGS & CELL MEMBERSHIPS =================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 &middot; mobile screens 3 of 4</span><h2>Tags &amp; cell memberships &mdash; the routing inputs that downstream features read</h2></div><div class="label">C7.5-C7.8 · routing flags</div></div>
+  <div class="rule"></div>
+
+  <div class="screen-card">
+    <div class="screen-svg">
+      <svg viewBox="0 0 280 580">
+        <rect x="0" y="0" width="280" height="580" rx="36" ry="36" fill="#0B1220"/>
+        <rect x="6" y="6" width="268" height="568" rx="32" ry="32" fill="#FFFBEB"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="60" font-family="Inter" font-size="8" fill="#B45309">‹ Profile</text>
+        <text x="22" y="76" font-family="Manrope" font-size="13" font-weight="800" fill="#B45309">टॅग्ज आणि सेल्स · Tags &amp; cells</text>
+        <text x="22" y="88" font-family="Inter" font-size="7.5" fill="#92400E">Each tag changes how features behave for you</text>
+
+        <rect x="14" y="98" width="252" height="68" rx="10" fill="#fff" stroke="#FDE68A"/>
+        <text x="22" y="116" font-family="Manrope" font-size="10" font-weight="800" fill="#92400E">👵 ज्येष्ठ नागरिक · Senior citizen</text>
+        <text x="22" y="128" font-family="Inter" font-size="7.5" fill="#92400E">Auto-on at age 60 · you are 73 · cannot be turned off here</text>
+        <text x="22" y="140" font-family="Inter" font-size="7" fill="#475569">Routes SOS to Senior Welfare Cell · enables senior schemes in §C4</text>
+        <rect x="220" y="118" width="36" height="20" rx="10" fill="#16A34A"/>
+        <circle cx="244" cy="128" r="8" fill="#fff"/>
+        <text x="22" y="156" font-family="Inter" font-size="7" fill="#15803D" font-weight="700">✓ active · 12 schemes matched · §C6.3 enabled</text>
+
+        <rect x="14" y="172" width="252" height="56" rx="10" fill="#fff" stroke="#DDD6FE"/>
+        <text x="22" y="190" font-family="Manrope" font-size="10" font-weight="800" fill="#5B21B6">🩺 वैद्यकीय संदर्भ · Medical context</text>
+        <text x="22" y="202" font-family="Inter" font-size="7.5" fill="#5B21B6">3 conditions shared with SOS responders only · §C6.6</text>
+        <text x="22" y="214" font-family="Inter" font-size="7" fill="#475569">Diabetes T2 · Hypertension · Penicillin allergy</text>
+        <text x="22" y="224" font-family="Inter" font-size="6.5" fill="#7C3AED">Shown to Sakhi + 108 operator on SOS · not to anyone else</text>
+
+        <rect x="14" y="234" width="252" height="56" rx="10" fill="#fff" stroke="#E2E8F0"/>
+        <text x="22" y="252" font-family="Manrope" font-size="10" font-weight="800" fill="#0D2461">👩 महिला सुरक्षा · Women&apos;s safety routing</text>
+        <text x="22" y="264" font-family="Inter" font-size="7.5" fill="#475569">Routes SOS to Mahila Aghadi (women-only)</text>
+        <text x="22" y="276" font-family="Inter" font-size="7" fill="#94A3B8">Enables calculator-discreet panic gesture · §C6.5</text>
+        <rect x="220" y="254" width="36" height="20" rx="10" fill="#16A34A"/>
+        <circle cx="244" cy="264" r="8" fill="#fff"/>
+        <text x="22" y="288" font-family="Inter" font-size="6.5" fill="#15803D" font-weight="700">✓ active · Sakhi Anita (Mahila) auto-assigned</text>
+
+        <text x="22" y="310" font-family="Manrope" font-size="10" font-weight="700" fill="#B45309">सेल सदस्यत्व · CELL MEMBERSHIPS</text>
+
+        <rect x="14" y="318" width="80" height="44" rx="8" fill="#fff" stroke="#E2E8F0"/>
+        <text x="22" y="336" font-family="Manrope" font-size="9" font-weight="700" fill="#0D2461">🌾 शेतकरी</text>
+        <text x="22" y="348" font-family="Inter" font-size="6.5" fill="#475569">Farmer cell</text>
+        <text x="22" y="358" font-family="Inter" font-size="6" fill="#94A3B8">opt out</text>
+        <rect x="74" y="324" width="16" height="10" rx="5" fill="#E2E8F0"/>
+        <circle cx="79" cy="329" r="3.5" fill="#fff"/>
+
+        <rect x="100" y="318" width="80" height="44" rx="8" fill="#FDE68A" stroke="#D97706"/>
+        <text x="108" y="336" font-family="Manrope" font-size="9" font-weight="800" fill="#92400E">🤝 OBC</text>
+        <text x="108" y="348" font-family="Inter" font-size="6.5" fill="#92400E">declared</text>
+        <text x="108" y="358" font-family="Inter" font-size="6" font-weight="700" fill="#92400E">8 schemes</text>
+        <rect x="160" y="324" width="16" height="10" rx="5" fill="#16A34A"/>
+        <circle cx="171" cy="329" r="3.5" fill="#fff"/>
+
+        <rect x="186" y="318" width="80" height="44" rx="8" fill="#fff" stroke="#E2E8F0"/>
+        <text x="194" y="336" font-family="Manrope" font-size="9" font-weight="700" fill="#0D2461">🎓 तरुण</text>
+        <text x="194" y="348" font-family="Inter" font-size="6.5" fill="#475569">Youth cell</text>
+        <text x="194" y="358" font-family="Inter" font-size="6" fill="#94A3B8">opt out</text>
+
+        <rect x="14" y="368" width="80" height="44" rx="8" fill="#fff" stroke="#E2E8F0"/>
+        <text x="22" y="386" font-family="Manrope" font-size="9" font-weight="700" fill="#0D2461">⚖ अल्पसंख्याक</text>
+        <text x="22" y="398" font-family="Inter" font-size="6.5" fill="#475569">Minority</text>
+        <text x="22" y="408" font-family="Inter" font-size="6" fill="#94A3B8">opt out</text>
+
+        <rect x="100" y="368" width="80" height="44" rx="8" fill="#fff" stroke="#E2E8F0"/>
+        <text x="108" y="386" font-family="Manrope" font-size="9" font-weight="700" fill="#0D2461">🏛 SC/ST</text>
+        <text x="108" y="398" font-family="Inter" font-size="6.5" fill="#475569">SC/ST cell</text>
+        <text x="108" y="408" font-family="Inter" font-size="6" fill="#94A3B8">opt out</text>
+
+        <rect x="186" y="368" width="80" height="44" rx="8" fill="#fff" stroke="#E2E8F0"/>
+        <text x="194" y="386" font-family="Manrope" font-size="9" font-weight="700" fill="#0D2461">+ अधिक</text>
+        <text x="194" y="398" font-family="Inter" font-size="6.5" fill="#475569">more cells</text>
+        <text x="194" y="408" font-family="Inter" font-size="6" fill="#94A3B8">all 14</text>
+
+        <rect x="14" y="420" width="252" height="62" rx="10" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+        <text x="22" y="438" font-family="Manrope" font-size="10" font-weight="800" fill="#15803D">💚 समर्थक नेटवर्क · Sympathiser network</text>
+        <text x="22" y="450" font-family="Inter" font-size="7.5" fill="#15803D">Receive nearby alerts within 1 km · §C6.7 amplification</text>
+        <text x="22" y="462" font-family="Inter" font-size="7" fill="#475569">Lost child · accident witness needed · missing person</text>
+        <text x="22" y="474" font-family="Inter" font-size="6.5" fill="#15803D">Your identity stays private · only the alert summary is sent</text>
+        <rect x="220" y="436" width="36" height="20" rx="10" fill="#16A34A"/>
+        <circle cx="244" cy="446" r="8" fill="#fff"/>
+
+        <rect x="14" y="488" width="252" height="36" rx="8" fill="#fff" stroke="#E2E8F0"/>
+        <text x="22" y="504" font-family="Manrope" font-size="9" font-weight="700" fill="#0D2461">🪪 EPIC (Voter ID) · linked</text>
+        <text x="22" y="516" font-family="Inter" font-size="7" fill="#475569">XXY1234567 · enables §10 voter list cross-link · §C3 rep voting record</text>
+        <text x="258" y="508" text-anchor="end" font-family="Inter" font-size="7" font-weight="700" fill="#15803D">✓ verified</text>
+
+        <rect x="14" y="530" width="252" height="40" rx="8" fill="#FEF3C7" stroke="#FDE68A"/>
+        <text x="22" y="546" font-family="Manrope" font-size="8.5" font-weight="700" fill="#B45309">💡 बदल लगेच लागू होतात · CHANGES APPLY INSTANTLY</text>
+        <text x="22" y="558" font-family="Inter" font-size="7" fill="#92400E">Toggle anything · schemes &amp; routing recompute within 3 sec</text>
+        <text x="22" y="568" font-family="Inter" font-size="6.5" fill="#92400E">No save button · changes are committed live</text>
+      </svg>
+    </div>
+    <div class="screen-desc">
+      <span class="screen-tag">Tags &amp; cells &middot; C7.5–C7.8</span>
+      <h3>Every flag has a downstream consequence &mdash; the screen shows it inline so the citizen knows what they&apos;re turning on</h3>
+      <p>The tags screen is the closest thing to a routing-rules editor that a citizen will ever interact with. The <strong>senior tag</strong> is auto-on for Mrs Kulkarni because the spine read her age (73) at registration; the toggle is locked so she cannot accidentally turn off the very tag that powers her senior-welfare SOS routing. The screen explicitly tells her this &mdash; "cannot be turned off here" &mdash; with no apology, because the spine&apos;s opinion is that a 73-year-old is a senior whether or not she identifies as one.</p>
+      <p>The <strong>medical context</strong> sub-card is the second-most-protected piece of data in the app (after discreet-panic audio). Three conditions are recorded &mdash; diabetes, hypertension, penicillin allergy &mdash; and the screen tells her exactly who sees them: <em>Sakhi and 108 operator on SOS · not to anyone else</em>. Not the Ward Lead. Not the Block Lead. Not the dashboards. Just the people physically responding.</p>
+      <p>The <strong>cell memberships</strong> grid is a 2x3 of opt-in tiles. The OBC tile is highlighted because Mrs Kulkarni declared it during registration; the others are off. Tapping a tile is one-step toggle (with a confirmation modal for cells that have political affiliation implications, like SC/ST). The <em>8 schemes</em> hint under OBC tells her the immediate downstream effect: she has 8 OBC-specific schemes auto-matched in §C4 because of this declaration.</p>
+      <p>The <strong>sympathiser opt-in</strong> at the bottom is the rare green-highlighted card &mdash; the call-to-action card. It is opt-in (off by default) but recommended; the screen explains exactly what she would receive (lost-child alerts within 1 km) and what she gives up (nothing — her identity stays private). She has turned it on. This is what feeds §C6.7 amplification when a neighbour&apos;s child goes missing.</p>
+      <p class="micro"><strong>EPIC linkage</strong> at the bottom is the one external-system cross-reference. Linking her Voter ID enables §10 voter-list cross-link (her record in the booth roll connects to her CRN) and §C3 voting record (when she views her MLA, she can see how he voted on bills that affected her ward). The link is verified once and then dormant. No active polling.</p>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C7 Citizen Profile</span><span>03c &middot; Tags &amp; cells</span></div>
+</section>
+
+<!-- =================== SCREEN 4 — PRIVACY & RETENTION =================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 &middot; mobile screens 4 of 4</span><h2>Privacy &amp; retention &mdash; the DPDP-compliant controls, in plain Marathi</h2></div><div class="label">C7.10 + C7.14 · §9.15 retention</div></div>
+  <div class="rule"></div>
+
+  <div class="screen-card">
+    <div class="screen-svg">
+      <svg viewBox="0 0 280 580">
+        <rect x="0" y="0" width="280" height="580" rx="36" ry="36" fill="#0B1220"/>
+        <rect x="6" y="6" width="268" height="568" rx="32" ry="32" fill="#F8FAFC"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="60" font-family="Inter" font-size="8" fill="#475569">‹ Profile</text>
+        <text x="22" y="76" font-family="Manrope" font-size="13" font-weight="800" fill="#0D2461">गोपनीयता · Privacy &amp; data</text>
+        <text x="22" y="88" font-family="Inter" font-size="7.5" fill="#475569">You decide what is kept, for how long</text>
+
+        <text x="22" y="108" font-family="Manrope" font-size="10" font-weight="700" fill="#0D2461">डेटा ठेवण्याचा कालावधी · DATA RETENTION</text>
+
+        <rect x="14" y="116" width="252" height="60" rx="10" fill="#fff" stroke="#E2E8F0"/>
+        <text x="22" y="134" font-family="Inter" font-size="9" font-weight="700" fill="#0D2461">📍 स्थान इतिहास · Location history</text>
+        <text x="22" y="146" font-family="Inter" font-size="7" fill="#475569">SOS pin, grievance location, scheme distance-match</text>
+        <rect x="22" y="152" width="74" height="20" rx="10" fill="#E2E8F0"/>
+        <text x="59" y="166" text-anchor="middle" font-family="Inter" font-size="7" fill="#475569">30 days</text>
+        <rect x="100" y="152" width="74" height="20" rx="10" fill="#0D2461"/>
+        <text x="137" y="166" text-anchor="middle" font-family="Inter" font-size="7" font-weight="700" fill="#fff">90 days · current</text>
+        <rect x="178" y="152" width="80" height="20" rx="10" fill="#E2E8F0"/>
+        <text x="218" y="166" text-anchor="middle" font-family="Inter" font-size="7" fill="#475569">365 days</text>
+
+        <rect x="14" y="182" width="252" height="60" rx="10" fill="#fff" stroke="#E2E8F0"/>
+        <text x="22" y="200" font-family="Inter" font-size="9" font-weight="700" fill="#0D2461">🎙 SOS ऑडिओ · SOS audio recordings</text>
+        <text x="22" y="212" font-family="Inter" font-size="7" fill="#475569">From discreet panic only · §C6 women&apos;s safety</text>
+        <rect x="22" y="218" width="74" height="20" rx="10" fill="#0D2461"/>
+        <text x="59" y="232" text-anchor="middle" font-family="Inter" font-size="7" font-weight="700" fill="#fff">7 days · current</text>
+        <rect x="100" y="218" width="74" height="20" rx="10" fill="#E2E8F0"/>
+        <text x="137" y="232" text-anchor="middle" font-family="Inter" font-size="7" fill="#475569">30 days</text>
+        <rect x="178" y="218" width="80" height="20" rx="10" fill="#E2E8F0"/>
+        <text x="218" y="232" text-anchor="middle" font-family="Inter" font-size="7" fill="#475569">forever</text>
+
+        <rect x="14" y="248" width="252" height="60" rx="10" fill="#fff" stroke="#E2E8F0"/>
+        <text x="22" y="266" font-family="Inter" font-size="9" font-weight="700" fill="#0D2461">📝 तक्रार मेटाडेटा · Grievance metadata</text>
+        <text x="22" y="278" font-family="Inter" font-size="7" fill="#475569">Closed grievance summaries · for personal record</text>
+        <rect x="22" y="284" width="74" height="20" rx="10" fill="#E2E8F0"/>
+        <text x="59" y="298" text-anchor="middle" font-family="Inter" font-size="7" fill="#475569">90 days</text>
+        <rect x="100" y="284" width="74" height="20" rx="10" fill="#E2E8F0"/>
+        <text x="137" y="298" text-anchor="middle" font-family="Inter" font-size="7" fill="#475569">365 days</text>
+        <rect x="178" y="284" width="80" height="20" rx="10" fill="#0D2461"/>
+        <text x="218" y="298" text-anchor="middle" font-family="Inter" font-size="7" font-weight="700" fill="#fff">forever · current</text>
+
+        <text x="22" y="324" font-family="Manrope" font-size="10" font-weight="700" fill="#0D2461">डेटा सामायिकरण · DATA SHARING</text>
+
+        <rect x="14" y="332" width="252" height="38" rx="8" fill="#fff" stroke="#E2E8F0"/>
+        <text x="22" y="348" font-family="Inter" font-size="8.5" font-weight="600" fill="#0D2461">📊 Aggregate analytics (anonymous)</text>
+        <text x="22" y="360" font-family="Inter" font-size="7" fill="#475569">Counts and trends, no PII · helps tune ward services</text>
+        <rect x="220" y="338" width="36" height="20" rx="10" fill="#16A34A"/>
+        <circle cx="244" cy="348" r="8" fill="#fff"/>
+
+        <rect x="14" y="376" width="252" height="38" rx="8" fill="#fff" stroke="#E2E8F0"/>
+        <text x="22" y="392" font-family="Inter" font-size="8.5" font-weight="600" fill="#0D2461">🔬 Research with Mahila/SC-ST cells</text>
+        <text x="22" y="404" font-family="Inter" font-size="7" fill="#475569">De-identified case study contribution &middot; opt-in</text>
+        <rect x="220" y="382" width="36" height="20" rx="10" fill="#E2E8F0"/>
+        <circle cx="228" cy="392" r="8" fill="#fff"/>
+
+        <rect x="14" y="420" width="252" height="44" rx="8" fill="#FEF3C7" stroke="#FDE68A"/>
+        <text x="22" y="436" font-family="Manrope" font-size="9" font-weight="700" fill="#B45309">📋 तुमचा ऑडिट लॉग · YOUR AUDIT LOG</text>
+        <text x="22" y="448" font-family="Inter" font-size="7" fill="#92400E">See every spine event that touched your data</text>
+        <text x="22" y="458" font-family="Inter" font-size="6.5" fill="#92400E">§9.8 hash-chained · cannot be edited · CSV export available</text>
+        <text x="258" y="440" text-anchor="end" font-family="Manrope" font-size="11" fill="#94A3B8">›</text>
+
+        <rect x="14" y="470" width="252" height="68" rx="10" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5"/>
+        <text x="22" y="488" font-family="Manrope" font-size="10" font-weight="800" fill="#7F1D1D">🗑 खाते हटवा · Delete my account</text>
+        <text x="22" y="500" font-family="Inter" font-size="7.5" fill="#7F1D1D">DPDP right-to-erasure · 14-day grace period</text>
+        <text x="22" y="512" font-family="Inter" font-size="7" fill="#7F1D1D">Everything erased except §9.8 hash digest of deletion event</text>
+        <text x="22" y="524" font-family="Inter" font-size="7" fill="#7F1D1D">SOS protectors are notified so they can re-establish circles</text>
+        <text x="22" y="534" font-family="Inter" font-size="6.5" font-weight="700" fill="#DC2626">→ Tap to begin · confirmation required</text>
+
+        <text x="22" y="556" font-family="Inter" font-size="6.5" fill="#94A3B8">All changes audited · §9.8 row written</text>
+        <text x="22" y="566" font-family="Inter" font-size="6.5" fill="#94A3B8">Compliant with DPDP 2023 · IT Rules 2021</text>
+      </svg>
+    </div>
+    <div class="screen-desc">
+      <span class="screen-tag">Privacy &amp; retention · C7.10 + C7.14</span>
+      <h3>Three retention dials, two sharing toggles, one audit view, and the red-bordered delete-my-account button at the bottom</h3>
+      <p>The privacy screen translates DPDP-2023 into a screen Mrs Kulkarni can actually read. Each retention category &mdash; location history, SOS audio, grievance metadata &mdash; has a three-position dial: 30 days, 90 days, 365 days (or 7/30/forever for audio; 90/365/forever for grievance). Default values are chosen to be conservative (90 days for location, 7 days for audio) but the citizen can shorten <em>or</em> lengthen them with a single tap.</p>
+      <p>The <strong>data sharing</strong> toggles are explicit opt-ins. Aggregate analytics is on by default because it is fully anonymised &mdash; counts of grievances by ward, no PII &mdash; and the explanation says so plainly. Research with Mahila/SC-ST cells is off by default; it would contribute de-identified case data to those cells&apos; pattern-research, but only the citizen chooses to enable it. No dark patterns, no pre-checked boxes.</p>
+      <p>The <strong>your audit log</strong> row is the citizen&apos;s window into §9.8. Tapping it shows every spine event that touched her data: every SOS press, every grievance edit, every Sakhi who viewed her profile, every cache fan-out. The log is hash-chained so she can verify no entry was retroactively edited. CSV export is offered for personal record-keeping or for a future complaint.</p>
+      <p>The <strong>delete-my-account</strong> button at the bottom is red-bordered because it is irreversible after the 14-day grace. The first tap opens a confirmation flow that explains: (1) everything except a §9.8 hash-digest of the deletion event is erased; (2) SOS protectors are notified so they can re-establish circles with someone else; (3) the 14-day grace period means a misclick can be undone within 2 weeks. After that window, the data is gone.</p>
+      <p class="micro"><strong>What stays after deletion.</strong> Only a hash digest in §9.8 noting "account deleted on 2026-05-24, audit row hash X". This is required for forensic continuity &mdash; if the audit chain is later challenged, the hash proves the chain wasn&apos;t tampered with &mdash; but it contains no recoverable PII. The CRN is permanently retired and cannot be reassigned.</p>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C7 Citizen Profile</span><span>03d &middot; Privacy &amp; retention</span></div>
+</section>
+
+<!-- ================== SECTION 5 · CAPABILITY CATALOG ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 5</span><h2>Capability catalog &mdash; 14 capabilities, each wired to a downstream consumer</h2></div><div class="label">C7.1 through C7.14</div></div>
+  <div class="rule"></div>
+  <p class="lede">The catalog below lists all 14 capabilities of §C7 with their spine surface, their downstream consumer, and the story that motivated each. Profile in NCPConnect is not a kitchen-sink settings screen &mdash; every capability earns its place by powering at least one feature elsewhere in the app.</p>
+
+  <table>
+    <thead><tr><th style="width:18%">Capability</th><th style="width:36%">What it does</th><th style="width:22%">Spine surface</th><th style="width:24%">Powers</th></tr></thead>
+    <tbody>
+      <tr><td><strong>C7.1 Identity</strong></td><td>Name (Marathi + English), photo, age, sex, date of birth. Photo optional. Marathi name required.</td><td>§9.4 identity store · CRN generator</td><td>§C2 handler view · §C3 rep matching · §C6 ack card</td></tr>
+      <tr><td><strong>C7.2 Address &amp; booth</strong></td><td>Constituency, ward, polling booth, home pin, optional work pin. Booth determines CRN.</td><td>§2.13 jurisdictions · §10 voter list joins</td><td>§C6 nearest-Sakhi · §C5 jurisdiction filter · §10 cross-link</td></tr>
+      <tr><td><strong>C7.3 Language</strong></td><td>Marathi (default), Hindi, English. Per-screen override available (notification language separate from UI).</td><td>i18n service · TTS engine for audio</td><td>All Citizen surfaces · push notifs · §C6 audio playback</td></tr>
+      <tr><td><strong>C7.4 Trusted circle</strong></td><td>Up to 7 people. Primary protector rings first. 48-hour consent flow. Silent-exclude drawer for threats.</td><td>§C6 protector resolver · §9.8 audit</td><td>§C6.1 SOS protectors · §C6.4 escalation chain</td></tr>
+      <tr><td><strong>C7.5 Senior tag</strong></td><td>Auto-on at age 60. Cannot be disabled. Optional medical-conditions sub-list shared only with SOS responders.</td><td>§9.7 tag store · medical-context sub-store</td><td>§C6.3 senior panic · §C4 senior schemes</td></tr>
+      <tr><td><strong>C7.6 Mahila tag</strong></td><td>Opt-in for women&apos;s safety routing. Enables discreet calculator panic. Auto-suggested for self-declared women but explicit acceptance required.</td><td>§2.4 wings (Mahila Aghadi) · §C6 discreet gesture handler</td><td>§C6.5 Mahila routing · §C6 discreet panic</td></tr>
+      <tr><td><strong>C7.7 Cell memberships</strong></td><td>SC/ST, Minority, OBC, Youth, Farmer, etc. Each declaration is per-cell consent, recorded once.</td><td>§2.7 cells · scheme-match service</td><td>§C4 cell-only schemes · §C5 cell events · §C6.5 routing</td></tr>
+      <tr><td><strong>C7.8 Sympathiser opt-in</strong></td><td>Receive nearby §C6.7 alerts within 1 km. Identity stays private to other sympathisers.</td><td>§1.21 sympathiser layer · geofence service</td><td>§C6.7 amplification · §C5 volunteer asks</td></tr>
+      <tr><td><strong>C7.9 EPIC linkage</strong></td><td>Optional Voter ID linkage. Verified once at registration. Enables §10 cross-link and §C3 voting-record view.</td><td>§10 voter-roll service · ECI EPIC verification</td><td>§10 voter list join · §C3 rep voting record</td></tr>
+      <tr><td><strong>C7.10 Retention controls</strong></td><td>Three dials (location 30/90/365 · audio 7/30/forever · grievance 90/365/forever). DPDP-compliant.</td><td>§9.15 retention engine · nightly purge job</td><td>All citizen data · §9.15 purge runs</td></tr>
+      <tr><td><strong>C7.11 Devices &amp; sign-out</strong></td><td>List of signed-in devices · revoke per-device · biometric toggle · session timeout.</td><td>§9.11 session store · biometric KMS</td><td>Session management · §9.8 device audit</td></tr>
+      <tr><td><strong>C7.12 Help &amp; support</strong></td><td>Feedback form, FAQ, in-app chat fallback. Tickets escalate to constituency admin within 24h SLA.</td><td>Support ticketing · admin escalation</td><td>Support flows · admin dashboard</td></tr>
+      <tr><td><strong>C7.13 About</strong></td><td>Version, build, last sync, legal notices, open-source credits. Read-only.</td><td>App metadata · policy version registry</td><td>Diagnostics · policy audit trail</td></tr>
+      <tr><td><strong>C7.14 Account deletion</strong></td><td>DPDP right-to-erasure. 14-day grace. Erases everything except §9.8 deletion-event hash digest. SOS protectors notified.</td><td>§9.15 erasure pipeline · §9.8 audit · CRN retirement</td><td>Erasure pipeline · CRN cannot be reassigned</td></tr>
+    </tbody>
+  </table>
+
+  <div class="pagefoot"><span>§C7 Citizen Profile</span><span>05 &middot; Capability catalog</span></div>
+</section>
+
+<!-- ================== SECTION 6 · PERMISSION MATRIX ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 6</span><h2>Permission matrix &mdash; who can read what, and who can change what</h2></div><div class="label">profile is the sensitive store</div></div>
+  <div class="rule"></div>
+  <p class="lede">Profile data is the most identity-rich store in the citizen&apos;s side of the platform. The matrix below shows the strict separation between <em>read</em> permission (can see the field) and <em>write</em> permission (can change it) for each profile category and each role on the leader and admin side.</p>
+
+  <table>
+    <thead><tr><th style="width:22%">Role / surface</th><th>Identity (name, photo, age)</th><th>Address (ward, pin)</th><th>Trusted circle</th><th>Medical context</th><th>Audit log</th></tr></thead>
+    <tbody>
+      <tr><td><strong>The citizen</strong></td><td>✓ read &amp; write (own)</td><td>✓ read &amp; write</td><td>✓ read &amp; write</td><td>✓ read &amp; write</td><td>✓ read (own only)</td></tr>
+      <tr><td><strong>Designated Sakhi</strong></td><td>✓ read · ✗ write</td><td>✓ read (for SOS routing)</td><td>~ read protector names only</td><td>✓ read on active SOS only</td><td>~ own actions only</td></tr>
+      <tr><td><strong>Ward Lead</strong></td><td>✓ read (constituents)</td><td>✓ read (ward roster)</td><td>✗ no read</td><td>✗ never</td><td>~ aggregate</td></tr>
+      <tr><td><strong>Block Lead</strong></td><td>~ summary read</td><td>✓ read (block-wide)</td><td>✗ no read</td><td>✗ never</td><td>~ aggregate</td></tr>
+      <tr><td><strong>Cell coordinator</strong></td><td>✓ read · cell members only</td><td>✓ read · cell members</td><td>✗ no read</td><td>✓ read on cell SOS only</td><td>~ cell scope</td></tr>
+      <tr><td><strong>Mahila Aghadi Sakhi</strong></td><td>✓ read · women-flagged constituents</td><td>✓ read</td><td>~ read only Mahila circle</td><td>✓ read on women&apos;s SOS</td><td>~ Mahila scope</td></tr>
+      <tr><td><strong>MLA / MP</strong></td><td>~ aggregate counts</td><td>~ ward-level totals</td><td>✗ never</td><td>✗ never</td><td>✗ no PII</td></tr>
+      <tr><td><strong>Constituency admin</strong></td><td>~ search by CRN (rare, audit-logged)</td><td>✓ read for jurisdiction admin</td><td>✗ never · §9.8 attempt audited</td><td>✗ never</td><td>~ admin scope</td></tr>
+      <tr><td><strong>Platform admin</strong></td><td>~ break-glass · 4-eyes required · §9.8 hash row</td><td>~ break-glass</td><td>~ break-glass</td><td>~ break-glass</td><td>✓ full · audit-of-audit</td></tr>
+      <tr><td><strong>External (108, ECI, etc.)</strong></td><td>✓ read on active relay only</td><td>✓ read on active relay</td><td>✗ never</td><td>✓ read on SOS handoff</td><td>✗ never</td></tr>
+    </tbody>
+  </table>
+
+  <p class="micro" style="margin-top:10pt;"><strong>The two cardinal rules.</strong> First, <em>no one but the citizen can write the citizen&apos;s profile</em> &mdash; not the Sakhi, not the Ward Lead, not the admin. Even a break-glass admin who reads a profile cannot edit it; edit requires a citizen-side action. Second, <em>medical context is the most-protected single field</em> &mdash; only the SOS responder on an active alert ever sees it, and only for the duration of that alert; the read is cached for the case file and otherwise purged from the responder&apos;s app.</p>
+
+  <div class="pagefoot"><span>§C7 Citizen Profile</span><span>06 &middot; Permission matrix</span></div>
+</section>
+
+<!-- ================== SECTION 7 · HOW IT CONNECTS ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 7</span><h2>How Profile connects &mdash; two worked examples that show downstream cascade</h2></div><div class="label">spine reads · §C7 → everywhere</div></div>
+  <div class="rule"></div>
+
+  <div class="two-col" style="margin-top:6pt;">
+    <div class="card" style="border-color:#FBE7B0; background:linear-gradient(180deg,var(--gold-soft),#fff);">
+      <div class="kicker">Worked example 1 &middot; new citizen onboarding</div>
+      <h3>Anil Patil (28, Wakad ward) installs the app for the first time</h3>
+      <p class="micro" style="margin:6pt 0 8pt;"><strong>T+0.</strong> Anil installs from the Play Store, opens the app. §C0 onboarding asks for phone OTP; spine returns no existing profile.</p>
+      <p class="micro" style="margin:0 0 8pt;"><strong>T+1m.</strong> §C7.1 identity captured: name (Marathi + English), photo (optional, skipped), age (28), sex (male). CRN <code>NCP-PUN-WAK-12834</code> generated.</p>
+      <p class="micro" style="margin:0 0 8pt;"><strong>T+2m.</strong> §C7.2 address: ward 47, polling booth 47. Spine computes nearest Sakhi (Priya Bhonsle, 8 min away). §C7.3 language: Marathi default accepted.</p>
+      <p class="micro" style="margin:0 0 8pt;"><strong>T+3m.</strong> §C7.4 trusted circle: Anil adds his wife and brother. Two consent prompts go out; both accept within an hour.</p>
+      <p class="micro" style="margin:0 0 8pt;"><strong>T+5m.</strong> §C7.7 cell memberships: Anil declares OBC and Youth. Auto-match in §C4 surfaces 11 schemes for him (Tarun udyojak loan, OBC scholarship for nephew, etc.).</p>
+      <p class="micro" style="margin:0 0 8pt;"><strong>T+6m.</strong> §C7.8 sympathiser opt-in: Anil accepts. He is now in the 1km-geofence pool for emergency alerts in Wakad.</p>
+      <p class="micro" style="margin:0;"><strong>Downstream cascade.</strong> §C4 now shows 11 matched schemes. §C5 events filter to Wakad ward. §C3 reps shows MLA Kiran Rao + Mayor + ward member. §C6 SOS rings wife + brother + Sakhi Priya + 108. Six features active, all derived from one profile.</p>
+    </div>
+
+    <div class="card" style="border-color:#FBE7B0; background:linear-gradient(180deg,var(--gold-soft),#fff);">
+      <div class="kicker">Worked example 2 &middot; citizen relocates</div>
+      <h3>Sunita Joshi moves from Wakad (Pune-West) to Andheri (Mumbai)</h3>
+      <p class="micro" style="margin:6pt 0 8pt;"><strong>T+0.</strong> Sunita opens §C7.2 address &amp; booth screen, taps "change address". Confirmation: are you sure? Many downstream things change.</p>
+      <p class="micro" style="margin:0 0 8pt;"><strong>T+30s.</strong> She enters new constituency (Andheri East), ward (K-East ward 88), polling booth (booth 12). Spine validates against ECI booth registry.</p>
+      <p class="micro" style="margin:0 0 8pt;"><strong>T+1m.</strong> CRN updates from <code>NCP-PUN-WAK-...</code> to <code>NCP-MUM-AND-19204</code>. Historical CRN preserved in §9.8 audit ("CRN-history: ...").</p>
+      <p class="micro" style="margin:0 0 8pt;"><strong>T+2m.</strong> Cascade fires: trusted circle Sakhi (Priya, Wakad) is no longer geographically near; spine flags "your primary protector is now 600 km away". Sunita is prompted to add an Andheri-area Sakhi. She taps "suggest" and the spine offers three Mahila Aghadi Sakhis in K-East ward.</p>
+      <p class="micro" style="margin:0 0 8pt;"><strong>T+3m.</strong> §C4 scheme matches recompute &mdash; Maharashtra state schemes mostly stay (state is unchanged), but Pune-municipal-specific schemes drop off and Mumbai-municipal-specific schemes appear.</p>
+      <p class="micro" style="margin:0 0 8pt;"><strong>T+4m.</strong> §C3 reps remap &mdash; her new MLA appears, the old Pune MLA is moved to "previous representative" (preserved for voting-record continuity). §10 voter-list link auto-updates because her EPIC is unchanged.</p>
+      <p class="micro" style="margin:0;"><strong>Open grievances.</strong> Any §C2 grievances still open in Wakad stay with the Wakad handler &mdash; not transferred. The audit row notes "citizen relocated mid-grievance" but the case continues to closure. Closed grievances move with her, tied to historical CRN.</p>
+    </div>
+  </div>
+
+  <p class="micro" style="margin-top:14pt;"><strong>What the two stories share.</strong> A profile change is never just a database row update. It is a transactional event that recomputes the citizen&apos;s relationship to every other feature she uses: which schemes she qualifies for, which Sakhi answers her SOS, which MLA represents her, which events appear in her feed. The downstream cascade is the point of §C7&apos;s existence &mdash; it is the operational identity layer that makes every other Citizen feature work.</p>
+
+  <div class="pagefoot"><span>§C7 Citizen Profile</span><span>07 &middot; How it connects</span></div>
+</section>
+
+<!-- ================== SECTION 8 · EDGE CASES ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 8</span><h2>Edge cases &mdash; the failure modes Profile is designed to survive</h2></div><div class="label">A through F</div></div>
+  <div class="rule"></div>
+
+  <h3>A &middot; The citizen edits her profile while offline</h3>
+  <p>Profile edits are queued locally and stamped with the edit timestamp. When network returns, the spine replays them in order. If the citizen edited the same field on two devices while both were offline, the last-write-wins by timestamp &mdash; but the spine writes a §9.8 row noting the conflict, and the older edit is preserved in audit. The citizen sees a one-time banner: "Some edits were saved when you came back online".</p>
+
+  <h3>B &middot; Two citizens claim the same EPIC linkage</h3>
+  <p>EPIC is a unique national identifier; only one citizen profile can hold a given EPIC. If a second citizen attempts to link an already-claimed EPIC, the spine refuses and shows: "This Voter ID is already linked. If you believe this is in error, contact support". The original citizen is <em>not</em> notified of the failed claim (to prevent harassment) but the attempt is §9.8-audited, and a pattern of attempts triggers a support investigation.</p>
+
+  <h3>C &middot; The Sakhi the citizen excluded silently then becomes that citizen&apos;s primary handler in a different feature</h3>
+  <p>The silent-exclude only governs §C6 SOS routing. It does <em>not</em> prevent the excluded person from being the handler on a §C2 grievance (the grievance assignment uses different routing). If this becomes a recurring problem (intimate-partner violence cases), the Mahila Aghadi has an escalated "scope exclude" that applies across all handler assignments &mdash; but this requires a Mahila coordinator&apos;s sign-off, not citizen self-service, to prevent abuse of the exclusion feature.</p>
+
+  <h3>D &middot; Account deletion mid-active-SOS</h3>
+  <p>If a citizen initiates §C7.14 account deletion while she has an active SOS in progress, the deletion is blocked with a clear message: "You have an active emergency. Please wait until it&apos;s resolved." This is a deliberate safety override of the right-to-erasure &mdash; the 14-day grace allows for it to be requested after, and the spine writes an audit row for the blocked attempt so a forensic review can see the timing.</p>
+
+  <h3>E &middot; Citizen&apos;s phone is lost or stolen</h3>
+  <p>§C7.11 devices screen lets the citizen sign out remotely from another device (web or family member&apos;s phone). Remote sign-out invalidates the session on the lost device immediately; biometric auth on the new device requires re-enrollment. If the trusted-circle includes another family member, they are notified: "Your relative signed out remotely from device X". The §9.8 row distinguishes user-initiated sign-out from a session-expired event.</p>
+
+  <h3>F &middot; CRN collision on relocation</h3>
+  <p>The CRN format embeds constituency + ward + a 6-digit index. When a citizen relocates and the new ward already has a citizen at index 19204, the spine picks the next available index (19205, 19206, etc.) and writes the chosen index to the citizen&apos;s record. The audit row preserves the full sequence ("requested 19204 → assigned 19206") for forensic continuity. The citizen never sees the collision; the spine handles it transparently.</p>
+
+  <div class="pagefoot"><span>§C7 Citizen Profile</span><span>08 &middot; Edge cases</span></div>
+</section>
+
+<!-- ================== END NOTE ================== -->
+<section class="page" style="background:#0D2461; color:#fff; padding:30mm 18mm 22mm; min-height:265mm; position:relative; overflow:hidden;">
+  <div style="position:absolute; right:-40mm; top:-40mm; width:160mm; height:160mm; border-radius:50%; background:radial-gradient(circle at 30% 30%, rgba(212,160,23,0.30), transparent 60%);"></div>
+
+  <span style="display:inline-block; padding:5px 12px; background:rgba(212,160,23,0.85); border:1px solid #fff; color:#0D2461; border-radius:999px; font-family:'Manrope',sans-serif; font-weight:800; font-size:9pt; text-transform:uppercase; letter-spacing:0.14em;">CITIZEN APP &middot; 8 OF 8 &middot; COMPLETE</span>
+
+  <h1 style="color:#fff; font-size:34pt; max-width:165mm; margin-top:14mm; line-height:1.1;">The Citizen App is whole. Eight features, one CRN, one spine, one citizen who is finally a first-class actor in her own democracy.</h1>
+
+  <p style="color:#FBE7B0; font-size:13pt; margin-top:10mm; max-width:165mm; line-height:1.5; font-weight:500;">Profile is the last feature because everything else depends on it. With §C7 in place, the citizen has identity, address, language, trusted circle, tags, EPIC, and privacy controls &mdash; the seven things every other Citizen feature reads from. The cascade works in both directions: she edits here, the spine recomputes everywhere; the spine learns about her elsewhere, this screen reflects it back.</p>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:14mm; margin-top:18mm;">
+    <div style="background:rgba(255,255,255,0.10); border:1px solid rgba(255,255,255,0.20); border-radius:14pt; padding:10mm;">
+      <div style="font-family:'Manrope',sans-serif; font-size:8.5pt; font-weight:700; text-transform:uppercase; letter-spacing:0.14em; color:#FBE7B0;">JUST BUILT</div>
+      <h2 style="color:#fff; font-size:18pt; margin-top:4mm;">§C7 Profile</h2>
+      <p style="color:rgba(255,255,255,0.85); font-size:10pt; margin-top:4mm; line-height:1.5;">14 capabilities &middot; 14 screens &middot; mobile-only. Identity, address, language, trusted circle (with consent + silent-exclude), senior + Mahila tags, cell memberships, sympathiser opt-in, EPIC linkage, retention dials, right-to-erasure. The operational identity layer for the entire Citizen App.</p>
+    </div>
+    <div style="background:rgba(255,255,255,0.10); border:1px solid rgba(255,255,255,0.20); border-radius:14pt; padding:10mm;">
+      <div style="font-family:'Manrope',sans-serif; font-size:8.5pt; font-weight:700; text-transform:uppercase; letter-spacing:0.14em; color:#FBE7B0;">UP NEXT</div>
+      <h2 style="color:#fff; font-size:18pt; margin-top:4mm;">index.html</h2>
+      <p style="color:rgba(255,255,255,0.85); font-size:10pt; margin-top:4mm; line-height:1.5;">The nav hub. Built last because it indexes everything else. Two columns: Leader App (11 features) and Citizen App (8 features). Each entry is a one-line hook + screen count + link to the per-feature HTML. The home of the walkthrough series.</p>
+    </div>
+  </div>
+
+  <div style="position:absolute; left:18mm; right:18mm; bottom:14mm; display:flex; justify-content:space-between; align-items:flex-end; color:rgba(255,255,255,0.85); font-size:9.5pt;">
+    <div>
+      <div style="font-family:'Manrope',sans-serif; font-weight:800; color:#FBE7B0; font-size:11pt;">NCPConnect</div>
+      <div style="opacity:0.7; margin-top:2pt;">Maharashtra &middot; pilot · 2026-05-24</div>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-family:'Manrope',sans-serif; font-weight:700; color:#FBE7B0;">Citizen App · 8 of 8 features · COMPLETE</div>
+      <div style="opacity:0.7; margin-top:2pt;">§C0 · §C1 · §C2 · §C3 · §C4 · §C5 · §C6 · <strong style="color:#fff;">§C7</strong></div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,1137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NCPConnect — §C4 Schemes &amp; Welfare · Citizen App · Feature Walkthrough</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+  :root{
+    --navy:#0D2461; --navy-2:#1C3FA3; --navy-3:#3358C9;
+    --gold:#D4A017; --gold-2:#B58610; --gold-bg:#FBE7B0; --gold-soft:#FFF5DC;
+    --green:#16A34A; --green-bg:#DCFCE7; --green-soft:#F0FDF4;
+    --amber:#D97706; --amber-bg:#FEF3C7; --amber-soft:#FFFBEB;
+    --red:#DC2626; --red-bg:#FEE2E2; --red-soft:#FEF2F2;
+    --teal:#0E7490; --teal-bg:#CFFAFE; --teal-soft:#ECFEFF;
+    --purple:#7C3AED; --purple-bg:#EDE9FE; --purple-soft:#F5F3FF;
+    --ink:#0B1220; --ink-2:#1F2937; --ink-3:#475569; --ink-4:#94A3B8;
+    --n0:#FFFFFF; --n50:#F8FAFC; --n100:#F1F5F9; --n200:#E2E8F0; --n300:#CBD5E1;
+  }
+  @page { size: A4; margin: 14mm 12mm; }
+  * { box-sizing: border-box; }
+  html,body{ margin:0; padding:0; color:var(--ink); font-family:'Inter',-apple-system,system-ui,sans-serif; font-size:10pt; line-height:1.5; }
+  h1,h2,h3,h4{ font-family:'Manrope',Inter,sans-serif; color:var(--navy); margin:0; letter-spacing:-0.01em; }
+  h1{ font-size:28pt; font-weight:800; line-height:1.1; }
+  h2{ font-size:18pt; font-weight:700; line-height:1.15; margin-bottom:5pt; }
+  h3{ font-size:12pt; font-weight:700; margin-bottom:4pt; }
+  h4{ font-size:11.5pt; font-weight:700; margin-bottom:3pt; color:var(--ink); }
+  p{ margin:0 0 7pt; }
+  strong{ font-weight:600; color:var(--ink); }
+  em{ color:var(--ink-2); font-style:normal; font-weight:500; }
+  code{ font-family:'JetBrains Mono',monospace; font-size:0.88em; background:var(--n100); padding:1px 5px; border-radius:4px; color:var(--navy); }
+  kbd{ font-family:'JetBrains Mono',monospace; font-size:0.85em; background:#fff; border:1px solid var(--n300); border-bottom-width:2px; padding:0px 5px; border-radius:4px; color:var(--ink-2); }
+  ul{ margin:4pt 0 6pt; padding-left:14pt; }
+  ul li{ margin:1pt 0; font-size:9pt; line-height:1.45; }
+  .page{ page-break-after:always; padding:0; min-height:265mm; }
+  .page:last-child{ page-break-after:auto; }
+  .pad{ padding:16mm 8mm 0; }
+  .eyebrow{ font-family:'Manrope',sans-serif; font-size:8.5pt; font-weight:700; text-transform:uppercase; letter-spacing:0.16em; color:var(--gold-2); }
+  .lede{ font-size:11.5pt; line-height:1.5; color:var(--ink-2); font-weight:500; margin:5pt 0 12pt; }
+  .micro{ font-size:8.5pt; color:var(--ink-3); line-height:1.5; }
+  .tiny{ font-size:7.5pt; color:var(--ink-3); }
+  .rule{ height:3px; width:48px; background:var(--gold); border-radius:2px; margin:5pt 0 12pt; }
+  .cover{ height:268mm; background:linear-gradient(160deg,#0D2461 0%,#1C3FA3 60%,#3358C9 100%); color:#fff; padding:30mm 22mm 22mm; position:relative; overflow:hidden; }
+  .cover h1{ color:#fff; font-size:46pt; line-height:1.0; max-width:175mm; }
+  .cover h2{ color:var(--gold-bg); font-size:20pt; font-weight:600; margin-top:6mm; max-width:170mm; line-height:1.2; }
+  .cover .sub{ font-size:12pt; color:#E6ECFB; margin-top:8mm; max-width:170mm; font-weight:500; line-height:1.55; }
+  .cover .badge{ display:inline-block; padding:5px 12px; background:rgba(212,160,23,0.18); border:1px solid var(--gold); color:var(--gold-bg); border-radius:999px; font-family:'Manrope',sans-serif; font-weight:700; font-size:9pt; text-transform:uppercase; letter-spacing:0.12em; }
+  .cover .meta{ position:absolute; left:22mm; right:22mm; bottom:18mm; display:flex; justify-content:space-between; align-items:flex-end; color:#cdd6f4; font-size:9.5pt; }
+  .cover .grid-bg{ position:absolute; inset:0; opacity:0.05; background-image: linear-gradient(white 1px, transparent 1px), linear-gradient(90deg, white 1px, transparent 1px); background-size:24px 24px; }
+  .cover .star{ position:absolute; right:-60mm; top:-40mm; width:200mm; height:200mm; border-radius:50%; background:radial-gradient(circle at 30% 30%, rgba(212,160,23,0.4), transparent 60%); }
+  .cover-stat{ display:flex; gap:22pt; margin-top:14mm; flex-wrap:wrap; }
+  .cover-stat .num{ font-family:'Manrope',sans-serif; font-weight:800; font-size:32pt; color:var(--gold); line-height:1; }
+  .cover-stat .lab{ font-size:8.5pt; color:#cdd6f4; margin-top:5pt; text-transform:uppercase; letter-spacing:0.12em; }
+  .cover-chips{ display:flex; gap:8pt; margin-top:18mm; flex-wrap:wrap; }
+  .cover-chips .chip{ background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18); color:#E6ECFB; padding:4pt 11pt; border-radius:999px; font-size:8.5pt; font-weight:600; font-family:'Manrope',sans-serif; letter-spacing:0.04em; }
+  .card{ background:#fff; border:1px solid var(--n200); border-radius:8pt; padding:9pt 11pt; }
+  .card.tinted{ background:var(--n50); }
+  .card.gold{ background:var(--gold-soft); border-color:var(--gold-bg); }
+  .card.green{ background:var(--green-soft); border-color:#BBF7D0; }
+  .card.amber{ background:var(--amber-soft); border-color:#FDE68A; }
+  .card.red{ background:var(--red-soft); border-color:#FECACA; }
+  .grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:10pt; }
+  .grid-3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:8pt; }
+  table{ width:100%; border-collapse:collapse; font-size:8.5pt; }
+  th,td{ text-align:left; padding:4pt 6pt; border-bottom:1px solid var(--n200); vertical-align:top; }
+  th{ font-family:'Manrope',sans-serif; font-weight:700; color:var(--navy); font-size:7.5pt; text-transform:uppercase; letter-spacing:0.08em; background:var(--n50); }
+  tr:last-child td{ border-bottom:none; }
+  td.center, th.center{ text-align:center; }
+  td.mono{ font-family:'JetBrains Mono',monospace; font-size:8pt; color:var(--navy); }
+  .pill{ display:inline-block; padding:1px 7px; border-radius:999px; font-size:7.5pt; font-weight:600; font-family:'Manrope',sans-serif; letter-spacing:0.02em; }
+  .pill.gold{ background:var(--gold-bg); color:var(--gold-2); }
+  .pill.navy{ background:#E6ECFB; color:var(--navy); }
+  .pill.ok{ background:var(--green-bg); color:var(--green); }
+  .pill.warn{ background:var(--amber-bg); color:var(--amber); }
+  .pill.bad{ background:var(--red-bg); color:var(--red); }
+  .pill.teal{ background:var(--teal-bg); color:var(--teal); }
+  .pill.purple{ background:var(--purple-bg); color:var(--purple); }
+  .pill.ghost{ background:var(--n100); color:var(--ink-3); }
+  .pill.dark{ background:var(--navy); color:#fff; }
+  .section-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:5pt; }
+  .section-head .label{ text-align:right; font-size:8.5pt; color:var(--ink-3); text-transform:uppercase; letter-spacing:0.12em; font-weight:700; }
+  .pagefoot{ display:flex; justify-content:space-between; color:var(--ink-4); font-size:8pt; padding-top:7pt; border-top:1px solid var(--n200); margin-top:14pt; font-family:'Manrope',sans-serif; letter-spacing:0.08em; text-transform:uppercase; }
+  .note{ background:var(--gold-soft); border-left:3px solid var(--gold); padding:8pt 11pt; border-radius:4pt; font-size:9.5pt; color:var(--ink-2); }
+  .note strong{ color:var(--navy); }
+  .screen-card{ display:grid; grid-template-columns:280pt 1fr; gap:16pt; border:1px solid var(--n200); border-radius:10pt; padding:14pt 14pt; background:#fff; margin-bottom:14pt; }
+  .screen-card:last-child{ margin-bottom:0; }
+  .screen-card .phone{ display:flex; align-items:flex-start; justify-content:center; }
+  .screen-card .desc{ min-width:0; }
+  .screen-card .desc .cap{ font-family:'JetBrains Mono',monospace; font-size:8pt; color:var(--gold-2); font-weight:600; background:var(--gold-soft); border:1px solid var(--gold-bg); border-radius:4pt; padding:2pt 7pt; display:inline-block; margin-bottom:6pt; }
+  .screen-card .desc h4{ font-size:11.5pt; margin-bottom:4pt; line-height:1.25; }
+  .screen-card .desc p.body{ font-size:9.5pt; color:var(--ink-2); line-height:1.55; margin:0 0 8pt; }
+  .screen-card .desc .label{ font-family:'Manrope',sans-serif; font-size:7.5pt; font-weight:700; color:var(--navy); text-transform:uppercase; letter-spacing:0.08em; margin-top:7pt; margin-bottom:2pt; }
+  .screen-card .desc ul{ margin:2pt 0 6pt; padding-left:14pt; }
+  .screen-card .desc ul li{ font-size:9pt; color:var(--ink-2); line-height:1.5; }
+  .screen-card .desc ul li::marker{ color:var(--gold); }
+  .screen-card.citizen{ border-color:#A5F3FC; background:linear-gradient(180deg, var(--teal-soft), #fff); }
+  .screen-card.citizen .desc .cap{ background:var(--teal-bg); color:var(--teal); border-color:#A5F3FC; }
+  .screen-card.wing{ border-color:#DDD6FE; background:linear-gradient(180deg, var(--purple-soft), #fff); }
+  .screen-card.wing .desc .cap{ background:var(--purple-bg); color:var(--purple); border-color:#DDD6FE; }
+  .group-title{ font-family:'Manrope',sans-serif; font-size:10pt; font-weight:700; color:var(--navy); text-transform:uppercase; letter-spacing:0.1em; margin:10pt 0 8pt; padding-left:8pt; border-left:3px solid var(--gold); }
+  svg .lbl{ font-family:'Inter',sans-serif; font-size:8.5pt; fill:var(--ink-2); font-weight:500; }
+  svg .lbl-sm{ font-family:'Inter',sans-serif; font-size:7.5pt; fill:var(--ink-3); }
+  svg .lbl-strong{ font-family:'Manrope',sans-serif; font-size:9pt; fill:var(--navy); font-weight:700; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute;">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#94A3B8"/></marker>
+    <marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#D4A017"/></marker>
+    <linearGradient id="navyG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1C3FA3"/><stop offset="1" stop-color="#0D2461"/></linearGradient>
+    <linearGradient id="goldG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#FBE7B0"/><stop offset="1" stop-color="#F5D88A"/></linearGradient>
+    <linearGradient id="tealG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#0E7490"/><stop offset="1" stop-color="#0D2461"/></linearGradient>
+    <linearGradient id="greenG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#16A34A"/><stop offset="1" stop-color="#15803D"/></linearGradient>
+    <linearGradient id="purpleG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#7C3AED"/><stop offset="1" stop-color="#4C1D95"/></linearGradient>
+    <filter id="phoneShadow" x="-20%" y="-10%" width="140%" height="120%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-opacity="0.18"/>
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-opacity="0.10"/>
+    </filter>
+    <g id="statusbar">
+      <text x="22" y="36" font-family="Inter" font-size="8.5" font-weight="700" fill="#0B1220">9:41</text>
+      <g transform="translate(220,28)">
+        <rect x="0" y="4" width="2" height="4" rx="0.5" fill="#0B1220"/>
+        <rect x="3" y="2" width="2" height="6" rx="0.5" fill="#0B1220"/>
+        <rect x="6" y="0" width="2" height="8" rx="0.5" fill="#0B1220"/>
+        <path d="M14,6 Q18,2 22,6" stroke="#0B1220" stroke-width="1" fill="none"/>
+        <rect x="28" y="2" width="18" height="7" rx="1.5" stroke="#0B1220" stroke-width="0.8" fill="none"/>
+        <rect x="30" y="3.5" width="13" height="4" rx="0.5" fill="#0B1220"/>
+      </g>
+    </g>
+  </defs>
+</svg>
+
+<!-- ================== COVER ================== -->
+<section class="cover page">
+  <div class="grid-bg"></div>
+  <div class="star"></div>
+  <span class="badge">Feature Walkthrough &middot; Citizen App &middot; §C4 &middot; the killer feature</span>
+  <h1>Schemes &amp; Welfare</h1>
+  <h2>"Here are 5 schemes you qualify for · here's where to apply · here's what you need". The feature that turns information asymmetry into agency.</h2>
+  <p class="sub">For many citizens, the most consequential feature in the Citizen App. Government welfare schemes — Ladki Bahin, PM Awas, PM Kisan, ration, pension, scholarships, women's safety, SC/ST education, senior citizen support — are <em>life-changing</em> when accessed, and <em>invisible</em> when they're not. The bottleneck is almost never eligibility; it's <em>knowing what you qualify for</em>. §C4 inverts that. Lakshmi taps Schemes; the system auto-matches her CRN profile + EPIC + ward + wing-affinity against the org-configured scheme catalog and surfaces a ranked list: 5 schemes she qualifies for, 3 she's borderline on, 1 she's already applied for. Tapping any scheme opens the detail (§C4.2) with eligibility criteria, documents needed, timeline, and the assigned handler with their assignment context per §C4.5 — Mahila Aghadi Sakhi for women's housing, SC/ST Cell coordinator for reserved-community scholarships, ward's Nagar Sevak when their external designation matches (§C4.6 designation-relevant prioritization). Document upload (§C4.4) for photo / PDF. Application status (§C4.3 + §C4.7) mirrors the §C2 grievance timeline so the experience is consistent. The §C4.8 wing-cell-bound document workflow is the privacy-by-design backbone — women's safety scheme documents flow through Mahila Aghadi exclusively; never through a male worker. 13 screens; mobile-only.</p>
+
+  <div class="cover-stat">
+    <div class="stat"><div class="num">13</div><div class="lab">screens</div></div>
+    <div class="stat"><div class="num">8</div><div class="lab">capabilities</div></div>
+    <div class="stat"><div class="num">auto</div><div class="lab">profile + EPIC match</div></div>
+    <div class="stat"><div class="num">§2.4</div><div class="lab">wing-cell routing</div></div>
+    <div class="stat"><div class="num">§C2.6</div><div class="lab">handler-context mirror</div></div>
+  </div>
+
+  <div class="cover-chips">
+    <span class="chip">Citizen &middot; auto-match · detail · docs · apply · track</span>
+    <span class="chip">Auto-match &middot; profile + EPIC + ward + wing affinity</span>
+    <span class="chip">Wing-cell-bound &middot; Mahila women's · SC/ST cell · Farmers cell</span>
+    <span class="chip">Designation prioritization &middot; Nagar Sevak handles housing schemes</span>
+    <span class="chip">Mirrors §C2 timeline &middot; consistent citizen experience</span>
+  </div>
+
+  <div class="meta">
+    <div>NCPConnect &middot; §C4 Citizen Schemes &amp; Welfare</div>
+    <div>v2 layout &middot; 2026-05-22 &middot; internal</div>
+  </div>
+</section>
+
+<!-- ================== SECTION 1 · SUMMARY ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 1</span><h2>Information asymmetry → agency · the discovery-then-application engine</h2></div><div class="label">Cover &amp; summary</div></div>
+  <div class="rule"></div>
+
+  <p class="lede">India runs hundreds of welfare schemes at central, state, and local body level. Many are excellent; many citizens are eligible; few apply. The bottleneck is almost universally <em>discovery</em> — citizens don't know what exists for people like them. The secondary bottleneck is <em>navigation</em> — even when they know a scheme exists, they don't know which document, which form, which office, which deadline. §C4 attacks both. The discovery side is automatic: Lakshmi's CRN profile (age, gender, household composition from §C0) + her EPIC details (income bracket, BPL status if relevant) + her ward (geographic eligibility) + wing-affinity (Mahila Aghadi connection if any) all feed into §C4.1 auto-matching against the org-curated scheme catalog. The navigation side is structured: scheme detail (§C4.2) shows eligibility checklist, document list with examples, application timeline, and the actual handler who will receive the application (§C4.5 routes via hierarchy + cell). Documents are captured in-app (§C4.4) with OCR validation. Application status mirrors §C2 (§C4.7) so citizens already know how to read it. The §C4.6 + §C4.8 spine-aware bands ensure schemes route to relevant cells (women's schemes → Mahila Aghadi, SC/ST scholarships → SC/ST Cell, civic-jurisdiction schemes → Nagar Sevak-holding workers) and that sensitive documents stay within the appropriate cell.</p>
+
+  <div class="grid-2" style="margin-top:6pt;">
+    <div class="card tinted">
+      <h4>How §C4 reads the spine</h4>
+      <p class="micro" style="margin-top:4pt;">Auto-match (§C4.1) reads <strong>CRN profile</strong> from §C0 + <strong>EPIC details</strong> from §C0.3 + <strong>ward binding</strong> from §C0.4. Cross-references against the <strong>scheme catalog</strong> configured in §9 (each scheme has eligibility-predicate JSON: age range · gender · income · category · ward set · household-size). Handler assignment per scheme (§C4.5) reads <strong>§2.4 wings</strong> + <strong>§2.7 cell ad-hoc units</strong> — women's housing → Mahila Aghadi District Coordinator; SC/ST scholarship → SC/ST Cell coordinator; farm-input subsidy → Farmers Cell. <strong>§C4.6 designation prioritization</strong> reads <strong>§2.13 external designations</strong> on the citizen's primary worker + active direct connections — if Anil Patil (Lakshmi's direct connection) is Nagar Sevak Ward 7 PMC, housing schemes the PMC routes through Nagar Sevaks surface higher because Anil is already her connected leader. Document workflow (§C4.4 + §C4.8) honours <strong>§9.25 visibility tiers</strong> — Tier 2+ sensitive docs (income proof, caste cert) only seen by handlers in the relevant cell.</p>
+    </div>
+    <div class="card gold">
+      <h4>What this enables for the citizen</h4>
+      <p class="micro" style="margin-top:4pt;"><strong>Discovery becomes passive.</strong> Lakshmi doesn't need to search; she opens §C4 and sees 5 schemes she qualifies for, ranked by match strength + value. The app does the work of cross-referencing her profile against hundreds of scheme rules.</p>
+      <p class="micro"><strong>Navigation is in-app, not multi-portal.</strong> Document capture, application submission, status tracking — all in the same app she filed her grievance through. No hopping between government portals.</p>
+      <p class="micro"><strong>Privacy by routing structure.</strong> Women's-safety scheme applications never touch a male worker by design (§C4.8 wing-cell-bound). SC/ST scholarship documents flow only through the relevant cell. The platform's structural privacy is more reliable than any per-citizen permission setting.</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:14pt;">Capability index — 8 capabilities</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:12%;">#</th><th style="width:26%;">Capability</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">C4.1</td><td><strong>Schemes I qualify for</strong></td><td>Auto-matched ranked list · housing, health, pension, education, women, farm · with match strength + value estimate.</td></tr>
+      <tr><td class="mono">C4.2</td><td><strong>Scheme detail</strong></td><td>Eligibility criteria checklist · documents needed (with examples) · application timeline · assigned handler with assignment context · external links to government portals where needed.</td></tr>
+      <tr><td class="mono">C4.3</td><td><strong>My applications</strong></td><td>Status of every scheme applied for · mirrors §C2 list pattern · status pills · per-application timeline.</td></tr>
+      <tr><td class="mono">C4.4</td><td><strong>Document upload</strong></td><td>Photo / PDF capture · OCR validation · multi-document per application · auto-compress for upload.</td></tr>
+      <tr><td class="mono">C4.5</td><td><strong>Scheme handler assigned via hierarchy + cell</strong></td><td>Each scheme has a default handler role (women's housing → Mahila Aghadi Dist Coord · SC/ST scholarship → SC/ST Cell coord). Applications route to handler in citizen's scope.</td></tr>
+      <tr><td class="mono">C4.6</td><td><strong>Designation-relevant scheme prioritization</strong></td><td>If citizen's primary worker or connected leader holds relevant external designation (e.g., local Nagar Sevak handles PMC housing scheme), schemes typically routed through that designation surface higher.</td></tr>
+      <tr><td class="mono">C4.7</td><td><strong>Scheme application status mirrors grievance flow</strong></td><td>Submitted → routed → in progress → resolved · with handler's assignment context shown · consistent with §C2.6 pattern.</td></tr>
+      <tr><td class="mono">C4.8</td><td><strong>Wing-cell-bound document workflows</strong></td><td>Documents for women's safety schemes flow through Mahila Aghadi handlers exclusively · privacy preserved by design not by exception.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note" style="margin-top:14pt;"><strong>The §C4 design bet.</strong> Government welfare apps in India typically force discovery to be active — citizens search a catalog, scroll through lists, click into each to check eligibility. The successful ones (PM-KISAN portal, MyScheme, state-specific welfare apps) all hit a discovery wall: even with good UI, citizens don't know which scheme name to search. §C4 inverts: the citizen never searches. The platform <em>already knows</em> who she is (CRN + EPIC + ward + wing) and ranks every applicable scheme by relevance. The cost is that the scheme catalog must be curated and kept current in §9; the payoff is that the killer feature for many citizens (welfare access) becomes genuinely usable for the first time. The wing-cell routing (§C4.5 + §C4.8) is the second-order bet — privacy-by-structure means women's safety schemes are not "trust the worker to be discreet" but "the worker is structurally selected to be the right cell for this scheme".</div>
+
+  <div class="pagefoot"><span>§C4 Citizen Schemes &amp; Welfare</span><span>01 &middot; Summary</span></div>
+</section>
+
+<!-- ================== SECTION 2 · FLOW ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 2</span><h2>The flow &mdash; auto-match → detail → docs → apply → wing-routed handler → track</h2></div><div class="label">6-step application lifecycle</div></div>
+  <div class="rule"></div>
+  <p class="lede">Lakshmi taps Schemes from §C0.5 home. Auto-match (§C4.1) ranks 5 schemes she qualifies for: Ladki Bahin (top — Maharashtra women's scheme, perfect match), Annapurna (for her mother, senior), PM Awas Yojana (housing, borderline income), Kanya Vidyadhan (for daughter Anjali, college), Drinking Water Connection scheme. She taps Ladki Bahin. §C4.2 detail shows eligibility checklist + 4 docs needed + handler is Mahila Aghadi Dist Coord Nita Patel (§C4.5 wing-bound). She captures 4 docs via §C4.4 (Aadhaar photo, bank passbook page, marriage certificate, recent photo). Submits. Status appears in §C4.3 with timeline mirroring §C2 pattern. Application routes to Nita Patel's queue — Mahila Aghadi exclusively (§C4.8 wing-cell-bound). 3 days later resolved with sanction order; ₹1500/month begins.</p>
+
+  <svg viewBox="0 0 760 400" width="100%" style="margin-top:4pt;">
+    <!-- Lane 1 · Citizen -->
+    <rect x="0" y="20" width="760" height="60" fill="#CFFAFE" rx="6"/>
+    <rect x="0" y="20" width="180" height="60" fill="#A5F3FC" opacity="0.5" rx="6"/>
+    <text x="14" y="42" font-family="Manrope" font-size="9" font-weight="700" fill="#0E7490" letter-spacing="0.06em">CITIZEN · LAKSHMI</text>
+    <text x="14" y="58" font-family="Inter" font-size="7.5" font-weight="600" fill="#0E7490">CRN + EPIC + ward + wing</text>
+    <text x="14" y="70" font-family="Inter" font-size="7" fill="#0E7490">passive discovery</text>
+
+    <!-- Lane 2 · Auto-match -->
+    <rect x="0" y="90" width="760" height="60" fill="#FFF5DC" rx="6"/>
+    <rect x="0" y="90" width="180" height="60" fill="#F5D88A" opacity="0.55" rx="6"/>
+    <text x="14" y="112" font-family="Manrope" font-size="9" font-weight="700" fill="#B58610" letter-spacing="0.06em">AUTO-MATCH · §C4.1</text>
+    <text x="14" y="128" font-family="Inter" font-size="7.5" font-weight="600" fill="#8B5A09">profile vs scheme catalog</text>
+    <text x="14" y="140" font-family="Inter" font-size="7" fill="#8B5A09">+ §C4.6 designation prio</text>
+
+    <!-- Lane 3 · Wing-bound handler -->
+    <rect x="0" y="160" width="760" height="60" fill="#EDE9FE" rx="6"/>
+    <rect x="0" y="160" width="180" height="60" fill="#DDD6FE" opacity="0.55" rx="6"/>
+    <text x="14" y="182" font-family="Manrope" font-size="9" font-weight="700" fill="#7C3AED" letter-spacing="0.06em">WING-BOUND · §C4.5+§C4.8</text>
+    <text x="14" y="198" font-family="Inter" font-size="7.5" font-weight="600" fill="#7C3AED">Mahila Aghadi exclusively</text>
+    <text x="14" y="210" font-family="Inter" font-size="7" fill="#7C3AED">privacy by design</text>
+
+    <!-- Lane 4 · Application timeline -->
+    <rect x="0" y="230" width="760" height="60" fill="#DCFCE7" rx="6"/>
+    <rect x="0" y="230" width="180" height="60" fill="#BBF7D0" opacity="0.55" rx="6"/>
+    <text x="14" y="252" font-family="Manrope" font-size="9" font-weight="700" fill="#15803D" letter-spacing="0.06em">TIMELINE · §C4.7</text>
+    <text x="14" y="268" font-family="Inter" font-size="7.5" font-weight="600" fill="#15803D">mirrors §C2.2 pattern</text>
+    <text x="14" y="280" font-family="Inter" font-size="7" fill="#15803D">handler-context per step</text>
+
+    <!-- Lane 5 · Outcome -->
+    <rect x="0" y="300" width="760" height="60" fill="#FFF5DC" rx="6"/>
+    <rect x="0" y="300" width="180" height="60" fill="#FBE7B0" opacity="0.55" rx="6"/>
+    <text x="14" y="322" font-family="Manrope" font-size="9" font-weight="700" fill="#B58610" letter-spacing="0.06em">OUTCOME</text>
+    <text x="14" y="338" font-family="Inter" font-size="7.5" font-weight="600" fill="#8B5A09">sanction · disbursement · DBT</text>
+    <text x="14" y="350" font-family="Inter" font-size="7" fill="#8B5A09">ledger entry · §C2 mirror</text>
+
+    <line x1="180" y1="20" x2="180" y2="360" stroke="rgba(15,23,42,0.10)" stroke-width="1"/>
+
+    <!-- Step 1 -->
+    <circle cx="220" cy="50" r="14" fill="#0E7490"/>
+    <text x="220" y="54" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">1</text>
+    <text x="242" y="46" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">Lakshmi opens §C4 from home · 0 search</text>
+    <text x="242" y="58" font-family="Inter" font-size="7" fill="#475569">passive discovery · auto-match runs in background</text>
+
+    <line x1="220" y1="64" x2="220" y2="104" stroke="#D4A017" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+
+    <!-- Step 2 -->
+    <circle cx="220" cy="120" r="14" fill="#D4A017"/>
+    <text x="220" y="125" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#0D2461">2</text>
+    <text x="242" y="114" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">§C4.1 ranks 5 schemes · top match Ladki Bahin</text>
+    <text x="242" y="126" font-family="Inter" font-size="7" fill="#475569">100% match · ₹1500/month · Maharashtra women's</text>
+    <text x="242" y="137" font-family="Inter" font-size="7" fill="#475569">§C4.6 boost: connected to Anil (Nagar Sevak) for housing schemes</text>
+
+    <line x1="234" y1="120" x2="316" y2="120" stroke="#94A3B8" stroke-width="1.1" fill="none" marker-end="url(#ah)"/>
+
+    <!-- Step 3 -->
+    <circle cx="330" cy="120" r="14" fill="#D4A017"/>
+    <text x="330" y="125" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#0D2461">3</text>
+    <text x="352" y="114" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">Taps Ladki Bahin · §C4.2 detail</text>
+    <text x="352" y="126" font-family="Inter" font-size="7" fill="#475569">eligibility ✓ + 4 docs needed + handler Nita Patel (Mahila Aghadi)</text>
+
+    <line x1="330" y1="134" x2="330" y2="174" stroke="#D4A017" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+
+    <!-- Step 4 -->
+    <circle cx="330" cy="190" r="14" fill="#7C3AED"/>
+    <text x="330" y="195" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">4</text>
+    <text x="352" y="184" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">Handler §C4.5 routes to Mahila Aghadi only · §C4.8</text>
+    <text x="352" y="196" font-family="Inter" font-size="7" fill="#475569">Nita Patel · Mahila Aghadi District Coord · §C4.5</text>
+    <text x="352" y="207" font-family="Inter" font-size="7" fill="#7C3AED">male workers never see this application · structural privacy</text>
+
+    <line x1="316" y1="190" x2="234" y2="190" stroke="#94A3B8" stroke-width="1.1" fill="none" marker-end="url(#ah)"/>
+
+    <!-- Step 5 -->
+    <circle cx="220" cy="190" r="14" fill="#0E7490"/>
+    <text x="220" y="194" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">5</text>
+    <text x="200" y="222" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">Lakshmi captures 4 docs · §C4.4 · OCR validates</text>
+    <text x="200" y="234" font-family="Inter" font-size="7" fill="#475569">Aadhaar · bank pass · marriage cert · recent photo · submits</text>
+
+    <line x1="220" y1="204" x2="220" y2="244" stroke="#D4A017" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+
+    <!-- Step 6 -->
+    <circle cx="220" cy="260" r="14" fill="#16A34A"/>
+    <text x="220" y="264" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">6</text>
+    <text x="200" y="290" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">App appears in §C4.3 · timeline mirrors §C2.2 pattern</text>
+    <text x="200" y="302" font-family="Inter" font-size="7" fill="#475569">Submitted → Routed to Nita → In Progress → Resolved (Day 3)</text>
+
+    <line x1="234" y1="260" x2="316" y2="260" stroke="#94A3B8" stroke-width="1.1" fill="none" marker-end="url(#ah)"/>
+
+    <!-- Step 7 outcome -->
+    <circle cx="330" cy="260" r="14" fill="#15803D"/>
+    <text x="330" y="264" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">7</text>
+    <text x="352" y="254" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">3 days later: SANCTION ORDER · DBT begins</text>
+    <text x="352" y="266" font-family="Inter" font-size="7" fill="#475569">₹1500/month into her bank account · monthly · ledger visible</text>
+    <text x="352" y="277" font-family="Inter" font-size="7" fill="#475569">SMS + push: "Ladki Bahin approved · ₹1500 today"</text>
+
+    <line x1="330" y1="274" x2="330" y2="314" stroke="#D4A017" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+
+    <!-- Step 8 -->
+    <circle cx="330" cy="330" r="14" fill="#D4A017"/>
+    <text x="330" y="335" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#0D2461">★</text>
+    <text x="352" y="324" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">CSAT 5★ to Nita's Mahila Aghadi scorecard · §C2.7 mirror</text>
+    <text x="352" y="336" font-family="Inter" font-size="7" fill="#475569">attribution per-assignment honest · §4.11</text>
+    <text x="352" y="347" font-family="Inter" font-size="7" fill="#475569">other Lakshmis discover Ladki Bahin via §C4.1 word-of-mouth boost</text>
+  </svg>
+
+  <div class="pagefoot"><span>§C4 Citizen Schemes &amp; Welfare</span><span>02 &middot; The flow</span></div>
+</section>
+
+<!-- ================== SECTION 3 · MOBILE · PART 1 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 1 of 3</span><h2>Schemes I qualify for &middot; auto-matched ranked list, no search</h2></div><div class="label">§C4.1 + §C4.6</div></div>
+  <div class="rule"></div>
+  <p class="lede">First screen Lakshmi sees when she taps "Schemes" (green tile) on §C0.5 home. No search bar — instead, an auto-matched ranked list with match percentage, scheme value, and a quick "Apply" CTA per row. Schemes Lakshmi has already applied for surface at the bottom as a separate "My applications" section linking to §C4.3.</p>
+
+  <div class="group-title">A · Discover · detail</div>
+
+  <!-- =============== SCREEN CARD 1 · §C4.1 Auto-match list =============== -->
+  <div class="screen-card citizen">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#F8FAFC"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#15803D">‹  घर</text>
+        <text x="248" y="76" text-anchor="end" font-family="Manrope" font-size="9" font-weight="700" fill="#15803D">मराठी ▾</text>
+
+        <!-- title -->
+        <text x="22" y="106" font-family="Manrope" font-size="16" font-weight="800" fill="#0D2461">योजना · Schemes</text>
+        <text x="22" y="122" font-family="Inter" font-size="9" fill="#475569">तुम्ही पात्र असलेल्या · ranked by match · §C4.1</text>
+
+        <!-- value strip -->
+        <rect x="14" y="136" width="252" height="40" rx="10" fill="url(#greenG)"/>
+        <text x="22" y="152" font-family="Manrope" font-size="6.5" font-weight="800" fill="#FBE7B0" letter-spacing="0.5">तुमच्यासाठी संभाव्य लाभ</text>
+        <text x="22" y="168" font-family="Manrope" font-size="13" font-weight="800" fill="#fff">₹1,500 + ₹1,200 दरमहा · 5 schemes</text>
+        <text x="252" y="168" text-anchor="end" font-family="Inter" font-size="7" fill="#FBE7B0">EPIC + profile auto-match</text>
+
+        <!-- filter chips -->
+        <g transform="translate(22,186)">
+          <rect x="0" y="0" width="48" height="20" rx="10" fill="#0D2461"/>
+          <text x="24" y="13" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="700" fill="#fff">All 5</text>
+          <rect x="54" y="0" width="58" height="20" rx="10" fill="#fff" stroke="#CBD5E1"/>
+          <text x="83" y="13" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="600" fill="#475569">Women · 2</text>
+          <rect x="116" y="0" width="58" height="20" rx="10" fill="#fff" stroke="#CBD5E1"/>
+          <text x="145" y="13" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="600" fill="#475569">Senior · 1</text>
+          <rect x="178" y="0" width="64" height="20" rx="10" fill="#fff" stroke="#CBD5E1"/>
+          <text x="210" y="13" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="600" fill="#475569">Housing · 1</text>
+        </g>
+
+        <!-- top match: Ladki Bahin · perfect -->
+        <rect x="14" y="216" width="252" height="78" rx="10" fill="#fff" stroke="#BBF7D0" stroke-width="1.5"/>
+        <rect x="14" y="216" width="3" height="78" fill="#16A34A"/>
+        <rect x="22" y="222" width="84" height="14" rx="7" fill="#DCFCE7"/>
+        <text x="64" y="232" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#15803D">100% MATCH</text>
+        <rect x="110" y="222" width="76" height="14" rx="7" fill="#EDE9FE"/>
+        <text x="148" y="232" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#7C3AED">§C4.5 · MAHILA</text>
+        <text x="240" y="232" text-anchor="end" font-family="JetBrains Mono" font-size="7" font-weight="800" fill="#15803D">₹1500/mo</text>
+
+        <text x="22" y="252" font-family="Manrope" font-size="11" font-weight="800" fill="#0D2461">मुख्यमंत्री लाडकी बहीण योजना</text>
+        <text x="22" y="264" font-family="Inter" font-size="7.5" fill="#475569">Ladki Bahin Yojana · Maharashtra women 21-65</text>
+        <text x="22" y="276" font-family="Inter" font-size="7" fill="#15803D">तुम्ही पात्र: ✓ age 42 · ✓ Maharashtra · ✓ household &lt; ₹2.5L · ✓ bank acct</text>
+
+        <rect x="180" y="278" width="76" height="14" rx="7" fill="#D4A017"/>
+        <text x="218" y="288" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#0D2461">अर्ज करा · Apply</text>
+
+        <!-- next match: Annapurna for mother (senior) -->
+        <rect x="14" y="304" width="252" height="60" rx="10" fill="#fff" stroke="#E2E8F0"/>
+        <rect x="14" y="304" width="3" height="60" fill="#22C55E"/>
+        <rect x="22" y="310" width="76" height="14" rx="7" fill="#DCFCE7"/>
+        <text x="60" y="320" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#15803D">92% MATCH</text>
+        <text x="240" y="320" text-anchor="end" font-family="JetBrains Mono" font-size="7" font-weight="800" fill="#15803D">₹1200/mo</text>
+
+        <text x="22" y="340" font-family="Manrope" font-size="10" font-weight="800" fill="#0D2461">अन्नपूर्णा सेवा · आईसाठी</text>
+        <text x="22" y="352" font-family="Inter" font-size="7" fill="#475569">Annapurna · senior pension · आई वय 65 · proof needed</text>
+        <text x="22" y="361" font-family="Inter" font-size="6.5" fill="#B45309">तुमच्या आईसाठी अर्ज करा · senior cert upload required</text>
+
+        <!-- PM Awas (housing) -->
+        <rect x="14" y="372" width="252" height="60" rx="10" fill="#fff" stroke="#FDE68A"/>
+        <rect x="14" y="372" width="3" height="60" fill="#D97706"/>
+        <rect x="22" y="378" width="76" height="14" rx="7" fill="#FEF3C7"/>
+        <text x="60" y="388" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#B45309">78% MATCH</text>
+        <rect x="110" y="378" width="100" height="14" rx="7" fill="#FFF5DC"/>
+        <text x="160" y="388" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#B58610">§C4.6 · Anil-Nagar Sevak boost</text>
+
+        <text x="22" y="408" font-family="Manrope" font-size="10" font-weight="800" fill="#0D2461">PM आवास योजना (शहरी)</text>
+        <text x="22" y="420" font-family="Inter" font-size="7" fill="#475569">PMAY-U · housing subsidy · borderline income proof</text>
+        <text x="22" y="429" font-family="Inter" font-size="6.5" fill="#B45309">तुमचा connect Anil नगरसेवक handler · §C4.6 boost</text>
+
+        <!-- Kanya Vidyadhan -->
+        <rect x="14" y="440" width="252" height="42" rx="10" fill="#fff" stroke="#E2E8F0"/>
+        <rect x="14" y="440" width="3" height="42" fill="#22C55E"/>
+        <text x="22" y="454" font-family="Manrope" font-size="6.5" font-weight="800" fill="#15803D">85% MATCH · ₹15,000 lump · for daughter Anjali</text>
+        <text x="22" y="466" font-family="Manrope" font-size="10" font-weight="800" fill="#0D2461">कन्या विद्याधन · scholarship</text>
+        <text x="22" y="476" font-family="Inter" font-size="6.5" fill="#475569">Yuva-aged daughter · §C4.5 Yuva Aghadi handler</text>
+
+        <!-- Drinking water -->
+        <rect x="14" y="490" width="252" height="32" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+        <text x="22" y="502" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569">68% · पाण्याचे कनेक्शन subsidy · borderline</text>
+        <text x="22" y="514" font-family="Inter" font-size="7" fill="#475569">PMC tap connection scheme · documentation gap</text>
+
+        <!-- my applications link -->
+        <rect x="14" y="528" width="252" height="28" rx="14" fill="#fff" stroke="#0D2461"/>
+        <text x="140" y="546" text-anchor="middle" font-family="Manrope" font-size="8.5" font-weight="800" fill="#0D2461">📋 माझे 2 अर्ज पाहा · §C4.3</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§C4.1 · Schemes I qualify for &nbsp;+&nbsp; §C4.6 · Designation prioritization boost</span>
+      <h4>Auto-matched ranked list · 5 schemes · match % + value + handler hint · category filter chips · my-applications footer</h4>
+      <p class="body">The discovery surface. Hero green band surfaces the headline number — "potentially ₹1,500 + ₹1,200 monthly from 5 schemes". The 5 schemes ranked by match strength: Ladki Bahin at the top with 100% match (perfect — Lakshmi is a Maharashtra woman 21-65 with household income below threshold + bank account), gold value pill "₹1500/mo", purple §C4.5 routing pill "MAHILA" indicating Mahila Aghadi handles. Below: Annapurna for her mother (proxy application, requires senior cert upload). Then PM Awas Yojana (housing, 78% match because of income borderline) — with the gold §C4.6 boost pill noting that Anil (her direct connection) is the local Nagar Sevak who handles PMC housing schemes — so Anil-routed application gets priority. Kanya Vidyadhan scholarship for her daughter Anjali (Yuva Aghadi handler). Drinking water scheme borderline at 68%. Footer surfaces 2 prior applications for her to track via §C4.3.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Tap any scheme card → §C4.2 scheme detail with eligibility checklist + docs + handler</li>
+        <li>Tap "Apply" CTA (top scheme) → fast-path · skips detail · goes straight to §C4.4 doc capture</li>
+        <li>Filter chips (Women / Senior / Housing) → narrows list to category; ranking re-runs</li>
+        <li>Long-press scheme card → "why this match?" explainer · shows eligibility predicates that matched</li>
+        <li>"माझे अर्ज पाहा" → §C4.3 my applications timeline</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>If 0 schemes match (rare; usually means CRN profile is sparse) → "complete profile to unlock matches" CTA · links to §C7</li>
+        <li>If EPIC not verified → schemes that depend on EPIC verify (e.g., voter-based eligibility) marked with amber "verify EPIC to confirm" pill</li>
+        <li>Schemes in MCC-restricted state (new scheme launches blocked during MCC) → grey "available post 30 June" with countdown</li>
+        <li>Already-applied schemes excluded from match list to avoid duplicate; surface in §C4.3 instead</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C4 Citizen Schemes &amp; Welfare</span><span>03 &middot; Mobile · part 1a</span></div>
+</section>
+
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 1 (cont.)</span><h2>Scheme detail &middot; eligibility · docs · handler with assignment context</h2></div><div class="label">§C4.2 + §C4.5</div></div>
+  <div class="rule"></div>
+
+  <!-- =============== SCREEN CARD 2 · §C4.2 Scheme detail =============== -->
+  <div class="screen-card citizen">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#F8FAFC"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#15803D">‹  Schemes</text>
+        <text x="248" y="76" text-anchor="end" font-family="Inter" font-size="11" fill="#15803D">⋯</text>
+
+        <!-- hero scheme card -->
+        <rect x="14" y="92" width="252" height="76" rx="10" fill="url(#greenG)"/>
+        <rect x="22" y="100" width="84" height="14" rx="7" fill="rgba(212,160,23,0.3)"/>
+        <text x="64" y="110" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#FBE7B0">100% तुमच्यासाठी</text>
+        <text x="22" y="132" font-family="Manrope" font-size="13" font-weight="800" fill="#fff">मुख्यमंत्री लाडकी बहीण योजना</text>
+        <text x="22" y="144" font-family="Inter" font-size="8" fill="#FBE7B0">Maharashtra Government · monthly DBT</text>
+        <text x="22" y="156" font-family="Manrope" font-size="14" font-weight="800" fill="#fff">₹ 1,500 दरमहा</text>
+        <text x="240" y="156" text-anchor="end" font-family="Inter" font-size="7" fill="#FBE7B0">= ₹18,000/yr</text>
+
+        <!-- eligibility checklist -->
+        <text x="22" y="184" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">पात्रता · ELIGIBILITY CHECK</text>
+
+        <g transform="translate(14,192)">
+          <rect x="0" y="0" width="252" height="22" rx="6" fill="#DCFCE7"/>
+          <text x="10" y="14" font-family="Manrope" font-size="8" font-weight="800" fill="#15803D">✓</text>
+          <text x="22" y="14" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">महिला · age 21-65 · तुम्ही 42</text>
+
+          <rect x="0" y="26" width="252" height="22" rx="6" fill="#DCFCE7"/>
+          <text x="10" y="40" font-family="Manrope" font-size="8" font-weight="800" fill="#15803D">✓</text>
+          <text x="22" y="40" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">Maharashtra निवासी · वाकड वार्ड 47</text>
+
+          <rect x="0" y="52" width="252" height="22" rx="6" fill="#DCFCE7"/>
+          <text x="10" y="66" font-family="Manrope" font-size="8" font-weight="800" fill="#15803D">✓</text>
+          <text x="22" y="66" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">कुटुंब उत्पन्न &lt; ₹2.5L/yr · EPIC verified</text>
+
+          <rect x="0" y="78" width="252" height="22" rx="6" fill="#DCFCE7"/>
+          <text x="10" y="92" font-family="Manrope" font-size="8" font-weight="800" fill="#15803D">✓</text>
+          <text x="22" y="92" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">बँक खाते आधार-लिंक · DBT ready</text>
+        </g>
+
+        <!-- documents needed -->
+        <text x="22" y="316" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">कागदपत्रे लागतात · DOCS NEEDED · 4</text>
+
+        <g transform="translate(14,324)">
+          <rect x="0" y="0" width="124" height="32" rx="6" fill="#fff" stroke="#E2E8F0"/>
+          <text x="10" y="14" font-family="Manrope" font-size="11">📷</text>
+          <text x="30" y="14" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">आधार कार्ड</text>
+          <text x="30" y="24" font-family="Inter" font-size="6" fill="#475569">photo · auto-OCR</text>
+
+          <rect x="128" y="0" width="124" height="32" rx="6" fill="#fff" stroke="#E2E8F0"/>
+          <text x="138" y="14" font-family="Manrope" font-size="11">📄</text>
+          <text x="158" y="14" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">बँक पासबुक</text>
+          <text x="158" y="24" font-family="Inter" font-size="6" fill="#475569">first page</text>
+
+          <rect x="0" y="36" width="124" height="32" rx="6" fill="#fff" stroke="#E2E8F0"/>
+          <text x="10" y="50" font-family="Manrope" font-size="11">💍</text>
+          <text x="30" y="50" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">विवाह प्रमाण</text>
+          <text x="30" y="60" font-family="Inter" font-size="6" fill="#475569">marriage cert</text>
+
+          <rect x="128" y="36" width="124" height="32" rx="6" fill="#fff" stroke="#E2E8F0"/>
+          <text x="138" y="50" font-family="Manrope" font-size="11">👤</text>
+          <text x="158" y="50" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">अलिकडचा फोटो</text>
+          <text x="158" y="60" font-family="Inter" font-size="6" fill="#475569">selfie OK</text>
+        </g>
+
+        <!-- handler · §C4.5 wing-bound -->
+        <text x="22" y="416" font-family="Manrope" font-size="6.5" font-weight="800" fill="#7C3AED" letter-spacing="0.5">📋 HANDLER · §C4.5 WING-BOUND</text>
+
+        <rect x="14" y="424" width="252" height="46" rx="10" fill="#EDE9FE" stroke="#DDD6FE"/>
+        <circle cx="32" cy="447" r="14" fill="#7C3AED"/>
+        <text x="32" y="451" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#fff">N</text>
+        <text x="54" y="438" font-family="Inter" font-size="9.5" font-weight="800" fill="#0D2461">नीता पाटील</text>
+        <text x="54" y="450" font-family="Inter" font-size="7" fill="#7C3AED">Mahila Aghadi District Coordinator · पुणे ग्रामीण</text>
+        <text x="54" y="460" font-family="Inter" font-size="6.5" fill="#475569">महिला योजना exclusively handles · §C4.8 privacy</text>
+
+        <!-- timeline -->
+        <text x="22" y="484" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">अंदाजे वेळ · TIMELINE</text>
+        <text x="22" y="498" font-family="Inter" font-size="7.5" fill="#0D2461">submit → 1 दिवस route → 3-5 दिवस verify → DBT begin</text>
+
+        <!-- apply CTA -->
+        <rect x="14" y="514" width="252" height="40" rx="20" fill="#D4A017"/>
+        <text x="140" y="538" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#0D2461">अर्ज करा · 4 docs upload → §C4.4</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§C4.2 · Scheme detail &nbsp;+&nbsp; §C4.5 · Wing-cell handler assignment</span>
+      <h4>Hero scheme card · 4-item eligibility checklist all green · 4 docs needed · handler with Mahila Aghadi assignment context</h4>
+      <p class="body">The detail screen Lakshmi reaches when she taps Ladki Bahin from §C4.1. Hero green band reinforces "100% तुमच्यासाठी" (100% for you) + headline value ₹1,500/month = ₹18,000/year. The eligibility checklist surfaces every criterion as a green-tick row — Lakshmi sees explicitly why she qualifies (woman 21-65 → age 42 ✓; Maharashtra resident → Wakad Ward 47 ✓; household income &lt;₹2.5L → EPIC-verified ✓; bank account → DBT-ready ✓). Documents needed are 4 cards with icons — Aadhaar, bank passbook, marriage cert, recent photo — each with a small hint about capture method. The purple §C4.5 handler card shows Nita Patel · Mahila Aghadi District Coordinator — the explainer text "महिला योजना exclusively handles · §C4.8 privacy" tells Lakshmi her application will never touch a male worker. Timeline gives realistic 3-5 day expectation.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Tap eligibility row → expand for criterion details (e.g., income criterion shows the source EPIC data)</li>
+        <li>Tap document tile → §C4.4 capture flow for that specific doc</li>
+        <li>Tap handler card → §C3.2 profile for Nita Patel (read-only)</li>
+        <li>Tap timeline → expand to show each phase's typical duration based on historical scheme data</li>
+        <li><em>Apply</em> CTA → §C4.4 multi-doc capture flow (next screen)</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>If an eligibility criterion is borderline (e.g., income just under threshold) → amber row with explainer suggesting income-proof upload</li>
+        <li>If a required doc isn't available → "alternatives accepted" suggests what subs are acceptable per scheme rules</li>
+        <li>If handler is on leave → Acting handler shown per §5.24 with "Acting [name] for [substantive] · §C4.5 wing preserved"</li>
+        <li>If scheme is administered externally (e.g., requires final government portal step) → "after our handler verifies, we'll deep-link you to mahabocw.in" explainer</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C4 Citizen Schemes &amp; Welfare</span><span>04 &middot; Mobile · part 1b</span></div>
+</section>
+
+<!-- ================== SECTION 3 · MOBILE · PART 2 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 2 of 3</span><h2>Document upload &middot; photo + OCR + auto-validation in one screen</h2></div><div class="label">§C4.4</div></div>
+  <div class="rule"></div>
+  <p class="lede">After tapping Apply, Lakshmi reaches the doc capture screen. All 4 required documents listed with capture status per item. Camera opens in-app for photo capture; OCR runs locally to validate (e.g., Aadhaar number format, bank IFSC code, date on marriage certificate). Auto-compression keeps uploads under 2 MB. Re-capture is one tap if quality is poor.</p>
+
+  <div class="group-title">B · Document capture · application status</div>
+
+  <!-- =============== SCREEN CARD 3 · §C4.4 Document upload =============== -->
+  <div class="screen-card citizen">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#F8FAFC"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#15803D">‹  Ladki Bahin</text>
+        <text x="248" y="76" text-anchor="end" font-family="Manrope" font-size="9" font-weight="700" fill="#15803D">मराठी ▾</text>
+
+        <text x="22" y="106" font-family="Manrope" font-size="16" font-weight="800" fill="#0D2461">कागदपत्रे जोडा</text>
+        <text x="22" y="122" font-family="Inter" font-size="9" fill="#475569">Step 2 of 3 · §C4.4 · 3 of 4 captured</text>
+
+        <!-- progress -->
+        <g transform="translate(22,134)">
+          <rect x="0" y="0" width="236" height="8" rx="4" fill="#E2E8F0"/>
+          <rect x="0" y="0" width="177" height="8" rx="4" fill="#16A34A"/>
+        </g>
+
+        <!-- Doc 1: Aadhaar (captured + OCR validated) -->
+        <rect x="14" y="156" width="252" height="60" rx="10" fill="#fff" stroke="#BBF7D0" stroke-width="1.5"/>
+        <rect x="14" y="156" width="3" height="60" fill="#16A34A"/>
+        <rect x="22" y="164" width="42" height="44" rx="6" fill="#94A3B8"/>
+        <text x="43" y="190" text-anchor="middle" font-family="Manrope" font-size="14" fill="#fff">📷</text>
+
+        <text x="72" y="174" font-family="Manrope" font-size="9" font-weight="800" fill="#0D2461">आधार कार्ड</text>
+        <rect x="72" y="178" width="68" height="12" rx="6" fill="#DCFCE7"/>
+        <text x="106" y="187" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#15803D">✓ OCR VALID</text>
+        <text x="72" y="200" font-family="JetBrains Mono" font-size="7" fill="#475569">XXXX-XXXX-4567 · name match ✓</text>
+        <text x="240" y="200" text-anchor="end" font-family="Inter" font-size="6" fill="#1C3FA3">पुन्हा</text>
+
+        <!-- Doc 2: Bank passbook (captured + validated) -->
+        <rect x="14" y="222" width="252" height="60" rx="10" fill="#fff" stroke="#BBF7D0" stroke-width="1.5"/>
+        <rect x="14" y="222" width="3" height="60" fill="#16A34A"/>
+        <rect x="22" y="230" width="42" height="44" rx="6" fill="#94A3B8"/>
+        <text x="43" y="256" text-anchor="middle" font-family="Manrope" font-size="14" fill="#fff">📄</text>
+
+        <text x="72" y="240" font-family="Manrope" font-size="9" font-weight="800" fill="#0D2461">बँक पासबुक</text>
+        <rect x="72" y="244" width="80" height="12" rx="6" fill="#DCFCE7"/>
+        <text x="112" y="253" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#15803D">✓ IFSC + Aadhaar-link</text>
+        <text x="72" y="266" font-family="JetBrains Mono" font-size="7" fill="#475569">SBIN0001234 · holder: Lakshmi B.</text>
+
+        <!-- Doc 3: Marriage cert (captured) -->
+        <rect x="14" y="288" width="252" height="60" rx="10" fill="#fff" stroke="#BBF7D0" stroke-width="1.5"/>
+        <rect x="14" y="288" width="3" height="60" fill="#16A34A"/>
+        <rect x="22" y="296" width="42" height="44" rx="6" fill="#94A3B8"/>
+        <text x="43" y="322" text-anchor="middle" font-family="Manrope" font-size="14" fill="#fff">💍</text>
+
+        <text x="72" y="306" font-family="Manrope" font-size="9" font-weight="800" fill="#0D2461">विवाह प्रमाणपत्र</text>
+        <rect x="72" y="310" width="68" height="12" rx="6" fill="#DCFCE7"/>
+        <text x="106" y="319" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#15803D">✓ DATE OCR</text>
+        <text x="72" y="332" font-family="JetBrains Mono" font-size="7" fill="#475569">issued 14 Feb 2008 · Pune district</text>
+
+        <!-- Doc 4: Recent photo (pending) -->
+        <rect x="14" y="354" width="252" height="60" rx="10" fill="#fff" stroke="#FDE68A" stroke-width="1.5"/>
+        <rect x="14" y="354" width="3" height="60" fill="#D97706"/>
+        <rect x="22" y="362" width="42" height="44" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-dasharray="2 2"/>
+        <text x="43" y="388" text-anchor="middle" font-family="Manrope" font-size="13" fill="#D97706">📷</text>
+
+        <text x="72" y="372" font-family="Manrope" font-size="9" font-weight="800" fill="#0D2461">अलिकडचा फोटो</text>
+        <text x="72" y="384" font-family="Inter" font-size="7" fill="#B45309">तुमचा फोटो · selfie OK · पिवळ्या/पांढऱ्या पार्श्वभूमी</text>
+        <rect x="72" y="390" width="60" height="18" rx="9" fill="#D97706"/>
+        <text x="102" y="402" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#fff">कॅमेरा उघडा</text>
+
+        <!-- privacy + size info -->
+        <rect x="14" y="426" width="252" height="44" rx="10" fill="#EDE9FE" stroke="#DDD6FE"/>
+        <text x="22" y="440" font-family="Manrope" font-size="6.5" font-weight="800" fill="#7C3AED" letter-spacing="0.5">🔒 §C4.8 · WING-BOUND PRIVACY</text>
+        <text x="22" y="452" font-family="Inter" font-size="7.5" fill="#0D2461">सर्व कागदपत्रे फक्त Mahila Aghadi handler नीता पाहेल</text>
+        <text x="22" y="462" font-family="Inter" font-size="6.5" fill="#7C3AED">पुरुष कार्यकर्ता कधीही पाहणार नाही · structural privacy</text>
+
+        <!-- size + auto-compress note -->
+        <text x="140" y="486" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#94A3B8">total 4.2 MB · auto-compressed for upload</text>
+
+        <!-- continue -->
+        <rect x="14" y="500" width="100" height="36" rx="18" fill="#fff" stroke="#CBD5E1"/>
+        <text x="64" y="522" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="700" fill="#475569">रद्द · Cancel</text>
+
+        <rect x="120" y="500" width="146" height="36" rx="18" fill="#D4A017"/>
+        <text x="193" y="522" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#0D2461">पुढे · 1 doc बाकी</text>
+
+        <text x="140" y="552" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#94A3B8">सर्व 4 docs तयार झाल्यावर submit</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§C4.4 · Document upload &nbsp;+&nbsp; §C4.8 privacy panel</span>
+      <h4>4-document capture screen · OCR validation per doc · last doc pending · wing-bound privacy reminder</h4>
+      <p class="body">Lakshmi has captured 3 of 4 documents. The progress bar at the top shows 75% done. Each captured doc row shows: thumbnail preview, document name, green OCR-validation pill (e.g., "✓ OCR VALID" for Aadhaar with last-4-digits + name-match confirmation; "✓ IFSC + Aadhaar-link" for bank passbook; "✓ DATE OCR" for marriage certificate). The 4th row (recent photo) shows amber pending state with capture CTA. The purple §C4.8 privacy panel is the structural-privacy reminder — all four documents (including the marriage cert and her photo) will be seen only by Mahila Aghadi handler Nita Patel, never by a male worker. The auto-compress note keeps the upload total at 4.2 MB even though raw photos are larger.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Tap a captured doc → preview full-size; re-capture option; OCR result detail</li>
+        <li>पुन्हा (Re-capture) → camera reopens; previous EXIF + OCR cleared</li>
+        <li>Tap pending photo → camera opens with selfie-mode + background-guideline overlay</li>
+        <li>OCR fails (rare): amber pill "OCR couldn't read · please re-capture or upload PDF" with fallback</li>
+        <li>Multi-page PDF support for docs like marriage cert (could be 2 pages)</li>
+        <li>Submit (when all 4 done): final review → §C4.7 status timeline screen</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>If OCR detects mismatch (e.g., Aadhaar name doesn't match CRN profile name) → red warning "name doesn't match · check or amend"</li>
+        <li>Storage low on phone → suggest direct camera-to-upload bypassing local save</li>
+        <li>Offline capture → docs queue locally; submit retry on network restore</li>
+        <li>Document expired (e.g., marriage cert older than 10 years) → amber but typically accepted; flagged for handler awareness</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C4 Citizen Schemes &amp; Welfare</span><span>05 &middot; Mobile · part 2a</span></div>
+</section>
+
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 2 (cont.)</span><h2>My applications &middot; status mirrors §C2 with handler context</h2></div><div class="label">§C4.3 + §C4.7</div></div>
+  <div class="rule"></div>
+
+  <!-- =============== SCREEN CARD 4 · §C4.3 My applications =============== -->
+  <div class="screen-card citizen">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#F8FAFC"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#15803D">‹  Schemes</text>
+        <text x="248" y="76" text-anchor="end" font-family="Inter" font-size="11" fill="#15803D">⋯</text>
+
+        <text x="22" y="106" font-family="Manrope" font-size="16" font-weight="800" fill="#0D2461">माझे अर्ज</text>
+        <text x="22" y="122" font-family="Inter" font-size="9" fill="#475569">3 अर्ज · 1 active · 2 मंजूर · §C4.3</text>
+
+        <!-- KPI strip -->
+        <g transform="translate(22,134)">
+          <rect x="0" y="0" width="74" height="40" rx="6" fill="#DCFCE7" stroke="#BBF7D0"/>
+          <text x="37" y="18" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#15803D">2</text>
+          <text x="37" y="32" text-anchor="middle" font-family="Inter" font-size="7" fill="#15803D">मंजूर</text>
+
+          <rect x="80" y="0" width="74" height="40" rx="6" fill="#FEF3C7" stroke="#FDE68A"/>
+          <text x="117" y="18" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#B45309">1</text>
+          <text x="117" y="32" text-anchor="middle" font-family="Inter" font-size="7" fill="#B45309">in progress</text>
+
+          <rect x="160" y="0" width="74" height="40" rx="6" fill="#fff" stroke="#E2E8F0"/>
+          <text x="197" y="18" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#0D2461">₹2.7L</text>
+          <text x="197" y="32" text-anchor="middle" font-family="Inter" font-size="7" fill="#475569">annual benefit</text>
+        </g>
+
+        <!-- Active: Ladki Bahin (just submitted) -->
+        <text x="22" y="194" font-family="Manrope" font-size="6.5" font-weight="800" fill="#B45309" letter-spacing="0.5">सुरू · IN PROGRESS · 1</text>
+
+        <rect x="14" y="202" width="252" height="74" rx="10" fill="#fff" stroke="#FDE68A" stroke-width="1.5"/>
+        <rect x="14" y="202" width="3" height="74" fill="#D97706"/>
+        <text x="22" y="216" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#B45309">A-7501 · IN PROGRESS</text>
+        <rect x="80" y="208" width="44" height="12" rx="6" fill="#FEF3C7"/>
+        <text x="102" y="216" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#B45309">DAY 2 / 5</text>
+        <text x="240" y="216" text-anchor="end" font-family="JetBrains Mono" font-size="7" font-weight="800" fill="#15803D">₹1500/mo</text>
+
+        <text x="22" y="234" font-family="Inter" font-size="10" font-weight="800" fill="#0D2461">मुख्यमंत्री लाडकी बहीण</text>
+        <text x="22" y="246" font-family="Inter" font-size="7" fill="#475569">submitted 22 May · 4 docs accepted · OCR clean</text>
+
+        <text x="22" y="258" font-family="Inter" font-size="7" fill="#0D2461">📋 नीता पाटील · <tspan font-weight="700" fill="#7C3AED">Mahila Aghadi District Coord</tspan> · §C2.6 mirror</text>
+        <text x="22" y="268" font-family="Inter" font-size="6.5" fill="#475569">verifying Aadhaar against state DB · ETA 3 दिवस</text>
+
+        <!-- Approved 1: Annapurna -->
+        <text x="22" y="288" font-family="Manrope" font-size="6.5" font-weight="800" fill="#15803D" letter-spacing="0.5">मंजूर · APPROVED · 2</text>
+
+        <rect x="14" y="296" width="252" height="62" rx="10" fill="#fff" stroke="#BBF7D0"/>
+        <rect x="14" y="296" width="3" height="62" fill="#16A34A"/>
+        <text x="22" y="310" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#15803D">A-7320 · APPROVED ★5</text>
+        <text x="240" y="310" text-anchor="end" font-family="JetBrains Mono" font-size="7" font-weight="800" fill="#15803D">₹1200/mo</text>
+        <text x="22" y="328" font-family="Inter" font-size="10" font-weight="800" fill="#0D2461">अन्नपूर्णा सेवा · आईसाठी</text>
+        <text x="22" y="340" font-family="Inter" font-size="7" fill="#475569">approved 8 May · DBT बँकेत येत आहे · monthly</text>
+        <text x="22" y="350" font-family="Inter" font-size="6.5" fill="#7C3AED">नीता पाटील handled · Mahila Aghadi · ★5 CSAT recorded</text>
+
+        <!-- Approved 2: Drinking water scheme -->
+        <rect x="14" y="368" width="252" height="62" rx="10" fill="#fff" stroke="#BBF7D0"/>
+        <rect x="14" y="368" width="3" height="62" fill="#16A34A"/>
+        <text x="22" y="382" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#15803D">A-7198 · APPROVED ★5</text>
+        <text x="240" y="382" text-anchor="end" font-family="JetBrains Mono" font-size="7" font-weight="800" fill="#15803D">₹0 fee waiver</text>
+        <text x="22" y="400" font-family="Inter" font-size="10" font-weight="800" fill="#0D2461">पाण्याचे कनेक्शन · subsidy</text>
+        <text x="22" y="412" font-family="Inter" font-size="7" fill="#475569">approved 3 Apr · PMC bypass · meter installed</text>
+        <text x="22" y="422" font-family="Inter" font-size="6.5" fill="#B58610">अनिल पाटील as Nagar Sevak Ward 7 PMC · §C4.6 boost</text>
+
+        <!-- DBT ledger -->
+        <text x="22" y="450" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">DBT LEDGER · LAST 3 MONTHS</text>
+
+        <g transform="translate(14,458)">
+          <rect x="0" y="0" width="252" height="44" rx="6" fill="#fff" stroke="#E2E8F0"/>
+          <text x="10" y="14" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">May · Annapurna · आईच्या बँकेत</text>
+          <text x="240" y="14" text-anchor="end" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#15803D">+₹1200</text>
+          <text x="10" y="26" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">Apr · Annapurna</text>
+          <text x="240" y="26" text-anchor="end" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#15803D">+₹1200</text>
+          <text x="10" y="38" font-family="Inter" font-size="7" font-weight="700" fill="#0D2461">Mar · Annapurna</text>
+          <text x="240" y="38" text-anchor="end" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#15803D">+₹1200</text>
+        </g>
+
+        <!-- + new application FAB -->
+        <rect x="14" y="514" width="252" height="40" rx="20" fill="#D4A017"/>
+        <text x="140" y="538" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#0D2461">+ नवीन योजना शोधा · §C4.1</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§C4.3 · My applications &nbsp;+&nbsp; §C4.7 · Status mirrors §C2 pattern</span>
+      <h4>3 applications · in-progress + 2 approved · per-app handler with assignment context · DBT ledger</h4>
+      <p class="body">Lakshmi's application ledger mirrors §C2.1 patterns intentionally — citizens already know how to read status pills, handler context, timestamps. The 3-KPI strip surfaces what matters: 2 approved, 1 in-progress, ₹2.7L estimated annual benefit (₹1500 Ladki Bahin × 12 + ₹1200 Annapurna × 12 + water fee waiver). Active section: A-7501 Ladki Bahin in progress, Day 2 of estimated 5, handler context Nita Patel as <em>Mahila Aghadi District Coordinator</em> per §C2.6 mirror (§C4.7). Approved section: A-7320 Annapurna (DBT live, ₹1200/month to her mother's account) and A-7198 water connection (PMC bypassed because Anil's Nagar Sevak hat enabled the §C4.6 routing). The DBT ledger at the bottom shows the actual money landing — three months of ₹1200 Annapurna into the mother's account. The platform makes welfare visible, not theoretical.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Tap any application card → expanded timeline view mirroring §C2.2 with handler-context per transition</li>
+        <li>Tap handler name → §C3.2 rep profile (Nita Patel, Anil Patil)</li>
+        <li>Tap DBT row → opens bank-account view (deep-link to bank app if installed)</li>
+        <li>Filter by status (collapsed but available via top-right) → All / Active / Approved / Rejected / Pending docs</li>
+        <li><em>+ नवीन योजना शोधा</em> → §C4.1 schemes-I-qualify-for list</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>Rejected applications surface with red border + reason explainer + reapply path if reason is fixable</li>
+        <li>Application stuck pending external verify (e.g., state DB lookup delays) → amber "waiting for state DB · 7 days" with escalation option to handler</li>
+        <li>DBT failures (bank account issue) → red banner with fix path · alternative payout method offered</li>
+        <li>Scheme dis-continued mid-application → app frozen with explainer + refund of any fees</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C4 Citizen Schemes &amp; Welfare</span><span>06 &middot; Mobile · part 2b</span></div>
+</section>
+
+<!-- ================== SECTION 3 · MOBILE · PART 3 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 3 of 3</span><h2>Wing-cell-bound document workflow &middot; privacy by structure, not by trust</h2></div><div class="label">§C4.8 + §C4.5</div></div>
+  <div class="rule"></div>
+
+  <!-- =============== SCREEN CARD 5 · §C4.8 Wing-bound workflow =============== -->
+  <div class="screen-card wing">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="url(#purpleG)"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#FBE7B0">‹  Annapurna app</text>
+        <rect x="200" y="64" width="54" height="18" rx="9" fill="#7C3AED"/>
+        <text x="227" y="76" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#fff">🔒 WING-BOUND</text>
+
+        <!-- big lock icon -->
+        <circle cx="140" cy="124" r="32" fill="rgba(212,160,23,0.18)" stroke="#FBE7B0" stroke-width="2"/>
+        <text x="140" y="136" text-anchor="middle" font-family="Manrope" font-size="32" font-weight="800" fill="#FBE7B0">🔒</text>
+
+        <text x="140" y="174" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#fff">तुमचे कागदपत्रे सुरक्षित</text>
+        <text x="140" y="190" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="600" fill="#FBE7B0">privacy by structure · §C4.8</text>
+
+        <!-- privacy promises -->
+        <rect x="14" y="206" width="252" height="124" rx="10" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.3)"/>
+        <text x="22" y="222" font-family="Manrope" font-size="6.5" font-weight="800" fill="#FBE7B0" letter-spacing="0.5">कोण पाहू शकेल · WHO CAN SEE</text>
+
+        <g transform="translate(22,232)">
+          <text x="0" y="14" font-family="Inter" font-size="8" font-weight="800" fill="#fff">✓ नीता पाटील · Mahila Aghadi District Coord</text>
+          <text x="0" y="26" font-family="Inter" font-size="6.5" fill="#cdd6f4">यांच्याकडे आहे · §C4.5 handler · Mahila wing only</text>
+
+          <text x="0" y="46" font-family="Inter" font-size="8" font-weight="800" fill="#fff">✓ Mahila Aghadi Backup (in case नीता leave)</text>
+          <text x="0" y="58" font-family="Inter" font-size="6.5" fill="#cdd6f4">Acting Coord · §5.24 substitution · same wing</text>
+
+          <text x="0" y="78" font-family="Inter" font-size="8" font-weight="800" fill="#fff">✓ Compliance · only with audit reason</text>
+          <text x="0" y="90" font-family="Inter" font-size="6.5" fill="#cdd6f4">forensic queries · §9.8 audit-bumped · reasoned access</text>
+        </g>
+
+        <!-- who CANNOT see -->
+        <rect x="14" y="342" width="252" height="86" rx="10" fill="rgba(220,38,38,0.18)" stroke="#FBE7B0"/>
+        <text x="22" y="358" font-family="Manrope" font-size="6.5" font-weight="800" fill="#FBE7B0" letter-spacing="0.5">⊘ कोण पाहू शकत नाही · WHO CANNOT SEE</text>
+
+        <g transform="translate(22,366)">
+          <text x="0" y="14" font-family="Inter" font-size="7.5" font-weight="700" fill="#fff">✗ कोणताही पुरुष कार्यकर्ता · NO male workers</text>
+          <text x="0" y="24" font-family="Inter" font-size="6.5" fill="#FBE7B0">Ravi (Booth Pres), Anil (Dist Lead), Kiran (MLA) — all blocked</text>
+
+          <text x="0" y="42" font-family="Inter" font-size="7.5" font-weight="700" fill="#fff">✗ Main party leaders (non-Mahila)</text>
+          <text x="0" y="52" font-family="Inter" font-size="6.5" fill="#FBE7B0">Block / District / State main party leaders — all blocked</text>
+
+          <text x="0" y="70" font-family="Inter" font-size="6.5" fill="#FBE7B0">access attempts are §9.8 audit-logged + visible to you</text>
+        </g>
+
+        <!-- audit access link -->
+        <rect x="14" y="438" width="252" height="36" rx="10" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.3)"/>
+        <text x="22" y="452" font-family="Manrope" font-size="6.5" font-weight="800" fill="#FBE7B0" letter-spacing="0.5">📋 कोणी कधी पाहिले · ACCESS LOG</text>
+        <text x="22" y="466" font-family="Inter" font-size="7.5" fill="#fff">3 access events · सर्व Mahila Aghadi · view detail →</text>
+
+        <text x="140" y="494" text-anchor="middle" font-family="Inter" font-size="7" fill="#cdd6f4">structural privacy beats per-citizen permission settings</text>
+        <text x="140" y="506" text-anchor="middle" font-family="Inter" font-size="7" fill="#cdd6f4">because it doesn't require trust · §C4.8 promise</text>
+
+        <!-- back -->
+        <rect x="14" y="520" width="252" height="36" rx="18" fill="#D4A017"/>
+        <text x="140" y="542" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#0D2461">अर्जाकडे परत · Back to app</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§C4.8 · Wing-cell-bound document workflow · privacy by design</span>
+      <h4>Lock-icon hero · who CAN see (Mahila Aghadi only) · who CANNOT see (all males blocked) · access log</h4>
+      <p class="body">The screen Lakshmi reaches when she taps the 🔒 lock icon next to any application detail or document. Hero band reinforces "privacy by structure · §C4.8" — the promise that her marriage cert + bank passbook + Aadhaar are seen only by people structurally selected to handle this scheme. The "CAN SEE" panel names them: Nita Patel (the Mahila Aghadi District Coord assigned per §C4.5), the Acting backup if Nita is on leave (per §5.24 — same wing), and Compliance only with explicit audit reason. The red "CANNOT SEE" panel names what's blocked: Ravi (Booth President male), Anil (District Lead male), Kiran Rao (MLA male) — they cannot see this even though Lakshmi has connections with them, because the §C4.8 wing-bound rule overrides any sub-tree visibility. The access log shows 3 events all by Mahila Aghadi members. The footer drives home the bet: <em>structural privacy beats per-citizen permission settings because it doesn't require trust</em>.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Access log → expand to see each access event with timestamp, who, why, what was viewed</li>
+        <li>Tap a "CANNOT SEE" name → explainer "this person is blocked from §C4.8 wing-bound documents · not a permission setting"</li>
+        <li>Long-press lock icon → §9 policy documentation in citizen-friendly language</li>
+        <li>Report-misuse CTA (if hidden access detected) → Compliance escalation; rare</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>If Mahila Aghadi wing is disabled in tenant (§9.12) → scheme handler falls back to Main party Block Lead with explainer that wing-bound privacy is unavailable for this tenant</li>
+        <li>Cross-wing scheme (rare; e.g., joint Mahila + Farmers women's farmer scheme) → both wings can see; explicit explainer</li>
+        <li>Compliance access for forensic → audit-bumped; citizen sees notification of the access with reason</li>
+        <li>Acting Coord from outside wing (very rare) → blocked; Block Lead must source Acting within wing or pause new applications until resolved</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C4 Citizen Schemes &amp; Welfare</span><span>07 &middot; Mobile · part 3</span></div>
+</section>
+
+<!-- ================== SECTION 5 · CAPABILITY CATALOG ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 5</span><h2>Capability catalog</h2></div><div class="label">All 8 §C4 capabilities</div></div>
+  <div class="rule"></div>
+  <p class="lede">Every §C4 capability mapped to its screen. Eight capabilities together transform "I don't know what I qualify for" into "5 schemes ranked, apply in 3 taps, status visible, privacy structural".</p>
+
+  <h3 style="margin-top:8pt;">Discovery &amp; detail · C4.1 – C4.2</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:5%;">#</th><th style="width:22%;">Capability</th><th>Detail</th><th style="width:22%;">Screen in this file</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">C4.1</td><td><strong>Schemes I qualify for</strong></td><td>Auto-matched ranked list from CRN + EPIC + ward + wing affinity vs scheme catalog · match strength + value · 0 search.</td><td>S3 · Part 1a · auto-match list</td></tr>
+      <tr><td class="mono">C4.2</td><td><strong>Scheme detail</strong></td><td>Eligibility checklist (per-criterion green/amber) · docs needed (with examples) · assigned handler with assignment context · timeline · gov portal links.</td><td>S3 · Part 1b · scheme detail</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">Application lifecycle · C4.3 · C4.4 · C4.7</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:5%;">#</th><th style="width:22%;">Capability</th><th>Detail</th><th style="width:22%;">Screen in this file</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">C4.3</td><td><strong>My applications</strong></td><td>Status of every scheme applied for · mirrors §C2.1 pattern · KPI strip + per-app cards + DBT ledger.</td><td>S3 · Part 2b · applications list</td></tr>
+      <tr><td class="mono">C4.4</td><td><strong>Document upload</strong></td><td>Photo / PDF capture · OCR validation per doc · auto-compress · re-capture · privacy panel.</td><td>S3 · Part 2a · doc upload</td></tr>
+      <tr><td class="mono">C4.7</td><td><strong>Status mirrors grievance flow</strong></td><td>Submitted → Routed → In Progress → Resolved · handler-context per transition · §C2.6 pattern.</td><td>S3 · Part 2b · per-app status</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">Spine-aware routing &amp; privacy · C4.5 · C4.6 · C4.8</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:5%;">#</th><th style="width:22%;">Capability</th><th>Detail</th><th style="width:22%;">Screen in this file</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">C4.5</td><td><strong>Handler via hierarchy + cell</strong></td><td>Each scheme has default handler role · women's housing → Mahila Aghadi · SC/ST scholarship → SC/ST Cell · routes within citizen's scope.</td><td>S3 · Part 1b · purple handler card · S3 · Part 3 promise list</td></tr>
+      <tr><td class="mono">C4.6</td><td><strong>Designation-relevant prioritization</strong></td><td>Schemes routed through designation (Nagar Sevak handling PMC housing) surface higher when citizen's primary or direct connection holds that designation.</td><td>S3 · Part 1a · PM Awas Anil-boost pill · S3 · Part 2b · water-scheme connection</td></tr>
+      <tr><td class="mono">C4.8</td><td><strong>Wing-cell-bound document workflows</strong></td><td>Women's safety docs flow through Mahila Aghadi exclusively · privacy preserved by design not by exception · structural over per-citizen settings.</td><td>S3 · Part 3 · full wing-bound screen</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note" style="margin-top:14pt;"><strong>The §C4 design pattern.</strong> The 8 capabilities together solve discovery (§C4.1), navigation (§C4.2 + §C4.4), tracking (§C4.3 + §C4.7), and privacy (§C4.5 + §C4.6 + §C4.8). The pattern that distinguishes §C4 from a generic welfare-app is the spine-aware routing trio — schemes go to the <em>right cell</em> by structure (§C4.5), get priority when the citizen's connections include the right designation (§C4.6), and sensitive documents stay <em>within</em> the cell by design (§C4.8). Citizens never need to remember to mark something "for Mahila Aghadi only" — the platform routes structurally because the spine knows which wing handles which scheme.</div>
+
+  <div class="pagefoot"><span>§C4 Citizen Schemes &amp; Welfare</span><span>08 &middot; Capability catalog</span></div>
+</section>
+
+<!-- ================== SECTION 6 · PERMISSION MATRIX ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 6</span><h2>Permission matrix</h2></div><div class="label">Persona × §C4 action</div></div>
+  <div class="rule"></div>
+  <p class="lede">Citizens own all §C4 actions on their own applications. Scheme handlers receive applications via the Leader-app §3 mirror (per §C4.5 wing routing). Top Leader configures scheme catalog + eligibility predicates + handler-role mapping via §9. Compliance reviews DPDP for sensitive doc retention + access audits.</p>
+
+  <h3 style="margin-top:8pt;">Citizen-side scheme actions</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:30%;">Action</th><th class="center" style="width:13%;">Citizen</th><th class="center" style="width:13%;">Scheme handler (wing/cell)</th><th class="center" style="width:13%;">Main-party Lead</th><th class="center" style="width:13%;">Top Leader</th><th class="center" style="width:14%;">Compliance</th></tr></thead>
+    <tbody>
+      <tr><td>See schemes I qualify for (§C4.1)</td><td class="center"><span class="pill ok">✓ own match</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>See any scheme detail (§C4.2)</td><td class="center"><span class="pill ok">✓ public info</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">✓</span></td></tr>
+      <tr><td>Apply (submit + upload docs §C4.4)</td><td class="center"><span class="pill ok">own</span></td><td class="center"><span class="pill bad">— receive only</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>View own application status (§C4.3 + §C4.7)</td><td class="center"><span class="pill ok">own</span></td><td class="center"><span class="pill ok">if handler</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill warn">forensic only</span></td></tr>
+      <tr><td>Rate handler (CSAT on closure)</td><td class="center"><span class="pill ok">own</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">Wing-cell-bound document access · §C4.8 enforcement</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:30%;">Action</th><th class="center" style="width:13%;">Citizen</th><th class="center" style="width:13%;">Wing handler · §C4.5</th><th class="center" style="width:13%;">Main-party Lead</th><th class="center" style="width:13%;">Top Leader</th><th class="center" style="width:14%;">Compliance</th></tr></thead>
+    <tbody>
+      <tr><td>See documents on wing-bound scheme</td><td class="center"><span class="pill ok">own uploads</span></td><td class="center"><span class="pill ok">if same wing as scheme</span></td><td class="center"><span class="pill bad">— blocked · §C4.8</span></td><td class="center"><span class="pill warn">special access only</span></td><td class="center"><span class="pill warn">audit-bumped · reasoned</span></td></tr>
+      <tr><td>See documents on non-wing scheme (general)</td><td class="center"><span class="pill ok">own</span></td><td class="center"><span class="pill ok">if handler</span></td><td class="center"><span class="pill warn">if sub-tree</span></td><td class="center"><span class="pill ok">org</span></td><td class="center"><span class="pill ok">forensic</span></td></tr>
+      <tr><td>Receive scheme application (handler queue)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">if routed</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Acting handler from same wing</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">if same wing acting</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Configure scheme catalog (§9)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill warn">advise</span></td></tr>
+      <tr><td>Configure handler-role mapping (§C4.5)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill warn">advise</span></td></tr>
+      <tr><td>DPDP retention + access audit (§9.8 + §9.9)</td><td class="center"><span class="pill ok">own data export</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">org</span></td><td class="center"><span class="pill ok">primary</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="pagefoot"><span>§C4 Citizen Schemes &amp; Welfare</span><span>09 &middot; Permission matrix</span></div>
+</section>
+
+<!-- ================== SECTION 7 · HOW CONNECTS ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 7</span><h2>How §C4 connects to the rest of the platform</h2></div><div class="label">Reads · writes · worked examples</div></div>
+  <div class="rule"></div>
+  <p class="lede">§C4 reads CRN profile + EPIC + ward + wing-affinity from §C0; reads scheme catalog from §9; reads handler-role mapping from §C4.5 spine config. Writes applications into a §3-mirror queue for the routed handler; writes CSAT into §4.11 scorecard with §C4.5 wing attribution; writes DBT outcomes into citizen's audit ledger.</p>
+
+  <div class="grid-2" style="margin-top:6pt;">
+    <div class="card tinted" style="padding:14pt 16pt;">
+      <h3 style="color:var(--gold-2); font-size:11pt;">§C4 reads from…</h3>
+      <table style="margin-top:6pt;">
+        <thead><tr><th style="width:24%;">Source</th><th>What §C4 needs</th></tr></thead>
+        <tbody>
+          <tr><td><strong>§C0 Get Started</strong></td><td>· CRN profile (age, gender, household composition)<br/>· EPIC verification (income bracket, BPL status)<br/>· Ward binding (geographic eligibility)<br/>· Wing affinity if any (Mahila / Yuva / Cell)</td></tr>
+          <tr><td><strong>§9 Settings</strong></td><td>· Scheme catalog with eligibility predicates (JSON-defined)<br/>· Handler-role mapping per scheme · §C4.5 source-of-truth<br/>· DPDP retention rules for sensitive docs</td></tr>
+          <tr><td><strong>§2 Spine</strong></td><td>· §2.4 wings + §2.7 cells for §C4.5 handler routing<br/>· §2.13 external designations for §C4.6 prioritization<br/>· §C3 active connections for designation boost on rank</td></tr>
+          <tr><td><strong>§3 Grievance</strong></td><td>· Status-flow pattern mirrored in §C4.7 application lifecycle<br/>· Worker queue infrastructure for handler-side application receipt</td></tr>
+          <tr><td><strong>External</strong></td><td>· Government scheme APIs (eligibility verify · application submit · status fetch)<br/>· Bank DBT APIs (disbursement notification)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card gold" style="padding:14pt 16pt;">
+      <h3 style="color:var(--navy); font-size:11pt;">§C4 writes to…</h3>
+      <table style="margin-top:6pt;">
+        <thead><tr><th style="width:24%;">Destination</th><th>What §C4 produces</th></tr></thead>
+        <tbody>
+          <tr><td><strong>§3 Grievance (mirror)</strong></td><td>· Application lands in scheme handler's §3-style queue<br/>· Status flow uses §3.7 transitions<br/>· Citizen-facing notes (§3.8) populate §C4 timeline</td></tr>
+          <tr><td><strong>§4 Tasks (recognition)</strong></td><td>· CSAT on resolution → handler's §4.11 scorecard line · per-wing attribution per §C4.5 mapping</td></tr>
+          <tr><td><strong>§1 Members</strong></td><td>· Aggregated CSAT trend for wing handlers · §C4.5 routing improves over time as patterns emerge</td></tr>
+          <tr><td><strong>§5 Chat</strong></td><td>· Application Q&amp;A between citizen and handler can spin off §5.1 DM if §1.24 connection exists</td></tr>
+          <tr><td><strong>§9 Audit</strong></td><td>· §9.8 append-only row per application + per status transition<br/>· §9.25 visibility-tier enforcement for §C4.8 wing-bound docs<br/>· DPDP-compliant retention for sensitive docs</td></tr>
+          <tr><td><strong>External · government</strong></td><td>· Submitted applications written into government scheme portals (where API integration exists)<br/>· DBT outcomes pulled back · ledger entries in §C4.3</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h3 style="margin-top:14pt;">Two worked examples</h3>
+  <div class="rule"></div>
+  <div class="card" style="padding:12pt 14pt; margin-top:6pt;">
+    <h4>Example 1 — Lakshmi's Ladki Bahin journey · auto-match → 4 docs → Mahila Aghadi handler → DBT in 3 days · ₹1500/month starts</h4>
+    <p class="micro" style="margin-top:4pt;">15 May: Lakshmi taps Schemes from §C0.5 home. §C4.1 auto-match runs in the background — reads her CRN profile (woman, 42, Maharashtra, Wakad), her EPIC details (household &lt; ₹2.5L), her ward (eligible jurisdiction) — and ranks 5 schemes. Top match: Ladki Bahin Yojana 100%. She taps. §C4.2 detail screen shows all four eligibility criteria green-ticked + 4 docs needed + handler Nita Patel · Mahila Aghadi District Coord per §C4.5 wing-bound. Lakshmi taps Apply, lands on §C4.4 doc capture. Captures Aadhaar (OCR validates last-4 + name match), bank passbook (IFSC + Aadhaar-link confirmed), marriage cert (date OCR), selfie. Submits. Application A-7501 created; routes to Nita's queue (Mahila Aghadi exclusively per §C4.8 — no male worker sees this). Day 2: Nita verifies Aadhaar against state DB via §C4 backend integration. Day 3: state verifier returns approval. Application status flips to Approved; DBT begins. Lakshmi gets SMS: "Ladki Bahin approved · ₹1500 in your bank today". §C4.3 ledger now shows the first DBT entry. She rates Nita 5 stars; §C4 mirrors §C2.5 + §C2.7 CSAT pattern, writes to Nita's <em>Mahila Aghadi District Coord</em> scorecard line (not her Main-party scorecard). 30 days later: next ₹1500 lands automatically. <strong>Touch-points:</strong> §C0 profile → §C4.1 auto-match → §C4.2 detail → §C4.4 docs + OCR → §C4.5 wing routing → §3-mirror queue → §C4.7 status flow → §4.11 wing-attributed CSAT → §C4.3 DBT ledger. <strong>Audit:</strong> 1 application row + 4 doc-upload rows with OCR results + 4 status transition rows + 1 CSAT row · all in §9.8 with §C4.8 access-log preserved.</p>
+  </div>
+  <div class="card" style="padding:12pt 14pt; margin-top:10pt;">
+    <h4>Example 2 — PM Awas housing scheme · §C4.6 boost via Anil's Nagar Sevak designation routes faster than default</h4>
+    <p class="micro" style="margin-top:4pt;">Three months later: Lakshmi sees PM Awas Yojana (PMAY-U) in her §C4.1 list at 78% match (borderline income · documentation gap). She taps the gold §C4.6 boost pill — explainer: "your direct connection Anil Patil is the Nagar Sevak of Ward 7, who handles PMC housing scheme approvals locally · choosing Anil-as-Nagar-Sevak as handler can speed your application significantly". §C4.2 detail shows two handler options: default (PMC general housing officer · est. 45-day SLA) and §C4.6-recommended (Anil Patil as Nagar Sevak · est. 14-day SLA). She picks Anil. Application A-7892 routes to Anil's §1.21 inbox · he's already her connection so the routing is automatic per §C3.14. Anil personally reviews because he holds civic authority for Ward 7 housing decisions. PMC bypass enabled. 11 days later: PM Awas sanctioned with ₹2.5L housing subsidy. §C4.3 ledger shows the milestone payment. CSAT 5 stars goes to Anil's Nagar-Sevak-role scorecard line per §C2.7 mirror — separate from his District-Lead scorecard. Pattern: the §C4.6 designation-prioritization isn't just convenience — it's measurably faster because the structural match means the handler has the authority to act. <strong>Touch-points:</strong> §C4.1 ranked w/ §C4.6 boost → §C4.2 dual-handler choice → §C3 connection enables routing → §C4.5 Anil-as-Nagar-Sevak handler → §C4.7 status flow → §C4.3 outcome → §4.11 per-designation CSAT. <strong>Critical property:</strong> Anil's Nagar-Sevak hat is a real civic authority (not just party role) — §C4.6 surfaces this for citizens who'd otherwise default-route to slower official paths.</p>
+  </div>
+
+  <div class="note" style="margin-top:14pt;"><strong>The §C4 connective property.</strong> §C4 is the surface where the platform's <em>structural literacy</em> (built up across §C0 + §C3) becomes <em>economic value</em>. The CRN profile that took 3 minutes to create in §C0 unlocks scheme discovery worth potentially ₹30,000+/year. The §C3 direct connections that gave Lakshmi a relationship with Anil unlock §C4.6 priority routing that turns a 45-day PM Awas process into 11 days. The §C4.5 + §C4.8 wing-cell-bound routing means sensitive women's-scheme documents flow through Mahila Aghadi exclusively — privacy that survives because it's structural, not because of any individual's trustworthiness. For citizens like Mrs Kulkarni (elderly, low-literacy, custodial-CRN onboarded by Sakhi), §C4 is the feature that justifies the entire platform's existence — the difference between knowing about Annapurna pension and actually receiving ₹1200/month.</div>
+
+  <div class="pagefoot"><span>§C4 Citizen Schemes &amp; Welfare</span><span>10 &middot; How this connects</span></div>
+</section>
+
+<!-- ================== SECTION 8 · EDGE CASES &amp; SCENARIOS ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 8</span><h2>Edge cases &amp; scenarios</h2></div><div class="label">Audit against themes · Citizen-side</div></div>
+  <div class="rule"></div>
+  <p class="lede">Scenarios pulled from <code>NCPConnect_Hierarchy_Scenarios.html</code> plus operational edges raised during the §C4 spec pass. <span class="pill ok">✓ covered</span> · <span class="pill warn">◐ partial</span> · <span class="pill bad">✗ gap</span>.</p>
+
+  <h3 style="margin-top:12pt;">A · Lifecycle of handler &amp; citizen</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §C4 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">A.6</td><td>Wing-bound handler (Nita) goes on leave mid-application</td><td>§5.24 Acting substitution within same wing per §C4.5 + §C4.8; new Acting Mahila Aghadi Coord takes over; citizen sees transition in timeline.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">A.13</td><td>Acting handler not available within wing (rare)</td><td>§C4.8 strict: application pauses with explainer "no wing-internal Acting available · §C4.8 prevents cross-wing access"; auto-resume when wing handler returns.</td><td class="center"><span class="pill warn">◐ pause UX pending</span></td></tr>
+      <tr><td class="mono">A.20</td><td>Citizen changes phone mid-application (§C0.10 migration)</td><td>CRN portable; application history follows; new device gets push + SMS to new number; handler sees no disruption.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">A.21</td><td>Citizen's eligibility changes mid-application (e.g., income tier moves)</td><td>System detects change at next sync; existing application continues under original eligibility; new applications re-eval per current profile.</td><td class="center"><span class="pill warn">◐ mid-app eligibility-change UX pending</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">B · Cell &amp; wing edge cases</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §C4 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">B.4</td><td>Confidential scheme (e.g., domestic violence shelter aid)</td><td>§C4.8 strict wing-bound + §9.25 Tier-3 visibility; only Mahila Aghadi senior + Compliance forensic access; citizen identity preserved.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">B.13</td><td>SC/ST scholarship · cell-bound handler</td><td>§C4.5 routes to SC/ST Cell coordinator; §C4.8 cell-bound docs; cell-affinity tagging pending §B.13 in §5 still on roadmap.</td><td class="center"><span class="pill warn">◐ cell-affinity tagging pending</span></td></tr>
+      <tr><td class="mono">B.14</td><td>Cross-cell scheme (e.g., women farmers from SC community)</td><td>Both Mahila Aghadi + SC/ST Cell can see; explicit explainer; citizen consent for cross-cell access.</td><td class="center"><span class="pill warn">◐ cross-cell consent UX pending</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">C · Time, scheme cycle</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §C4 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">C.4</td><td>Year-old application access for benefit renewal</td><td>§9.15 retention preserves applications indefinitely (DPDP minimums); §C4.3 archive accessible; reapply path with §C4.2 detail pre-populated.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">C.6</td><td>MCC mode active · scheme launches paused</td><td>§9.14 + §6.26 pattern · new scheme launches show "available post-30 June" countdown; existing applications proceed.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">C.10</td><td>Scheme dis-continued by government mid-application</td><td>App frozen with explainer; any fees refunded; citizen notified; handler closes per government decision; audit preserved.</td><td class="center"><span class="pill warn">◐ scheme-discontinuation UX pending</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">F · Privacy &amp; integrity</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §C4 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">F.1</td><td>Compromised phone → fake applications / doc uploads</td><td>Per-CRN rate-limit (max 3 active applications); OCR validation catches forged docs; suspicious patterns → Compliance review.</td><td class="center"><span class="pill warn">◐ anomaly v2 pending</span></td></tr>
+      <tr><td class="mono">F.2</td><td>Document leak via screenshot / unauthorized access</td><td>§9.25 Tier-2 visibility · access log per §C4.8 visible to citizen; screenshot detection in handler app; audit-bumped queries.</td><td class="center"><span class="pill warn">◐ screenshot-detect UX pending</span></td></tr>
+      <tr><td class="mono">F.3</td><td>Coercion: relative forces citizen to apply for benefit-redirect</td><td>Phone OTP + bank account DBT verification ensures citizen identity at submission; redirect attempts flagged.</td><td class="center"><span class="pill warn">◐ coercion-detect pending</span></td></tr>
+      <tr><td class="mono">F.4</td><td>Handler abuses access (Mahila Coord shares doc inappropriately)</td><td>§9.8 audit log records every doc access; citizen sees access log per §C4.8; Compliance review on patterns.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">F.5</td><td>Cross-wing leak (Main-party Lead tries to view women's scheme doc)</td><td>§C4.8 wing-bound enforcement blocks at access; audit-row written for attempt; Compliance alert.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">F.6</td><td>DPDP data-subject deletion request for old application</td><td>§9.9 partial-deletion path · structural records retained per §9.15 · doc-only data scrubbed.</td><td class="center"><span class="pill warn">◐ partial-deletion UX pending</span></td></tr>
+      <tr><td class="mono">F.7</td><td>Government scheme API outage during submission</td><td>App queues locally · retry on API restore · citizen notified of delay; SLA pauses during outage.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">F.8</td><td>DBT failure (bank account issue)</td><td>Failed disbursement notification · alternative payout method offered · handler intervention path.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="grid-3" style="margin-top:14pt;">
+    <div class="card green">
+      <h4>Coverage summary</h4>
+      <p class="micro" style="margin-top:4pt;"><strong>8 covered</strong> · <strong>7 partial</strong> · <strong>0 policy gaps</strong>. The §C4.8 wing-bound enforcement is the most validated design point; cross-wing leak prevention works structurally.</p>
+    </div>
+    <div class="card amber">
+      <h4>Must-decide items</h4>
+      <p class="micro" style="margin-top:4pt;">1) Mid-app eligibility-change UX (A.21). &nbsp; 2) Cross-cell consent for multi-cell schemes (B.14). &nbsp; 3) Cell-affinity tagging from §B.13 (B.13). &nbsp; 4) Scheme-discontinuation UX (C.10). &nbsp; 5) Screenshot-detect for handler-side leak (F.2). &nbsp; 6) Coercion detect for benefit-redirect (F.3). &nbsp; 7) Partial-deletion DPDP UX (F.6).</p>
+    </div>
+    <div class="card red">
+      <h4>Cross-feature dependencies</h4>
+      <p class="micro" style="margin-top:4pt;">§C4 partials depend on: §1 device-attestation v2 (F.1, F.3), §9 cell-affinity master-data (B.13, B.14), §C7 profile-side DPDP partial-deletion (F.6), external government API reliability infrastructure (F.7).</p>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C4 Citizen Schemes &amp; Welfare</span><span>11 &middot; Edge cases &amp; scenarios</span></div>
+</section>
+
+<!-- ================== APPENDIX · END NOTE ================== -->
+<section class="page pad" style="background:#0D2461; color:#fff; min-height:265mm;">
+  <div style="padding:14mm 8mm 0;">
+  <span class="eyebrow" style="color:var(--gold-bg);">End of §C4</span>
+  <h2 style="color:#fff; font-size:24pt; margin-top:6pt; max-width:170mm;">5 schemes. 3 minutes. ₹1500/month starts.</h2>
+  <h2 style="color:var(--gold-bg); font-size:18pt; margin-top:4pt; max-width:170mm; font-weight:600;">The killer feature that turns information asymmetry into agency.</h2>
+  <div class="rule" style="background:var(--gold); margin-top:10pt;"></div>
+  <p style="font-size:11pt; line-height:1.6; color:#E6ECFB; max-width:170mm; margin-top:14pt;">
+    For many citizens the most consequential feature in the whole platform. The 8 capabilities together solve the four problems that keep welfare schemes inaccessible: discovery (§C4.1 auto-match), navigation (§C4.2 detail + §C4.4 doc capture), tracking (§C4.3 + §C4.7 status mirror), privacy (§C4.5 + §C4.6 + §C4.8 wing-cell-bound). Lakshmi opens Schemes and sees 5 she qualifies for, ranked by match strength. The platform did the work; she does the application. Mahila Aghadi handles women's schemes exclusively (§C4.8 structural privacy). Nagar Sevak handles civic-jurisdiction schemes faster (§C4.6 designation boost). Status flows mirror §C2 so the experience is familiar. DBT ledger makes the money real. For Mrs Kulkarni's Annapurna pension (₹1200/month), for Lakshmi's Ladki Bahin (₹1500/month), for her daughter Anjali's Kanya Vidyadhan scholarship — §C4 is the difference between welfare existing and welfare reaching the people it was designed for.
+  </p>
+  <p style="font-size:11pt; line-height:1.6; color:#E6ECFB; max-width:170mm; margin-top:10pt;">
+    Next: <strong style="color:#FBE7B0;">§C5 Events &amp; Updates</strong> — public announcements from the constituency office + local civic info. 10 screens; mobile-only. Inbox of party announcements + rally invites + civic alerts (water shutdown, road closure); RSVP for events; calendar entry on accept; share-with-friend; per-event handler context. The feature that turns party communication into something citizens actually engage with rather than just receive.
+  </p>
+
+  <div style="margin-top:24pt; display:flex; gap:14pt; flex-wrap:wrap;">
+    <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); border-radius:10pt; padding:14pt; min-width:200pt;">
+      <div style="font-family:'Manrope'; font-size:8pt; color:var(--gold-bg); letter-spacing:0.14em; font-weight:700;">JUST BUILT</div>
+      <div style="font-family:'Manrope'; font-size:14pt; font-weight:700; color:#fff; margin-top:4pt;">citizen-c4-schemes.html</div>
+      <div style="font-size:9pt; color:#cdd6f4; margin-top:3pt;">13 screens · 8 capabilities · auto-match + wing-bound · v2 layout</div>
+    </div>
+    <div style="background:rgba(212,160,23,0.18); border:1px solid var(--gold); border-radius:10pt; padding:14pt; min-width:200pt;">
+      <div style="font-family:'Manrope'; font-size:8pt; color:var(--gold-bg); letter-spacing:0.14em; font-weight:700;">UP NEXT</div>
+      <div style="font-family:'Manrope'; font-size:14pt; font-weight:700; color:#fff; margin-top:4pt;">citizen-c5-events.html</div>
+      <div style="font-size:9pt; color:#cdd6f4; margin-top:3pt;">10 screens · announcements · RSVP · civic alerts · mobile-only</div>
+    </div>
+  </div>
+
+  <div style="margin-top:24pt; padding:14pt; background:rgba(14,116,144,0.18); border-radius:10pt; border:1px solid rgba(14,116,144,0.4);">
+    <div style="font-family:'Manrope'; font-size:8pt; color:var(--gold-bg); letter-spacing:0.14em; font-weight:700;">CITIZEN APP · 5 OF 8</div>
+    <div style="font-family:'Inter'; font-size:9.5pt; color:#E6ECFB; margin-top:6pt; line-height:1.5;">
+      ✓ §C0 Get Started · ✓ §C1 Grievance · ✓ §C2 My Grievances · ✓ §C3 Representatives · ✓ §C4 Schemes · ○ §C5 Events · ○ §C6 SOS · ○ §C7 Profile
+      <br/><span style="color:#FBE7B0;">130 screens total · 5 features down, 3 to go · past the halfway mark.</span>
+    </div>
+  </div>
+
+  <p style="font-size:8.5pt; color:#94A3B8; margin-top:30pt; max-width:170mm;">NCPConnect &middot; §C4 Citizen Schemes &amp; Welfare &middot; per-feature walkthrough &middot; v2 layout &middot; 2026-05-22 &middot; build queue 16 / 20.</p>
+  </div>
+</section>
+
+</body>
+</html>

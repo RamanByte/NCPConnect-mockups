@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NCPConnect — Feature Walkthroughs · 19 of 19 · Maharashtra Pilot</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+  :root{
+    --navy:#0D2461; --navy-2:#1C3FA3; --navy-3:#3358C9; --navy-deep:#08184A;
+    --gold:#D4A017; --gold-2:#B58610; --gold-bg:#FBE7B0; --gold-soft:#FFF5DC;
+    --green:#16A34A; --green-bg:#DCFCE7;
+    --red:#DC2626; --red-bg:#FEE2E2;
+    --ink:#0B1220; --ink-2:#1F2937; --ink-3:#475569; --ink-4:#94A3B8;
+    --n0:#FFFFFF; --n50:#F8FAFC; --n100:#F1F5F9; --n200:#E2E8F0; --n300:#CBD5E1;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; color:var(--ink); font-family:'Inter',-apple-system,system-ui,sans-serif; font-size:15px; line-height:1.55; background:var(--n50); }
+  h1,h2,h3,h4{ font-family:'Manrope',Inter,sans-serif; color:var(--navy); margin:0; letter-spacing:-0.01em; }
+  a{ color:inherit; text-decoration:none; }
+  code{ font-family:'JetBrains Mono',monospace; font-size:0.86em; background:rgba(212,160,23,0.14); padding:1px 6px; border-radius:4px; color:var(--gold-2); }
+  .wrap{ max-width:1280px; margin:0 auto; padding:0 28px; }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    background:linear-gradient(160deg,#08184A 0%,#0D2461 45%,#1C3FA3 100%);
+    color:#fff;
+    padding:64px 0 56px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero::before{
+    content:""; position:absolute; inset:0;
+    background-image:linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+    background-size:32px 32px;
+    pointer-events:none;
+  }
+  .hero::after{
+    content:""; position:absolute; right:-160px; top:-100px;
+    width:520px; height:520px; border-radius:50%;
+    background:radial-gradient(circle at 30% 30%, rgba(212,160,23,0.32), transparent 65%);
+    pointer-events:none;
+  }
+  .hero-inner{ position:relative; z-index:1; }
+  .badge{
+    display:inline-block; padding:6px 14px;
+    background:rgba(212,160,23,0.18); border:1px solid rgba(212,160,23,0.6);
+    color:#FBE7B0; border-radius:999px;
+    font-family:'Manrope',sans-serif; font-weight:700; font-size:11px;
+    text-transform:uppercase; letter-spacing:0.16em;
+  }
+  .hero h1{
+    color:#fff; font-size:52px; line-height:1.05; max-width:880px;
+    margin-top:22px;
+  }
+  .hero .sub{
+    color:rgba(255,255,255,0.88); font-size:18px; line-height:1.5;
+    max-width:780px; margin-top:18px; font-weight:500;
+  }
+  .hero-stats{
+    display:flex; gap:36px; margin-top:42px; flex-wrap:wrap;
+  }
+  .hero-stats .tile{
+    background:rgba(255,255,255,0.10); border:1px solid rgba(255,255,255,0.20);
+    border-radius:14px; padding:14px 22px; min-width:140px;
+  }
+  .hero-stats .n{
+    font-family:'Manrope',sans-serif; font-weight:800; font-size:36px;
+    color:#FBE7B0; line-height:1;
+  }
+  .hero-stats .l{
+    font-size:11px; color:#fff; opacity:0.86; margin-top:6px;
+    font-weight:600; text-transform:uppercase; letter-spacing:0.1em;
+  }
+  .hero-meta{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    margin-top:48px; padding-top:24px;
+    border-top:1px solid rgba(255,255,255,0.18);
+    color:rgba(255,255,255,0.78); font-size:13px;
+  }
+
+  /* ---------- HOW TO USE ---------- */
+  .howto{
+    background:#fff; border-bottom:1px solid var(--n200);
+    padding:36px 0;
+  }
+  .howto-grid{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:24px;
+  }
+  .howto h3{
+    font-size:13px; text-transform:uppercase; letter-spacing:0.12em;
+    color:var(--gold-2); margin-bottom:8px;
+  }
+  .howto p{
+    font-size:14px; color:var(--ink-2); line-height:1.6; margin:0;
+  }
+
+  /* ---------- COLUMNS ---------- */
+  .columns{ padding:48px 0 80px; }
+  .col-grid{
+    display:grid; grid-template-columns:1fr 1fr; gap:44px;
+  }
+  .col-head{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    margin-bottom:18px; padding-bottom:14px;
+    border-bottom:3px solid var(--gold);
+  }
+  .col-head h2{ font-size:26px; }
+  .col-head .count{
+    font-family:'Manrope',sans-serif; font-weight:700; font-size:13px;
+    color:var(--ink-3); text-transform:uppercase; letter-spacing:0.1em;
+  }
+  .col-tag{
+    display:inline-block; padding:4px 10px; border-radius:999px;
+    font-family:'Manrope',sans-serif; font-weight:700; font-size:10px;
+    text-transform:uppercase; letter-spacing:0.14em;
+    margin-bottom:6px;
+  }
+  .col-tag.leader{ background:var(--navy); color:#FBE7B0; }
+  .col-tag.citizen{ background:var(--gold); color:var(--navy); }
+
+  /* ---------- CARDS ---------- */
+  .card-list{ display:flex; flex-direction:column; gap:12px; }
+  .card-row{ display:flex; flex-direction:column; gap:0; }
+  .pdflink{ align-self:flex-start; margin:3px 0 0 70px; font-family:'Manrope',sans-serif; font-weight:700; font-size:11px; letter-spacing:0.04em; color:var(--gold-2); text-decoration:none; border:1px solid var(--gold-bg); background:var(--gold-soft); border-radius:999px; padding:2px 10px; }
+  .pdflink:hover{ background:var(--gold); color:var(--navy); }
+  .card{
+    display:grid; grid-template-columns:54px 1fr auto; gap:16px;
+    background:#fff; border:1px solid var(--n200); border-radius:12px;
+    padding:16px 18px; align-items:center;
+    transition:transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+    cursor:pointer;
+  }
+  .card:hover{
+    transform:translateY(-1px);
+    border-color:var(--gold);
+    box-shadow:0 4px 16px rgba(13,36,97,0.08);
+  }
+  .card .num-badge{
+    width:54px; height:54px; border-radius:12px;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Manrope',sans-serif; font-weight:800; font-size:18px;
+  }
+  .card.leader .num-badge{ background:var(--navy); color:#FBE7B0; }
+  .card.citizen .num-badge{ background:var(--gold-bg); color:var(--navy); }
+  .card .body{ min-width:0; }
+  .card h3{
+    font-size:15px; font-weight:700; margin-bottom:3px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .card h3 .sec-code{
+    font-family:'JetBrains Mono',monospace; font-size:11px;
+    color:var(--gold-2); font-weight:600;
+    background:var(--gold-soft); padding:2px 6px; border-radius:4px;
+  }
+  .card .hook{
+    font-size:13px; color:var(--ink-3); line-height:1.45; margin:0;
+  }
+  .card .stats{
+    display:flex; flex-direction:column; gap:2px; align-items:flex-end;
+    font-family:'Manrope',sans-serif; font-size:11px; color:var(--ink-3);
+    text-transform:uppercase; letter-spacing:0.06em; font-weight:700;
+  }
+  .card .stats .n{ font-size:18px; color:var(--navy); letter-spacing:-0.01em; line-height:1; }
+  .card .open-arrow{
+    color:var(--ink-4); font-size:20px; margin-left:4px;
+  }
+
+  /* highlight rows (currently shipped) */
+  .card.featured{
+    border-color:var(--gold);
+    background:linear-gradient(180deg, var(--gold-soft), #fff);
+  }
+
+  /* ---------- TOTAL FOOTER ---------- */
+  .totals{
+    background:var(--navy); color:#fff;
+    padding:44px 0;
+  }
+  .totals-grid{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:32px;
+  }
+  .totals-grid .t-tile{
+    border-left:3px solid var(--gold); padding-left:18px;
+  }
+  .totals-grid .t-n{
+    font-family:'Manrope',sans-serif; font-weight:800; font-size:42px;
+    color:#FBE7B0; line-height:1;
+  }
+  .totals-grid .t-l{
+    color:rgba(255,255,255,0.8); font-size:13px; margin-top:6px;
+    text-transform:uppercase; letter-spacing:0.08em; font-weight:600;
+  }
+  .totals-grid .t-sub{
+    color:rgba(255,255,255,0.6); font-size:12px; margin-top:4px;
+    font-weight:500;
+  }
+
+  /* ---------- FOOTER ---------- */
+  .footer{
+    background:var(--navy-deep); color:rgba(255,255,255,0.78);
+    padding:28px 0;
+    font-size:13px;
+  }
+  .footer .row{
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;
+  }
+  .footer strong{ color:#FBE7B0; font-family:'Manrope',sans-serif; }
+
+  /* responsive */
+  @media (max-width: 980px){
+    .col-grid{ grid-template-columns:1fr; gap:32px; }
+    .totals-grid{ grid-template-columns:repeat(2,1fr); }
+    .howto-grid{ grid-template-columns:1fr; }
+    .hero h1{ font-size:36px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================== HERO ================== -->
+<section class="hero">
+  <div class="wrap hero-inner">
+    <span class="badge">NCPConnect &middot; Maharashtra pilot &middot; 19 of 19 features complete</span>
+    <h1>The platform that turns a 75-year political organisation into a working democratic spine.</h1>
+    <p class="sub">Nineteen feature walkthroughs, two apps, one CRN, one citizen who is finally a first-class actor in her own democracy. Click any card below to open the full walkthrough — cover, summary, flow, mockups, capability catalog, permission matrix, worked examples, edge cases.</p>
+    <div class="hero-stats">
+      <div class="tile"><div class="n">19</div><div class="l">features</div></div>
+      <div class="tile"><div class="n">644</div><div class="l">screens</div></div>
+      <div class="tile"><div class="n">364</div><div class="l">capabilities</div></div>
+      <div class="tile"><div class="n">2</div><div class="l">apps</div></div>
+      <div class="tile"><div class="n">DPDP</div><div class="l">compliant</div></div>
+    </div>
+    <div class="hero-meta">
+      <div><strong style="color:#FBE7B0; font-family:'Manrope',sans-serif;">NCPConnect</strong> &middot; feature walkthrough series &middot; v2 layout</div>
+      <div>Maharashtra &middot; pilot &middot; 2026-05-25</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================== HOW TO USE ================== -->
+<section class="howto">
+  <div class="wrap">
+    <div class="howto-grid">
+      <div>
+        <h3>What this is</h3>
+        <p>The complete feature walkthrough for NCPConnect &mdash; both the <strong>Leader App</strong> (party leader, Sakhi, Ward Lead, Block Lead, Cell coordinator surfaces) and the <strong>Citizen App</strong> (direct grievance, schemes, reps, events, emergency help, profile). One HTML file per feature; each renders as an A4 deck with cover, flow, mockups, capability catalog, permissions, worked examples, and edge cases.</p>
+      </div>
+      <div>
+        <h3>How to read it</h3>
+        <p>Start with §0 Auth + §1 Members in the Leader column to understand the spine (multi-assignment, designations, jurisdictions). Then jump into the feature most relevant to you. The Citizen column reads more linearly &mdash; §C0 onboarding through §C7 profile, with §C6 (Get Help / SOS) as the dramatic mid-point. Each file is self-contained and printable.</p>
+      </div>
+      <div>
+        <h3>For whom</h3>
+        <p>Built for <strong>stakeholders</strong> (state party leadership, IT committee, donor diligence), <strong>engineers</strong> (the capability catalogs are implementation maps), <strong>field coordinators</strong> (the worked examples are training material), and <strong>auditors</strong> (the permission matrices and §9.8 audit references are the compliance trail).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================== TWO COLUMNS ================== -->
+<section class="columns">
+  <div class="wrap">
+    <div class="col-grid">
+
+      <!-- ============ LEADER COLUMN ============ -->
+      <div>
+        <span class="col-tag leader">Leader App</span>
+        <div class="col-head">
+          <h2>11 features &middot; party-side surfaces</h2>
+          <div class="count">514 screens &middot; 281 capabilities</div>
+        </div>
+
+        <div class="card-list">
+
+          <div class="card-row"><a class="card leader" href="leader-00-auth.html">
+            <div class="num-badge">§0</div>
+            <div class="body">
+              <h3>Auth &amp; Onboarding <span class="sec-code">leader-00</span></h3>
+              <p class="hook">5 onboarding paths, 3 personas, biometric + OTP, device trust, and the &quot;first 90 seconds&quot; that decide whether a Sakhi keeps using the app.</p>
+            </div>
+            <div class="stats"><div><span class="n">34</span> screens</div><div>18 caps</div></div>
+          </a>
+            <a class="pdflink" href="screens-leader-00-auth.pdf">🖨 screen-pack PDF</a>
+          </div>
+
+          <div class="card-row"><a class="card leader" href="leader-01-members.html">
+            <div class="num-badge">§1</div>
+            <div class="body">
+              <h3>Members Directory <span class="sec-code">leader-01</span></h3>
+              <p class="hook">8 ways to add a member, multi-assignment from day one, the sympathiser → primary member ladder (§1.21 → §1.34), and the searchable canonical directory.</p>
+            </div>
+            <div class="stats"><div><span class="n">65</span> screens</div><div>35 caps</div></div>
+          </a>
+            <a class="pdflink" href="screens-leader-01-members.pdf">🖨 screen-pack PDF</a>
+          </div>
+
+          <div class="card-row"><a class="card leader" href="leader-02-hierarchy.html">
+            <div class="num-badge">§2</div>
+            <div class="body">
+              <h3>Hierarchy, Wings &amp; Cells <span class="sec-code">leader-02</span></h3>
+              <p class="hook">Three parallel hierarchies (geography + wing + cell), multi-assignment as a first-class concept (§2.5), and the &quot;Mahila Sakhi who is also a Ward Lead&quot; that paper structures could never represent.</p>
+            </div>
+            <div class="stats"><div><span class="n">60</span> screens</div><div>17 caps</div></div>
+          </a>
+            <a class="pdflink" href="screens-leader-02-hierarchy.pdf">🖨 screen-pack PDF</a>
+          </div>
+
+          <div class="card-row"><a class="card leader" href="leader-03-grievance.html">
+            <div class="num-badge">§3</div>
+            <div class="body">
+              <h3>Grievance Management <span class="sec-code">leader-03</span></h3>
+              <p class="hook">The handler-context-preserving routing engine. Citizen complaint → designation-jurisdiction lookup → Sakhi assignment → SLA clock → audit trail. Where §C1 lands.</p>
+            </div>
+            <div class="stats"><div><span class="n">36</span> screens</div><div>26 caps</div></div>
+          </a>
+            <a class="pdflink" href="screens-leader-03-grievance.pdf">🖨 screen-pack PDF</a>
+          </div>
+
+          <div class="card-row"><a class="card leader" href="leader-04-tasks.html">
+            <div class="num-badge">§4</div>
+            <div class="body">
+              <h3>Tasks &amp; Assignments <span class="sec-code">leader-04</span></h3>
+              <p class="hook">Predicate-driven targeting (audience = age &gt; 60 AND ward = Wakad AND cell = Senior). Tasks resolve the audience, assignments distribute the work, completion writes back to §9.8 audit.</p>
+            </div>
+            <div class="stats"><div><span class="n">36</span> screens</div><div>23 caps</div></div>
+          </a>
+            <a class="pdflink" href="screens-leader-04-tasks.pdf">🖨 screen-pack PDF</a>
+          </div>
+
+          <div class="card-row"><a class="card leader" href="leader-05-chat.html">
+            <div class="num-badge">§5</div>
+            <div class="body">
+              <h3>Chat &amp; Group Messaging <span class="sec-code">leader-05</span></h3>
+              <p class="hook">Membership-synced groups (ward changes → group membership changes automatically), cell-bound channels, and the structured Sakhi-to-citizen reply that keeps grievances on-the-record.</p>
+            </div>
+            <div class="stats"><div><span class="n">32</span> screens</div><div>25 caps</div></div>
+          </a>
+            <a class="pdflink" href="screens-leader-05-chat.pdf">🖨 screen-pack PDF</a>
+          </div>
+
+          <div class="card-row"><a class="card leader" href="leader-06-announcements.html">
+            <div class="num-badge">§6</div>
+            <div class="body">
+              <h3>Announcements &amp; Reports <span class="sec-code">leader-06</span></h3>
+              <p class="hook">Predicate audience builder, 5-channel delivery (push, SMS, in-app, WhatsApp, voice), MCC gate (§9.14), and vacancy surfacing on the same surface as broadcast.</p>
+            </div>
+            <div class="stats"><div><span class="n">44</span> screens</div><div>24 caps</div></div>
+          </a>
+            <a class="pdflink" href="screens-leader-06-announcements.pdf">🖨 screen-pack PDF</a>
+          </div>
+
+          <div class="card-row"><a class="card leader" href="leader-07-letters.html">
+            <div class="num-badge">§7</div>
+            <div class="body">
+              <h3>Approval Letters <span class="sec-code">leader-07</span></h3>
+              <p class="hook">The cryptographically-signed digital letter that replaces 75 years of paper signatures. Verifiable QR + signing chain + revocation list. Forecloses entire categories of misuse.</p>
+            </div>
+            <div class="stats"><div><span class="n">38</span> screens</div><div>26 caps</div></div>
+          </a>
+            <a class="pdflink" href="screens-leader-07-letters.pdf">🖨 screen-pack PDF</a>
+          </div>
+
+          <div class="card-row"><a class="card leader" href="leader-08-events.html">
+            <div class="num-badge">§8</div>
+            <div class="body">
+              <h3>Event Management <span class="sec-code">leader-08</span></h3>
+              <p class="hook">Three phases (plan, day-of war-room, post-event), event-team multi-assignment, RSVP-feeds-roster, and the live control center for rally day.</p>
+            </div>
+            <div class="stats"><div><span class="n">42</span> screens</div><div>30 caps</div></div>
+          </a>
+            <a class="pdflink" href="screens-leader-08-events.pdf">🖨 screen-pack PDF</a>
+          </div>
+
+          <div class="card-row"><a class="card leader" href="leader-09-settings.html">
+            <div class="num-badge">§9</div>
+            <div class="body">
+              <h3>Settings &amp; System <span class="sec-code">leader-09</span></h3>
+              <p class="hook">5 master-data workbenches, hash-chained §9.8 audit, time-travel queries, MCC gating (§9.14), DPDP retention (§9.15), escalation policy (§9.18). The admin spine.</p>
+            </div>
+            <div class="stats"><div><span class="n">75</span> screens</div><div>30 caps</div></div>
+          </a>
+            <a class="pdflink" href="screens-leader-09-settings.pdf">🖨 screen-pack PDF</a>
+          </div>
+
+          <div class="card-row"><a class="card leader" href="leader-10-voter.html">
+            <div class="num-badge">§10</div>
+            <div class="body">
+              <h3>Voter List Management <span class="sec-code">leader-10</span></h3>
+              <p class="hook">EPIC-linked voter database, 60-second turnout refresh, election-day command center, polling-station live ops, and the post-poll forensic dashboard.</p>
+            </div>
+            <div class="stats"><div><span class="n">52</span> screens</div><div>27 caps</div></div>
+          </a>
+            <a class="pdflink" href="screens-leader-10-voter.pdf">🖨 screen-pack PDF</a>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ============ CITIZEN COLUMN ============ -->
+      <div>
+        <span class="col-tag citizen">Citizen App</span>
+        <div class="col-head">
+          <h2>8 features &middot; direct-to-citizen surfaces</h2>
+          <div class="count">130 screens &middot; 83 capabilities</div>
+        </div>
+
+        <div class="card-list">
+
+          <div class="card-row"><a class="card citizen" href="citizen-c0-start.html">
+            <div class="num-badge">§C0</div>
+            <div class="body">
+              <h3>Get Started &middot; Onboarding <span class="sec-code">citizen-c0</span></h3>
+              <p class="hook">5 onboarding paths (sympathiser → tap-grievance → SOS-only → full-profile → invited-by-Sakhi). The 90-second arc from install to first useful action.</p>
+            </div>
+            <div class="stats"><div><span class="n">20</span> screens</div><div>10 caps</div></div>
+          </a>
+            <a class="pdflink" href="screens-citizen-c0-start.pdf">🖨 screen-pack PDF</a>
+          </div>
+
+          <div class="card-row"><a class="card citizen" href="citizen-c1-grievance.html">
+            <div class="num-badge">§C1</div>
+            <div class="body">
+              <h3>Raise a Grievance <span class="sec-code">citizen-c1</span></h3>
+              <p class="hook">Photo + voice + GPS in 90 seconds. Spine routes by category → ward → designation → handler. Citizen sees who handles it, when, and the audit trail end-to-end.</p>
+            </div>
+            <div class="stats"><div><span class="n">15</span> screens</div><div>9 caps</div></div>
+          </a>
+            <a class="pdflink" href="screens-citizen-c1-grievance.pdf">🖨 screen-pack PDF</a>
+          </div>
+
+          <div class="card-row"><a class="card citizen" href="citizen-c2-my-grievances.html">
+            <div class="num-badge">§C2</div>
+            <div class="body">
+              <h3>My Grievances <span class="sec-code">citizen-c2</span></h3>
+              <p class="hook">Timeline with handler-context (the Sakhi who took the case, by name and ward), SLA visibility, and structured reply thread tied to §9.8 audit.</p>
+            </div>
+            <div class="stats"><div><span class="n">13</span> screens</div><div>8 caps</div></div>
+          </a>
+            <a class="pdflink" href="screens-citizen-c2-my-grievances.pdf">🖨 screen-pack PDF</a>
+          </div>
+
+          <div class="card-row"><a class="card citizen" href="citizen-c3-reps.html">
+            <div class="num-badge">§C3</div>
+            <div class="body">
+              <h3>My Representatives <span class="sec-code">citizen-c3</span></h3>
+              <p class="hook">MLA, MP, Mayor, ward member &mdash; mapped from the citizen&apos;s booth. Voting records (§10 linked), open letters channel, the desktop-and-mobile feature for civic engagement.</p>
+            </div>
+            <div class="stats"><div><span class="n">35</span> screens</div><div>20 caps</div></div>
+          </a>
+            <a class="pdflink" href="screens-citizen-c3-reps.pdf">🖨 screen-pack PDF</a>
+          </div>
+
+          <div class="card-row"><a class="card citizen" href="citizen-c4-schemes.html">
+            <div class="num-badge">§C4</div>
+            <div class="body">
+              <h3>Schemes &amp; Welfare <span class="sec-code">citizen-c4</span></h3>
+              <p class="hook">Auto-match against tags (senior, OBC, Mahila, Youth, Farmer). Wing-bound document collection. Sakhi-assisted application. Eligibility recompute on profile change.</p>
+            </div>
+            <div class="stats"><div><span class="n">13</span> screens</div><div>8 caps</div></div>
+          </a>
+            <a class="pdflink" href="screens-citizen-c4-schemes.pdf">🖨 screen-pack PDF</a>
+          </div>
+
+          <div class="card-row"><a class="card citizen" href="citizen-c5-events.html">
+            <div class="num-badge">§C5</div>
+            <div class="body">
+              <h3>Events &amp; Updates <span class="sec-code">citizen-c5</span></h3>
+              <p class="hook">Jurisdiction-filtered feed of constituency events. One-tap RSVP feeds §8 event roster. Cell-only events visible only to declared cell members.</p>
+            </div>
+            <div class="stats"><div><span class="n">10</span> screens</div><div>7 caps</div></div>
+          </a>
+            <a class="pdflink" href="screens-citizen-c5-events.pdf">🖨 screen-pack PDF</a>
+          </div>
+
+          <div class="card-row"><a class="card citizen featured" href="citizen-c6-help.html">
+            <div class="num-badge" style="background:var(--red); color:#fff;">§C6</div>
+            <div class="body">
+              <h3>Get Help &middot; Emergency SOS <span class="sec-code">citizen-c6</span></h3>
+              <p class="hook">Press-and-hold red button, parallel fan-out to family + Sakhi + 108, configurable 30/60/90s escalation chain, calculator-discreet women&apos;s panic, sympathiser amplification.</p>
+            </div>
+            <div class="stats"><div><span class="n">10</span> screens</div><div>7 caps</div></div>
+          </a>
+            <a class="pdflink" href="screens-citizen-c6-help.pdf">🖨 screen-pack PDF</a>
+          </div>
+
+          <div class="card-row"><a class="card citizen" href="citizen-c7-profile.html">
+            <div class="num-badge">§C7</div>
+            <div class="body">
+              <h3>Profile &middot; Identity &amp; Trust <span class="sec-code">citizen-c7</span></h3>
+              <p class="hook">Trusted-circle editor (with consent + silent-exclude), senior + Mahila tag toggles, cell memberships, sympathiser opt-in, EPIC linkage, DPDP retention, right-to-erasure.</p>
+            </div>
+            <div class="stats"><div><span class="n">14</span> screens</div><div>14 caps</div></div>
+          </a>
+            <a class="pdflink" href="screens-citizen-c7-profile.pdf">🖨 screen-pack PDF</a>
+          </div>
+
+        </div>
+
+        <!-- Spacing note for the column being shorter -->
+        <div style="margin-top:24px; padding:14px 18px; background:#fff; border:1px solid var(--n200); border-radius:10px;">
+          <h4 style="font-size:12px; text-transform:uppercase; letter-spacing:0.1em; color:var(--gold-2); margin-bottom:6px;">Why fewer Citizen features?</h4>
+          <p style="font-size:12.5px; color:var(--ink-3); margin:0; line-height:1.55;">The Citizen App is deliberately small. Each of the 8 features must justify its place against the citizen&apos;s screen attention. The Leader App spans 11 features because party staff have specialised roles &mdash; the citizen has one role: being a citizen. Most settings the staff explicitly configure (audience, MCC, jurisdictions) are inferred from the citizen&apos;s tags here, automatically.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================== TOTALS ================== -->
+<section class="totals">
+  <div class="wrap">
+    <div class="totals-grid">
+      <div class="t-tile">
+        <div class="t-n">19</div>
+        <div class="t-l">features &middot; both apps</div>
+        <div class="t-sub">11 Leader + 8 Citizen &middot; one shared spine</div>
+      </div>
+      <div class="t-tile">
+        <div class="t-n">644</div>
+        <div class="t-l">screens designed</div>
+        <div class="t-sub">v2 layout &middot; mobile-first &middot; desktop where it serves</div>
+      </div>
+      <div class="t-tile">
+        <div class="t-n">364</div>
+        <div class="t-l">capabilities cataloged</div>
+        <div class="t-sub">each tied to a spine surface &middot; testable, audit-able</div>
+      </div>
+      <div class="t-tile">
+        <div class="t-n">§9.8</div>
+        <div class="t-l">hash-chained audit</div>
+        <div class="t-sub">DPDP 2023 + IT Rules 2021 &middot; right-to-erasure honoured</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================== FOOTER ================== -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <strong>NCPConnect</strong> &middot; feature walkthrough series &middot; complete
+      </div>
+      <div>
+        Maharashtra &middot; pilot &middot; 2026-05-25
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

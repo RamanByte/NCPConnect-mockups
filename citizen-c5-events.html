@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NCPConnect — §C5 Events &amp; Updates · Citizen App · Feature Walkthrough</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+  :root{
+    --navy:#0D2461; --navy-2:#1C3FA3; --navy-3:#3358C9;
+    --gold:#D4A017; --gold-2:#B58610; --gold-bg:#FBE7B0; --gold-soft:#FFF5DC;
+    --green:#16A34A; --green-bg:#DCFCE7; --green-soft:#F0FDF4;
+    --amber:#D97706; --amber-bg:#FEF3C7; --amber-soft:#FFFBEB;
+    --red:#DC2626; --red-bg:#FEE2E2; --red-soft:#FEF2F2;
+    --teal:#0E7490; --teal-bg:#CFFAFE; --teal-soft:#ECFEFF;
+    --purple:#7C3AED; --purple-bg:#EDE9FE; --purple-soft:#F5F3FF;
+    --ink:#0B1220; --ink-2:#1F2937; --ink-3:#475569; --ink-4:#94A3B8;
+    --n0:#FFFFFF; --n50:#F8FAFC; --n100:#F1F5F9; --n200:#E2E8F0; --n300:#CBD5E1;
+  }
+  @page { size: A4; margin: 14mm 12mm; }
+  * { box-sizing: border-box; }
+  html,body{ margin:0; padding:0; color:var(--ink); font-family:'Inter',-apple-system,system-ui,sans-serif; font-size:10pt; line-height:1.5; }
+  h1,h2,h3,h4{ font-family:'Manrope',Inter,sans-serif; color:var(--navy); margin:0; letter-spacing:-0.01em; }
+  h1{ font-size:28pt; font-weight:800; line-height:1.1; }
+  h2{ font-size:18pt; font-weight:700; line-height:1.15; margin-bottom:5pt; }
+  h3{ font-size:12pt; font-weight:700; margin-bottom:4pt; }
+  h4{ font-size:11.5pt; font-weight:700; margin-bottom:3pt; color:var(--ink); }
+  p{ margin:0 0 7pt; }
+  strong{ font-weight:600; color:var(--ink); }
+  em{ color:var(--ink-2); font-style:normal; font-weight:500; }
+  code{ font-family:'JetBrains Mono',monospace; font-size:0.88em; background:var(--n100); padding:1px 5px; border-radius:4px; color:var(--navy); }
+  kbd{ font-family:'JetBrains Mono',monospace; font-size:0.85em; background:#fff; border:1px solid var(--n300); border-bottom-width:2px; padding:0px 5px; border-radius:4px; color:var(--ink-2); }
+  ul{ margin:4pt 0 6pt; padding-left:14pt; }
+  ul li{ margin:1pt 0; font-size:9pt; line-height:1.45; }
+  .page{ page-break-after:always; padding:0; min-height:265mm; }
+  .page:last-child{ page-break-after:auto; }
+  .pad{ padding:16mm 8mm 0; }
+  .eyebrow{ font-family:'Manrope',sans-serif; font-size:8.5pt; font-weight:700; text-transform:uppercase; letter-spacing:0.16em; color:var(--gold-2); }
+  .lede{ font-size:11.5pt; line-height:1.5; color:var(--ink-2); font-weight:500; margin:5pt 0 12pt; }
+  .micro{ font-size:8.5pt; color:var(--ink-3); line-height:1.5; }
+  .tiny{ font-size:7.5pt; color:var(--ink-3); }
+  .rule{ height:3px; width:48px; background:var(--gold); border-radius:2px; margin:5pt 0 12pt; }
+  .cover{ height:268mm; background:linear-gradient(160deg,#0D2461 0%,#1C3FA3 60%,#3358C9 100%); color:#fff; padding:30mm 22mm 22mm; position:relative; overflow:hidden; }
+  .cover h1{ color:#fff; font-size:46pt; line-height:1.0; max-width:175mm; }
+  .cover h2{ color:var(--gold-bg); font-size:20pt; font-weight:600; margin-top:6mm; max-width:170mm; line-height:1.2; }
+  .cover .sub{ font-size:12pt; color:#E6ECFB; margin-top:8mm; max-width:170mm; font-weight:500; line-height:1.55; }
+  .cover .badge{ display:inline-block; padding:5px 12px; background:rgba(212,160,23,0.18); border:1px solid var(--gold); color:var(--gold-bg); border-radius:999px; font-family:'Manrope',sans-serif; font-weight:700; font-size:9pt; text-transform:uppercase; letter-spacing:0.12em; }
+  .cover .meta{ position:absolute; left:22mm; right:22mm; bottom:18mm; display:flex; justify-content:space-between; align-items:flex-end; color:#cdd6f4; font-size:9.5pt; }
+  .cover .grid-bg{ position:absolute; inset:0; opacity:0.05; background-image: linear-gradient(white 1px, transparent 1px), linear-gradient(90deg, white 1px, transparent 1px); background-size:24px 24px; }
+  .cover .star{ position:absolute; right:-60mm; top:-40mm; width:200mm; height:200mm; border-radius:50%; background:radial-gradient(circle at 30% 30%, rgba(212,160,23,0.4), transparent 60%); }
+  .cover-stat{ display:flex; gap:22pt; margin-top:14mm; flex-wrap:wrap; }
+  .cover-stat .num{ font-family:'Manrope',sans-serif; font-weight:800; font-size:32pt; color:var(--gold); line-height:1; }
+  .cover-stat .lab{ font-size:8.5pt; color:#cdd6f4; margin-top:5pt; text-transform:uppercase; letter-spacing:0.12em; }
+  .cover-chips{ display:flex; gap:8pt; margin-top:18mm; flex-wrap:wrap; }
+  .cover-chips .chip{ background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18); color:#E6ECFB; padding:4pt 11pt; border-radius:999px; font-size:8.5pt; font-weight:600; font-family:'Manrope',sans-serif; letter-spacing:0.04em; }
+  .card{ background:#fff; border:1px solid var(--n200); border-radius:8pt; padding:9pt 11pt; }
+  .card.tinted{ background:var(--n50); }
+  .card.gold{ background:var(--gold-soft); border-color:var(--gold-bg); }
+  .card.green{ background:var(--green-soft); border-color:#BBF7D0; }
+  .card.amber{ background:var(--amber-soft); border-color:#FDE68A; }
+  .card.red{ background:var(--red-soft); border-color:#FECACA; }
+  .grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:10pt; }
+  .grid-3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:8pt; }
+  table{ width:100%; border-collapse:collapse; font-size:8.5pt; }
+  th,td{ text-align:left; padding:4pt 6pt; border-bottom:1px solid var(--n200); vertical-align:top; }
+  th{ font-family:'Manrope',sans-serif; font-weight:700; color:var(--navy); font-size:7.5pt; text-transform:uppercase; letter-spacing:0.08em; background:var(--n50); }
+  tr:last-child td{ border-bottom:none; }
+  td.center, th.center{ text-align:center; }
+  td.mono{ font-family:'JetBrains Mono',monospace; font-size:8pt; color:var(--navy); }
+  .pill{ display:inline-block; padding:1px 7px; border-radius:999px; font-size:7.5pt; font-weight:600; font-family:'Manrope',sans-serif; letter-spacing:0.02em; }
+  .pill.gold{ background:var(--gold-bg); color:var(--gold-2); }
+  .pill.navy{ background:#E6ECFB; color:var(--navy); }
+  .pill.ok{ background:var(--green-bg); color:var(--green); }
+  .pill.warn{ background:var(--amber-bg); color:var(--amber); }
+  .pill.bad{ background:var(--red-bg); color:var(--red); }
+  .pill.teal{ background:var(--teal-bg); color:var(--teal); }
+  .pill.purple{ background:var(--purple-bg); color:var(--purple); }
+  .pill.ghost{ background:var(--n100); color:var(--ink-3); }
+  .pill.dark{ background:var(--navy); color:#fff; }
+  .section-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:5pt; }
+  .section-head .label{ text-align:right; font-size:8.5pt; color:var(--ink-3); text-transform:uppercase; letter-spacing:0.12em; font-weight:700; }
+  .pagefoot{ display:flex; justify-content:space-between; color:var(--ink-4); font-size:8pt; padding-top:7pt; border-top:1px solid var(--n200); margin-top:14pt; font-family:'Manrope',sans-serif; letter-spacing:0.08em; text-transform:uppercase; }
+  .note{ background:var(--gold-soft); border-left:3px solid var(--gold); padding:8pt 11pt; border-radius:4pt; font-size:9.5pt; color:var(--ink-2); }
+  .note strong{ color:var(--navy); }
+  .screen-card{ display:grid; grid-template-columns:280pt 1fr; gap:16pt; border:1px solid var(--n200); border-radius:10pt; padding:14pt 14pt; background:#fff; margin-bottom:14pt; }
+  .screen-card:last-child{ margin-bottom:0; }
+  .screen-card .phone{ display:flex; align-items:flex-start; justify-content:center; }
+  .screen-card .desc{ min-width:0; }
+  .screen-card .desc .cap{ font-family:'JetBrains Mono',monospace; font-size:8pt; color:var(--gold-2); font-weight:600; background:var(--gold-soft); border:1px solid var(--gold-bg); border-radius:4pt; padding:2pt 7pt; display:inline-block; margin-bottom:6pt; }
+  .screen-card .desc h4{ font-size:11.5pt; margin-bottom:4pt; line-height:1.25; }
+  .screen-card .desc p.body{ font-size:9.5pt; color:var(--ink-2); line-height:1.55; margin:0 0 8pt; }
+  .screen-card .desc .label{ font-family:'Manrope',sans-serif; font-size:7.5pt; font-weight:700; color:var(--navy); text-transform:uppercase; letter-spacing:0.08em; margin-top:7pt; margin-bottom:2pt; }
+  .screen-card .desc ul{ margin:2pt 0 6pt; padding-left:14pt; }
+  .screen-card .desc ul li{ font-size:9pt; color:var(--ink-2); line-height:1.5; }
+  .screen-card .desc ul li::marker{ color:var(--gold); }
+  .screen-card.citizen{ border-color:#A5F3FC; background:linear-gradient(180deg, var(--teal-soft), #fff); }
+  .screen-card.citizen .desc .cap{ background:var(--teal-bg); color:var(--teal); border-color:#A5F3FC; }
+  .group-title{ font-family:'Manrope',sans-serif; font-size:10pt; font-weight:700; color:var(--navy); text-transform:uppercase; letter-spacing:0.1em; margin:10pt 0 8pt; padding-left:8pt; border-left:3px solid var(--gold); }
+  svg .lbl{ font-family:'Inter',sans-serif; font-size:8.5pt; fill:var(--ink-2); font-weight:500; }
+  svg .lbl-sm{ font-family:'Inter',sans-serif; font-size:7.5pt; fill:var(--ink-3); }
+  svg .lbl-strong{ font-family:'Manrope',sans-serif; font-size:9pt; fill:var(--navy); font-weight:700; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute;">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#94A3B8"/></marker>
+    <marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#D4A017"/></marker>
+    <linearGradient id="navyG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1C3FA3"/><stop offset="1" stop-color="#0D2461"/></linearGradient>
+    <linearGradient id="goldG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#FBE7B0"/><stop offset="1" stop-color="#F5D88A"/></linearGradient>
+    <linearGradient id="tealG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#0E7490"/><stop offset="1" stop-color="#0D2461"/></linearGradient>
+    <linearGradient id="greenG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#16A34A"/><stop offset="1" stop-color="#15803D"/></linearGradient>
+    <filter id="phoneShadow" x="-20%" y="-10%" width="140%" height="120%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-opacity="0.18"/>
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-opacity="0.10"/>
+    </filter>
+    <g id="statusbar">
+      <text x="22" y="36" font-family="Inter" font-size="8.5" font-weight="700" fill="#0B1220">9:41</text>
+      <g transform="translate(220,28)">
+        <rect x="0" y="4" width="2" height="4" rx="0.5" fill="#0B1220"/>
+        <rect x="3" y="2" width="2" height="6" rx="0.5" fill="#0B1220"/>
+        <rect x="6" y="0" width="2" height="8" rx="0.5" fill="#0B1220"/>
+        <path d="M14,6 Q18,2 22,6" stroke="#0B1220" stroke-width="1" fill="none"/>
+        <rect x="28" y="2" width="18" height="7" rx="1.5" stroke="#0B1220" stroke-width="0.8" fill="none"/>
+        <rect x="30" y="3.5" width="13" height="4" rx="0.5" fill="#0B1220"/>
+      </g>
+    </g>
+  </defs>
+</svg>
+
+<!-- ================== COVER ================== -->
+<section class="cover page">
+  <div class="grid-bg"></div>
+  <div class="star"></div>
+  <span class="badge">Feature Walkthrough &middot; Citizen App &middot; §C5</span>
+  <h1>Events &amp; Updates</h1>
+  <h2>"Rally tomorrow at Aundh ground · 5 PM · I'll attend · need a ride". From announcement to RSVP to volunteer-roster in 4 taps.</h2>
+  <p class="sub">Local civic life happens across two channels — party events (rallies, padyatras, health camps, training drives) and civic information (water-shutdown notices, garbage-pickup changes, festival road closures). Both used to live on physical posters, WhatsApp forwards, and word-of-mouth — high noise, low signal, no way to RSVP. §C5 unifies them in a single inbox: the announcements feed (§C5.1) sorted newest-first with rich event cards (photo · date · venue · RSVP CTA), and a "Local Info" tab (§C5.3) for civic alerts. Filtering by ward + wing-affiliations + interests (§C5.4) means Lakshmi sees the Mahila Aghadi women's-health camp + her ward's water-shutdown notice + a general party rally — and doesn't see things irrelevant to her (Yuva college events she's outgrown, Farmers Cell events for non-farming areas). Tapping an event opens detail (§C5.2) with the organizing unit + leadership clearly named (§C5.7 establishes accountability), RSVP buttons ("I'll attend" + "need a ride"), and a 1-tap calendar add. RSVP feeds §8.21 event volunteer roster (§C5.5) so the organizer knows expected turnout. Ride requests route per cell affiliation (§C5.6) — senior to Senior Welfare Cell, women to Mahila Aghadi, default to Booth Committee. 10 screens; mobile-only; the feature that turns party communication from broadcast-then-forget into engaged, accountable, structured.</p>
+
+  <div class="cover-stat">
+    <div class="stat"><div class="num">10</div><div class="lab">screens</div></div>
+    <div class="stat"><div class="num">7</div><div class="lab">capabilities</div></div>
+    <div class="stat"><div class="num">4 taps</div><div class="lab">announce to RSVP'd</div></div>
+    <div class="stat"><div class="num">§8.21</div><div class="lab">feeds event roster</div></div>
+    <div class="stat"><div class="num">§5.4</div><div class="lab">ward + wing + interest filter</div></div>
+  </div>
+
+  <div class="cover-chips">
+    <span class="chip">Citizen &middot; feed · detail · RSVP · ride · calendar</span>
+    <span class="chip">Filter &middot; ward + wing affinity + interests · §C5.4</span>
+    <span class="chip">RSVP feeds volunteer roster &middot; §C5.5 → §8.21</span>
+    <span class="chip">Ride routing &middot; cell-aware · senior / women / default · §C5.6</span>
+    <span class="chip">Local info &middot; water · garbage · power · festival · §C5.3</span>
+  </div>
+
+  <div class="meta">
+    <div>NCPConnect &middot; §C5 Citizen Events &amp; Updates</div>
+    <div>v2 layout &middot; 2026-05-22 &middot; internal</div>
+  </div>
+</section>
+
+<!-- ================== SECTION 1 · SUMMARY ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 1</span><h2>Two channels in one inbox — party events + civic info — filtered by what matters to me</h2></div><div class="label">Cover &amp; summary</div></div>
+  <div class="rule"></div>
+
+  <p class="lede">Most citizens learn about local events through three lossy channels: a printed poster they walk past, a WhatsApp forward from a relative, or a word-of-mouth mention from a neighbour. Each is noisy, untimely, and one-way — there's no way to RSVP, no way to add to calendar, no way to find the event again 6 hours later. Civic info (water shutdown, garbage pickup change, power cut warning) has the same problem worse — it usually arrives via SMS from the municipal corporation in unfiltered batches, often after the event has already happened. §C5 unifies both into a citizen-side inbox that's filtered by relevance: ward + wing-affiliations (Lakshmi opts into Mahila Aghadi during §C0 profile, so women's events surface higher) + interests (she taps "Health" once, scheme-related camps surface) + recency. RSVP is two-way (§C5.2): "I'll attend" feeds the event organizer's §8.21 volunteer roster so they know how many to plan for; "need a ride" creates a ride request routed per the citizen's cell affiliation (§C5.6). Event detail (§C5.7) names the organizing unit + leadership so citizens know who to hold accountable. Local-info tab handles non-party civic alerts in the same chrome.</p>
+
+  <div class="grid-2" style="margin-top:6pt;">
+    <div class="card tinted">
+      <h4>How §C5 reads the spine</h4>
+      <p class="micro" style="margin-top:4pt;">Feed (§C5.1) reads <strong>§6 broadcast events</strong> + <strong>§8 event ad-hoc units</strong> within the citizen's ward + opted-in wings. Filtering (§C5.4) reads <strong>CRN profile</strong> (age, gender, interests) + <strong>wing-affinity</strong> from §C0 + <strong>direct connections</strong> from §C3 — events from connected leaders surface higher. Event detail (§C5.2) reads <strong>§8 event entity</strong> for date / venue / organizing unit / team leads. RSVP (§C5.5) writes into <strong>§8.21 hierarchy-based volunteer roster</strong> so the event organizer's pre-event dashboard reflects expected attendance. Ride-request routing (§C5.6) reads <strong>§2.4 wings + §2.7 cells</strong> for senior-welfare / Mahila-cell / default-booth-committee routing. Civic info (§C5.3) reads <strong>external civic feeds</strong> (municipal corp APIs, IMD alerts) + party-authored civic notices.</p>
+    </div>
+    <div class="card gold">
+      <h4>What this enables for the citizen</h4>
+      <p class="micro" style="margin-top:4pt;"><strong>Signal over noise.</strong> Lakshmi sees the rally in her ward + the Mahila health camp she actually cares about + the water-shutdown for her area. She doesn't see Yuva sports events or Farmers Cell briefings unrelated to her.</p>
+      <p class="micro"><strong>Two-way engagement.</strong> RSVP transforms her from "received the message" to "committed to attend" — and feeds the event organizer's roster so they staff correctly. Need-a-ride means transportation isn't a barrier.</p>
+      <p class="micro"><strong>Accountability visible.</strong> Each event card names the organizing unit + team leads (§C5.7). If the rally is poorly run, Lakshmi knows who organized it; if it's great, she knows who to thank. Civic info shows source clearly — PMC notice vs. party notice.</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:14pt;">Capability index — 7 capabilities</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:12%;">#</th><th style="width:26%;">Capability</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">C5.1</td><td><strong>Announcements feed</strong></td><td>Rallies · health camps · festivals · alerts · sorted newest-first · rich cards with photo · venue · date · RSVP CTA.</td></tr>
+      <tr><td class="mono">C5.2</td><td><strong>Event detail + RSVP</strong></td><td>Full event info · "I'll attend" / "Skip" / "Need a ride" CTAs · 1-tap calendar add · share-with-friend.</td></tr>
+      <tr><td class="mono">C5.3</td><td><strong>Local info</strong></td><td>Water schedule, garbage pickup, power cuts, festivals · per-ward civic feed with source attribution (PMC / party / IMD).</td></tr>
+      <tr><td class="mono">C5.4</td><td><strong>Filter by ward + wing + interests</strong></td><td>Main ward events + wing events citizen opted into (Mahila / Yuva / Cell) + interest-tagged events · reduces noise.</td></tr>
+      <tr><td class="mono">C5.5</td><td><strong>RSVP feeds event volunteer roster</strong></td><td>"I'll attend" RSVP flows into §8.21 event volunteer roster · event organizer sees expected turnout in pre-event dashboard.</td></tr>
+      <tr><td class="mono">C5.6</td><td><strong>Ride request routing by cell</strong></td><td>"Need a ride" routes to Senior Welfare Cell (if senior + registered), Mahila Aghadi (women), Booth Committee otherwise · configurable.</td></tr>
+      <tr><td class="mono">C5.7</td><td><strong>Event detail shows organizing unit + leadership</strong></td><td>Citizen sees which unit organizes (e.g., "Pune Rural Dist Cmt · Mahila Aghadi") + team leads · accountability + trust.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note" style="margin-top:14pt;"><strong>The §C5 design bet.</strong> Most "event/announcements" features in citizen apps fail because they're firehoses — every announcement to every citizen, citizens unsubscribe en masse, the feature becomes ignored. §C5 inverts: <em>citizens see only events the spine says are relevant to them</em> (ward · wing-affinity · interests · §C3 direct-connection events). The two-way RSVP loop (§C5.5 feeding §8.21 roster) turns broadcast into engagement — citizens commit to attend, organizers plan correctly, events run better. The ride-request routing (§C5.6) removes transportation as a barrier for the elderly + women voters. The accountability surface (§C5.7) means citizens know who to trust. Together: party communication becomes structured, structural, and bidirectional.</div>
+
+  <div class="pagefoot"><span>§C5 Citizen Events &amp; Updates</span><span>01 &middot; Summary</span></div>
+</section>
+
+<!-- ================== SECTION 2 · FLOW ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 2</span><h2>The flow &mdash; feed → filter → detail → RSVP → ride → roster</h2></div><div class="label">6-step engagement arc</div></div>
+  <div class="rule"></div>
+  <p class="lede">Lakshmi opens §C5 from §C0.5 home (or via the news teaser on home). Feed surfaces 3 relevant events: §C5.4 filter has already excluded Yuva sports + Farmers Cell items. She taps the 1 June Aundh rally; §C5.2 detail shows date + venue + organizing unit (Pune Rural Dist Cmt + Mahila Aghadi co-host) + team leads (Sunita as Crowd Lead). She taps "I'll attend"; §C5.5 writes her name into §8.21 event volunteer roster — Sunita sees Lakshmi as 187th of 200 confirmed in her pre-event dashboard. Lakshmi taps "need a ride" too; §C5.6 routes the request to Mahila Aghadi cell (because she opted into wing affinity) — Sakhi Anita receives the ride request. 1 June: ride arrives, she attends. Post-event: §C5 feed updates with media gallery + event summary.</p>
+
+  <svg viewBox="0 0 760 400" width="100%" style="margin-top:4pt;">
+    <!-- Lane 1 · Citizen -->
+    <rect x="0" y="20" width="760" height="60" fill="#CFFAFE" rx="6"/>
+    <rect x="0" y="20" width="180" height="60" fill="#A5F3FC" opacity="0.5" rx="6"/>
+    <text x="14" y="42" font-family="Manrope" font-size="9" font-weight="700" fill="#0E7490" letter-spacing="0.06em">CITIZEN · LAKSHMI</text>
+    <text x="14" y="58" font-family="Inter" font-size="7.5" font-weight="600" fill="#0E7490">opens §C5 · filtered feed</text>
+    <text x="14" y="70" font-family="Inter" font-size="7" fill="#0E7490">3 relevant events visible</text>
+
+    <!-- Lane 2 · Filter + match -->
+    <rect x="0" y="90" width="760" height="60" fill="#FFF5DC" rx="6"/>
+    <rect x="0" y="90" width="180" height="60" fill="#F5D88A" opacity="0.55" rx="6"/>
+    <text x="14" y="112" font-family="Manrope" font-size="9" font-weight="700" fill="#B58610" letter-spacing="0.06em">FILTER · §C5.4</text>
+    <text x="14" y="128" font-family="Inter" font-size="7.5" font-weight="600" fill="#8B5A09">ward + Mahila + interests</text>
+    <text x="14" y="140" font-family="Inter" font-size="7" fill="#8B5A09">excludes Yuva, Farmers</text>
+
+    <!-- Lane 3 · RSVP + ride -->
+    <rect x="0" y="160" width="760" height="60" fill="#DCFCE7" rx="6"/>
+    <rect x="0" y="160" width="180" height="60" fill="#BBF7D0" opacity="0.55" rx="6"/>
+    <text x="14" y="182" font-family="Manrope" font-size="9" font-weight="700" fill="#15803D" letter-spacing="0.06em">RSVP + RIDE · §C5.2+§C5.5</text>
+    <text x="14" y="198" font-family="Inter" font-size="7.5" font-weight="600" fill="#15803D">"I'll attend" + "need ride"</text>
+    <text x="14" y="210" font-family="Inter" font-size="7" fill="#15803D">2-way commitment</text>
+
+    <!-- Lane 4 · Spine writes -->
+    <rect x="0" y="230" width="760" height="60" fill="#EDE9FE" rx="6"/>
+    <rect x="0" y="230" width="180" height="60" fill="#DDD6FE" opacity="0.55" rx="6"/>
+    <text x="14" y="252" font-family="Manrope" font-size="9" font-weight="700" fill="#7C3AED" letter-spacing="0.06em">SPINE WRITES</text>
+    <text x="14" y="268" font-family="Inter" font-size="7.5" font-weight="600" fill="#7C3AED">§8.21 roster + §C5.6 ride</text>
+    <text x="14" y="280" font-family="Inter" font-size="7" fill="#7C3AED">cell-aware routing</text>
+
+    <!-- Lane 5 · Outcome -->
+    <rect x="0" y="300" width="760" height="60" fill="#FFF5DC" rx="6"/>
+    <rect x="0" y="300" width="180" height="60" fill="#FBE7B0" opacity="0.55" rx="6"/>
+    <text x="14" y="322" font-family="Manrope" font-size="9" font-weight="700" fill="#B58610" letter-spacing="0.06em">EVENT DAY</text>
+    <text x="14" y="338" font-family="Inter" font-size="7.5" font-weight="600" fill="#8B5A09">ride arrives · attends</text>
+    <text x="14" y="350" font-family="Inter" font-size="7" fill="#8B5A09">post-event media + summary</text>
+
+    <line x1="180" y1="20" x2="180" y2="360" stroke="rgba(15,23,42,0.10)" stroke-width="1"/>
+
+    <!-- Step 1 -->
+    <circle cx="220" cy="50" r="14" fill="#0E7490"/>
+    <text x="220" y="54" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">1</text>
+    <text x="242" y="46" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">Opens §C5 from §C0.5 home</text>
+    <text x="242" y="58" font-family="Inter" font-size="7" fill="#475569">feed pre-filtered · 3 visible · no firehose</text>
+
+    <line x1="220" y1="64" x2="220" y2="104" stroke="#D4A017" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+
+    <!-- Step 2 -->
+    <circle cx="220" cy="120" r="14" fill="#D4A017"/>
+    <text x="220" y="125" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#0D2461">2</text>
+    <text x="242" y="114" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">§C5.4 filter applied · already</text>
+    <text x="242" y="126" font-family="Inter" font-size="7" fill="#475569">ward Wakad + Mahila opt-in + health interest</text>
+    <text x="242" y="137" font-family="Inter" font-size="7" fill="#475569">14 raw events → 3 surfaced · Lakshmi-relevant</text>
+
+    <line x1="234" y1="120" x2="316" y2="120" stroke="#94A3B8" stroke-width="1.1" fill="none" marker-end="url(#ah)"/>
+
+    <!-- Step 3 -->
+    <circle cx="330" cy="120" r="14" fill="#D4A017"/>
+    <text x="330" y="125" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#0D2461">3</text>
+    <text x="352" y="114" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">Taps 1 June Aundh rally · §C5.2 detail</text>
+    <text x="352" y="126" font-family="Inter" font-size="7" fill="#475569">organizing unit + team leads visible per §C5.7</text>
+
+    <line x1="330" y1="134" x2="330" y2="174" stroke="#D4A017" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+
+    <!-- Step 4 -->
+    <circle cx="330" cy="190" r="14" fill="#16A34A"/>
+    <text x="330" y="194" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">4</text>
+    <text x="352" y="184" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">"I'll attend" + "Need a ride" · §C5.2 dual CTA</text>
+    <text x="352" y="196" font-family="Inter" font-size="7" fill="#475569">1-tap each · calendar entry created</text>
+
+    <line x1="330" y1="204" x2="330" y2="244" stroke="#D4A017" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+
+    <!-- Step 5 spine write -->
+    <circle cx="330" cy="260" r="14" fill="#7C3AED"/>
+    <text x="330" y="264" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">5</text>
+    <text x="352" y="254" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">§C5.5 writes RSVP into §8.21 volunteer roster</text>
+    <text x="352" y="266" font-family="Inter" font-size="7" fill="#475569">Sunita (Crowd Lead) sees Lakshmi · 187 of 200 confirmed</text>
+    <text x="352" y="277" font-family="Inter" font-size="7" fill="#7C3AED">§C5.6 routes ride to Mahila Aghadi (wing affinity) · Anita receives</text>
+
+    <line x1="316" y1="260" x2="234" y2="260" stroke="#94A3B8" stroke-width="1.1" fill="none" marker-end="url(#ah)"/>
+
+    <!-- Step 6 outcome -->
+    <circle cx="220" cy="260" r="14" fill="#15803D"/>
+    <text x="220" y="264" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">6</text>
+    <text x="200" y="290" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">1 June: ride arrives 4:30 PM · attends rally</text>
+    <text x="200" y="302" font-family="Inter" font-size="7" fill="#475569">marked attended in §8 attendance log · CSAT prompt post-event</text>
+
+    <line x1="220" y1="274" x2="220" y2="314" stroke="#D4A017" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+
+    <!-- Step 7 -->
+    <circle cx="220" cy="330" r="14" fill="#D4A017"/>
+    <text x="220" y="335" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#0D2461">7</text>
+    <text x="242" y="324" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">Post-event: §C5 feed updates with media + summary</text>
+    <text x="242" y="336" font-family="Inter" font-size="7" fill="#475569">organizer thanks attendees · §8.16 ROI report visible (citizen view)</text>
+  </svg>
+
+  <div class="pagefoot"><span>§C5 Citizen Events &amp; Updates</span><span>02 &middot; The flow</span></div>
+</section>
+
+<!-- ================== SECTION 3 · MOBILE · PART 1 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 1 of 2</span><h2>Announcements feed &middot; filtered to ward + wing + interests</h2></div><div class="label">§C5.1 + §C5.4</div></div>
+  <div class="rule"></div>
+  <p class="lede">First screen Lakshmi sees when she taps Events from §C0.5 home or the news teaser. Two tabs: Announcements (party events + invites) and Local Info (civic alerts). Default tab is Announcements — sorted newest-first, filtered by §C5.4 to Lakshmi's ward + opted-in wings + tagged interests. Each card carries photo, title, date, venue, RSVP status, and the organizing unit per §C5.7.</p>
+
+  <div class="group-title">A · Feed · event detail · ride request</div>
+
+  <!-- =============== SCREEN CARD 1 · §C5.1 Feed =============== -->
+  <div class="screen-card citizen">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#F8FAFC"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#0E7490">‹  घर</text>
+        <text x="248" y="76" text-anchor="end" font-family="Manrope" font-size="9" font-weight="700" fill="#0E7490">मराठी ▾</text>
+
+        <text x="22" y="106" font-family="Manrope" font-size="16" font-weight="800" fill="#0D2461">कार्यक्रम आणि बातम्या</text>
+        <text x="22" y="122" font-family="Inter" font-size="9" fill="#475569">तुमच्यासाठी निवडलेले · §C5.4 filter</text>
+
+        <!-- tab strip -->
+        <g transform="translate(22,134)">
+          <rect x="0" y="0" width="120" height="22" rx="11" fill="#0D2461"/>
+          <text x="60" y="14" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="800" fill="#fff">कार्यक्रम · 3</text>
+
+          <rect x="126" y="0" width="116" height="22" rx="11" fill="#fff" stroke="#CBD5E1"/>
+          <text x="184" y="14" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="700" fill="#475569">स्थानिक माहिती · 5</text>
+        </g>
+
+        <!-- filter chips -->
+        <g transform="translate(22,166)">
+          <rect x="0" y="0" width="46" height="20" rx="10" fill="#0E7490"/>
+          <text x="23" y="13" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="700" fill="#fff">सर्व</text>
+
+          <rect x="52" y="0" width="58" height="20" rx="10" fill="#EDE9FE" stroke="#DDD6FE"/>
+          <text x="81" y="13" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#7C3AED">महिला · 1</text>
+
+          <rect x="116" y="0" width="58" height="20" rx="10" fill="#fff" stroke="#CBD5E1"/>
+          <text x="145" y="13" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="600" fill="#475569">रॅली · 1</text>
+
+          <rect x="180" y="0" width="62" height="20" rx="10" fill="#fff" stroke="#CBD5E1"/>
+          <text x="211" y="13" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="600" fill="#475569">आरोग्य · 1</text>
+        </g>
+
+        <!-- Event 1: Aundh rally (priority) -->
+        <rect x="14" y="198" width="252" height="106" rx="10" fill="#fff" stroke="#FBE7B0" stroke-width="1.5"/>
+        <rect x="14" y="198" width="3" height="106" fill="#D4A017"/>
+        <rect x="22" y="206" width="76" height="46" rx="6" fill="url(#navyG)"/>
+        <text x="60" y="234" text-anchor="middle" font-family="Manrope" font-size="14" fill="#FBE7B0">📢</text>
+        <text x="60" y="246" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#FBE7B0">RALLY</text>
+
+        <text x="106" y="216" font-family="Manrope" font-size="10" font-weight="800" fill="#0D2461">अंदोह मैदान रॅली</text>
+        <text x="106" y="226" font-family="Inter" font-size="7" fill="#475569">MLA किरण राव · संध्या 5 वा</text>
+        <text x="106" y="236" font-family="Inter" font-size="6.5" font-weight="700" fill="#B58610">📅 1 जून · 10 दिवस</text>
+
+        <rect x="106" y="240" width="100" height="14" rx="7" fill="#FFF5DC"/>
+        <text x="156" y="250" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#B58610">पुणे ग्रामीण DistCmt · §C5.7</text>
+
+        <text x="22" y="270" font-family="Inter" font-size="7" fill="#475569">87 लोक "येणार" · 6 needed ride · §8.21 roster</text>
+
+        <rect x="22" y="278" width="100" height="20" rx="10" fill="#D4A017"/>
+        <text x="72" y="291" text-anchor="middle" font-family="Manrope" font-size="8" font-weight="800" fill="#0D2461">मी येणार · RSVP</text>
+
+        <rect x="128" y="278" width="120" height="20" rx="10" fill="#fff" stroke="#0E7490"/>
+        <text x="188" y="291" text-anchor="middle" font-family="Manrope" font-size="8" font-weight="800" fill="#0E7490">🚗 राइड हवी</text>
+
+        <!-- Event 2: Mahila health camp -->
+        <rect x="14" y="312" width="252" height="86" rx="10" fill="#fff" stroke="#DDD6FE" stroke-width="1.5"/>
+        <rect x="14" y="312" width="3" height="86" fill="#7C3AED"/>
+        <rect x="22" y="320" width="76" height="46" rx="6" fill="url(#tealG)"/>
+        <text x="60" y="350" text-anchor="middle" font-family="Manrope" font-size="14" fill="#FBE7B0">🏥</text>
+        <text x="60" y="360" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#FBE7B0">HEALTH</text>
+
+        <text x="106" y="330" font-family="Manrope" font-size="10" font-weight="800" fill="#0D2461">महिला आरोग्य शिबिर</text>
+        <text x="106" y="340" font-family="Inter" font-size="7" fill="#475569">वाकड वार्ड कार्यालय · सकाळी 9</text>
+        <text x="106" y="350" font-family="Inter" font-size="6.5" font-weight="700" fill="#B58610">📅 28 मे · 6 दिवस · free check-ups</text>
+        <rect x="106" y="354" width="100" height="14" rx="7" fill="#EDE9FE"/>
+        <text x="156" y="364" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#7C3AED">Mahila Aghadi वाकड Block</text>
+
+        <text x="22" y="384" font-family="Inter" font-size="7" fill="#7C3AED">तुम्ही Mahila opted-in · priority surface · §C5.4</text>
+        <rect x="22" y="388" width="100" height="14" rx="7" fill="#16A34A"/>
+        <text x="72" y="398" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#fff">✓ RSVP'd · attending</text>
+
+        <!-- Event 3: District meeting -->
+        <rect x="14" y="406" width="252" height="60" rx="10" fill="#fff" stroke="#E2E8F0"/>
+        <rect x="14" y="406" width="3" height="60" fill="#0E7490"/>
+        <text x="22" y="420" font-family="Manrope" font-size="6.5" font-weight="800" fill="#0E7490">CIVIC MEETING · 4 जून</text>
+        <text x="22" y="436" font-family="Inter" font-size="9" font-weight="800" fill="#0D2461">वार्ड समिती बैठक</text>
+        <text x="22" y="448" font-family="Inter" font-size="7" fill="#475569">वाकड वार्ड कार्यालय · सायं 6 · 18 दिवस</text>
+        <text x="22" y="460" font-family="Inter" font-size="6.5" fill="#475569">Ravi Kumar (Booth Pres) यजमान · §C5.7</text>
+
+        <!-- past · post-event -->
+        <text x="22" y="486" font-family="Manrope" font-size="6.5" font-weight="800" fill="#15803D" letter-spacing="0.5">मागील कार्यक्रम · COMPLETED · 1</text>
+        <rect x="14" y="494" width="252" height="30" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+        <text x="22" y="508" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">पाण्याची स्वच्छता रॅली · 12 मे</text>
+        <text x="22" y="518" font-family="Inter" font-size="6.5" fill="#15803D">★ तुम्ही attended · media · summary पाहा</text>
+
+        <text x="140" y="544" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#94A3B8">Yuva स्पोर्ट्स + Farmers Cell hidden by §C5.4 filter</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§C5.1 · Announcements feed &nbsp;+&nbsp; §C5.4 · Ward + wing + interest filter</span>
+      <h4>2-tab inbox · 3 filtered events · rally + Mahila health + ward meeting · past attended · RSVP states inline</h4>
+      <p class="body">Lakshmi's events inbox. Two-tab strip: Announcements (party events, 3 surfaced) and Local Info (civic alerts, 5 — water shutdown, etc.). Filter chips secondary — All / Mahila / Rally / Health. The Aundh rally is the gold-bordered priority card with the navy organizing-unit pill per §C5.7 + dual CTAs (RSVP "मी येणार" + Ride "राइड हवी"). The Mahila Aghadi health camp gets a purple-bordered card because Lakshmi opted into Mahila during §C0 — already RSVP'd (green checkmark) so she sees confirmation. The Ward Cmt meeting in standard teal. Past event collapsed at bottom. The footer reassurance tells Lakshmi explicitly that Yuva sports + Farmers Cell events are hidden by §C5.4 filter — explaining the absence rather than presenting a noisy firehose.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Tap any event card → §C5.2 event detail (next screen)</li>
+        <li>Tap "मी येणार" RSVP CTA inline → 1-tap commit · feeds §8.21 immediately · calendar entry auto-added</li>
+        <li>Tap "राइड हवी" → §C5.6 ride request flow (cell-aware routing)</li>
+        <li>Tap Mahila/Rally/Health filter chips → narrows feed</li>
+        <li>Tap "स्थानिक माहिती" tab → switches to Local Info (next card)</li>
+        <li>Pull-to-refresh → re-runs §C5.4 filter against newly-arrived events</li>
+        <li>Long-press event → share intra-family (WhatsApp / SMS · pre-filled with event details)</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>If 0 events match filter → empty state with "broaden filter" CTA · suggests opting into a wing or interest tag in §C7</li>
+        <li>If MCC restrictions affect a scheduled event → §6.26 + §8.26 patterns · event card shows "paused · waiting MCC clearance"</li>
+        <li>RSVP withdraw → tap again on RSVP'd event card · confirms withdraw · §8.21 roster decrements</li>
+        <li>Wing opt-in changes mid-session → feed re-runs filter; some events appear/disappear with explainer banner</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C5 Citizen Events &amp; Updates</span><span>03 &middot; Mobile · part 1a</span></div>
+</section>
+
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 1 (cont.)</span><h2>Event detail + RSVP + organizing unit + ride request</h2></div><div class="label">§C5.2 + §C5.5 + §C5.6 + §C5.7</div></div>
+  <div class="rule"></div>
+
+  <!-- =============== SCREEN CARD 2 · §C5.2 Event detail =============== -->
+  <div class="screen-card citizen">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#FFFFFF"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#0E7490">‹  Events</text>
+        <text x="248" y="76" text-anchor="end" font-family="Inter" font-size="11" fill="#0E7490">⋯</text>
+
+        <!-- hero event card -->
+        <rect x="14" y="92" width="252" height="80" rx="10" fill="url(#navyG)"/>
+        <text x="22" y="110" font-family="Manrope" font-size="6.5" font-weight="800" fill="#FBE7B0" letter-spacing="0.5">RALLY · 1 JUNE · 10 दिवस</text>
+        <text x="22" y="130" font-family="Manrope" font-size="14" font-weight="800" fill="#fff">अंदोह मैदान रॅली</text>
+        <text x="22" y="144" font-family="Inter" font-size="8" fill="#FBE7B0">MLA किरण राव · पुणे छावणी VS</text>
+        <text x="22" y="156" font-family="Inter" font-size="7" fill="#cdd6f4">📍 Aundh Stadium · 1.2 km · सायं 5-8 वा</text>
+        <text x="22" y="166" font-family="Inter" font-size="6.5" fill="#FBE7B0">87 लोक confirmed · target 200 · 43% full</text>
+
+        <!-- §C5.7 organizing unit + team leads -->
+        <rect x="14" y="180" width="252" height="68" rx="10" fill="#FFF5DC" stroke="#FBE7B0"/>
+        <text x="22" y "194" font-family="Manrope" font-size="6.5" font-weight="800" fill="#B58610" letter-spacing="0.5">आयोजक · §C5.7 ACCOUNTABILITY</text>
+        <text x="22" y="208" font-family="Inter" font-size="9" font-weight="800" fill="#0D2461">पुणे ग्रामीण District Cmt</text>
+        <text x="22" y="218" font-family="Inter" font-size="7" fill="#B58610">+ Mahila Aghadi co-host · §2.4 wing collab</text>
+        <line x1="22" y1="224" x2="258" y2="224" stroke="#FBE7B0" stroke-dasharray="2 2"/>
+        <text x="22" y="236" font-family="Inter" font-size="7" fill="#0D2461">📋 Team Leads:</text>
+        <text x="86" y="236" font-family="Inter" font-size="7" fill="#0D2461">Sunita (Crowd) · Vikas (Sec)</text>
+        <text x="22" y="244" font-family="Inter" font-size="6.5" fill="#475569">Sunita is your Block Lead · trust signal</text>
+
+        <!-- agenda -->
+        <text x="22" y "266" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">कार्यक्रम पत्रिका · AGENDA</text>
+
+        <g transform="translate(14,274)">
+          <rect x="0" y="0" width="252" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+          <text x="10" y="14" font-family="JetBrains Mono" font-size="6.5" font-weight="700" fill="#0E7490">5:00 PM</text>
+          <text x="60" y="14" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">द्वार उघडे · entry</text>
+
+          <rect x="0" y="26" width="252" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+          <text x="10" y="40" font-family="JetBrains Mono" font-size="6.5" font-weight="700" fill="#0E7490">5:30 PM</text>
+          <text x="60" y="40" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">सांस्कृतिक कार्यक्रम</text>
+
+          <rect x="0" y="52" width="252" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+          <text x="10" y="66" font-family="JetBrains Mono" font-size="6.5" font-weight="700" fill="#0E7490">6:00 PM</text>
+          <text x="60" y="66" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">MLA भाषण · keynote</text>
+
+          <rect x="0" y="78" width="252" height="22" rx="4" fill="#fff" stroke="#E2E8F0"/>
+          <text x="10" y="92" font-family="JetBrains Mono" font-size="6.5" font-weight="700" fill="#0E7490">7:30 PM</text>
+          <text x="60" y="92" font-family="Inter" font-size="7.5" font-weight="700" fill="#0D2461">सहभोजन · refreshments</text>
+        </g>
+
+        <!-- RSVP + ride dual CTA -->
+        <text x="22" y "402" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">तुमचा प्रतिसाद · YOUR RSVP</text>
+
+        <g transform="translate(14,410)">
+          <rect x="0" y="0" width="124" height="56" rx="10" fill="#D4A017"/>
+          <text x="62" y="22" text-anchor="middle" font-family="Manrope" font-size="14" fill="#0D2461">✓</text>
+          <text x="62" y="40" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="800" fill="#0D2461">मी येणार</text>
+          <text x="62" y="50" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#0D2461">RSVP · §8.21 roster</text>
+
+          <rect x="128" y="0" width="124" height="56" rx="10" fill="#fff" stroke="#0E7490" stroke-width="1.5"/>
+          <text x="190" y="22" text-anchor="middle" font-family="Manrope" font-size="14" fill="#0E7490">🚗</text>
+          <text x="190" y="40" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="800" fill="#0E7490">राइड हवी</text>
+          <text x="190" y="50" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#0E7490">§C5.6 cell-routed</text>
+        </g>
+
+        <!-- secondary actions -->
+        <g transform="translate(14,478)">
+          <rect x="0" y="0" width="60" height="32" rx="6" fill="#fff" stroke="#CBD5E1"/>
+          <text x="30" y="14" text-anchor="middle" font-family="Manrope" font-size="11" fill="#475569">📅</text>
+          <text x="30" y="26" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="700" fill="#475569">कॅलेंडर</text>
+
+          <rect x="64" y="0" width="60" height="32" rx="6" fill="#fff" stroke="#CBD5E1"/>
+          <text x="94" y="14" text-anchor="middle" font-family="Manrope" font-size="11" fill="#475569">📲</text>
+          <text x="94" y="26" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="700" fill="#475569">शेअर</text>
+
+          <rect x="128" y="0" width="60" height="32" rx="6" fill="#fff" stroke="#CBD5E1"/>
+          <text x="158" y="14" text-anchor="middle" font-family="Manrope" font-size="11" fill="#475569">📍</text>
+          <text x="158" y="26" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="700" fill="#475569">नकाशा</text>
+
+          <rect x="192" y="0" width="60" height="32" rx="6" fill="#fff" stroke="#CBD5E1"/>
+          <text x="222" y="14" text-anchor="middle" font-family="Manrope" font-size="11" fill="#475569">⚠</text>
+          <text x="222" y="26" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="700" fill="#475569">तक्रार</text>
+        </g>
+
+        <text x="140" y="528" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#94A3B8">RSVP'd · Sunita (Crowd Lead) ला तुमची उपस्थिती दिसेल</text>
+
+        <!-- bottom: convert to grievance hint -->
+        <rect x="14" y="538" width="252" height="22" rx="11" fill="#fff" stroke="#DC2626"/>
+        <text x="140" y="552" text-anchor="middle" font-family="Inter" font-size="7" font-weight="700" fill="#DC2626">⚠ तक्रार: event-related · §C1 शी जोडा</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§C5.2 · Event detail &nbsp;+&nbsp; §C5.5 · RSVP feeds roster &nbsp;+&nbsp; §C5.6 · Ride routing &nbsp;+&nbsp; §C5.7 · Organizer transparency</span>
+      <h4>Navy hero card · organizing unit + team leads · agenda · big dual CTAs (RSVP + ride) · secondary actions row</h4>
+      <p class="body">The Aundh rally detail. Navy hero band names the event + MLA Kiran Rao + venue + capacity (87 of 200, 43% full — shows the citizen there's room). The gold §C5.7 accountability panel names <em>who's responsible</em> — Pune Rural District Cmt + Mahila Aghadi co-host, with team leads Sunita (Crowd) and Vikas (Sec). The note "Sunita is your Block Lead · trust signal" reinforces familiarity from §C3. Agenda gives time-block transparency. The dual CTAs are the heart — gold "मी येणार" big and prominent (RSVP feeds §8.21 roster per §C5.5) + teal "राइड हवी" (routes per §C5.6 cell rules). Secondary actions row (calendar, share, map, complaint) provides utility. Footer informs Lakshmi her RSVP is visible to Sunita — closing the accountability loop. The red event-grievance hint at bottom is the §C1 cross-link if she has an event-specific complaint.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>"मी येणार" RSVP → adds to §8.21 roster, calendar entry created, push notification confirmation; can withdraw within 24h of event</li>
+        <li>"राइड हवी" → §C5.6 ride request flow (next screen)</li>
+        <li>Calendar icon → OS calendar app pre-populated with date, time, venue, RSVP-id reference</li>
+        <li>Share icon → OS share sheet with deep-link to event (recipient can also RSVP if they're CRN-verified)</li>
+        <li>Map icon → opens Maps with venue pin + directions from current location</li>
+        <li>Complaint icon → §C1 with event context pre-filled (e.g., "rally announcement misleading")</li>
+        <li>Organizing unit tap → §C3.2 profile of unit head (Sunita)</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>If event hits capacity (200/200) → RSVP CTA changes to "Join waitlist" with explainer</li>
+        <li>If event is cancelled / postponed → red banner + auto-notify all RSVP'd attendees + ride requests cancelled</li>
+        <li>If MCC restrictions affect event mid-stream → §6.26 + §8.26 pause with citizen-side notification</li>
+        <li>If citizen has direct connection with organizer → "your direct connection · §C3" badge surfaces for prioritised attention</li>
+        <li>Recurring events (weekly meeting): RSVP options for "this week only" / "all weeks" / "weekly recurring"</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C5 Citizen Events &amp; Updates</span><span>04 &middot; Mobile · part 1b</span></div>
+</section>
+
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 2 of 2</span><h2>Local info &middot; water · garbage · power · festivals · per-ward civic</h2></div><div class="label">§C5.3</div></div>
+  <div class="rule"></div>
+
+  <!-- =============== SCREEN CARD 3 · §C5.3 Local info =============== -->
+  <div class="screen-card citizen">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#F8FAFC"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#0E7490">‹  घर</text>
+        <text x="248" y="76" text-anchor="end" font-family="Manrope" font-size="9" font-weight="700" fill="#0E7490">मराठी ▾</text>
+
+        <text x="22" y="106" font-family="Manrope" font-size="16" font-weight="800" fill="#0D2461">स्थानिक माहिती</text>
+        <text x="22" y="122" font-family="Inter" font-size="9" fill="#475569">वाकड वार्ड 47 · 5 अद्यतने · §C5.3</text>
+
+        <!-- tab strip · Local Info active -->
+        <g transform="translate(22,134)">
+          <rect x="0" y="0" width="120" height="22" rx="11" fill="#fff" stroke="#CBD5E1"/>
+          <text x="60" y="14" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="700" fill="#475569">कार्यक्रम · 3</text>
+
+          <rect x="126" y="0" width="116" height="22" rx="11" fill="#0D2461"/>
+          <text x="184" y="14" text-anchor="middle" font-family="Manrope" font-size="7.5" font-weight="800" fill="#fff">स्थानिक · 5</text>
+        </g>
+
+        <!-- Urgent alert: water shutdown -->
+        <rect x="14" y="166" width="252" height="76" rx="10" fill="#fff" stroke="#FECACA" stroke-width="1.5"/>
+        <rect x="14" y="166" width="3" height="76" fill="#DC2626"/>
+        <rect x="22" y="172" width="60" height="14" rx="7" fill="#DC2626"/>
+        <text x="52" y="182" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#fff">URGENT · उद्या</text>
+        <rect x="86" y="172" width="48" height="14" rx="7" fill="#FFF5DC"/>
+        <text x="110" y="182" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#B58610">PMC source</text>
+        <text x="240" y="182" text-anchor="end" font-family="Inter" font-size="6" fill="#94A3B8">9 hours ago</text>
+
+        <text x="22" y "200" font-family="Inter" font-size="11" font-weight="800" fill="#0D2461">💧 पाणी पुरवठा बंद</text>
+        <text x="22" y "214" font-family="Inter" font-size="8" fill="#475569">उद्या (28 मे) सकाळी 6 ते दुपारी 2</text>
+        <text x="22" y "224" font-family="Inter" font-size="7" fill="#475569">वाकड वार्ड 47 + 48 · maintenance पाइप दुरुस्ती</text>
+        <text x="22" y "234" font-family="Inter" font-size="7" font-weight="700" fill="#DC2626">⚠ टाक्या आज रात्री भरा</text>
+
+        <!-- Garbage pickup change -->
+        <rect x="14" y="250" width="252" height="60" rx="10" fill="#fff" stroke="#FDE68A"/>
+        <rect x="14" y="250" width="3" height="60" fill="#D97706"/>
+        <rect x="22" y="256" width="44" height="14" rx="7" fill="#FEF3C7"/>
+        <text x="44" y="266" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#B45309">CHANGE</text>
+        <text x="240" y="266" text-anchor="end" font-family="Inter" font-size="6" fill="#94A3B8">2 days ago</text>
+
+        <text x="22" y="284" font-family="Inter" font-size="10" font-weight="800" fill="#0D2461">🗑 कचरा गाडी वेळ बदलली</text>
+        <text x="22" y="296" font-family="Inter" font-size="7" fill="#475569">आता सकाळी 7 ऐवजी 6:30 वाजता येईल</text>
+        <text x="22" y "304" font-family="Inter" font-size="6.5" fill="#B58610">सोम-शुक्र · effective 1 June · PCMC source</text>
+
+        <!-- Festival road closure -->
+        <rect x="14" y="318" width="252" height="60" rx="10" fill="#fff" stroke="#FBE7B0"/>
+        <rect x="14" y="318" width="3" height="60" fill="#D4A017"/>
+        <rect x="22" y="324" width="60" height="14" rx="7" fill="#FFF5DC"/>
+        <text x="52" y="334" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#B58610">FESTIVAL</text>
+        <text x="240" y="334" text-anchor="end" font-family="Inter" font-size="6" fill="#94A3B8">5 days ago</text>
+
+        <text x="22" y="352" font-family="Inter" font-size="10" font-weight="800" fill="#0D2461">🎉 गणेशोत्सव रस्ता बंद</text>
+        <text x="22" y "364" font-family="Inter" font-size="7" fill="#475569">मुख्य रस्ता · 12-15 जून · diversion via Lane 4</text>
+        <text x="22" y "372" font-family="Inter" font-size="6.5" fill="#B58610">PMC + local mandal · संयुक्त सूचना</text>
+
+        <!-- Power cut -->
+        <rect x="14" y="386" width="252" height="40" rx="10" fill="#fff" stroke="#E2E8F0"/>
+        <rect x="14" y="386" width="3" height="40" fill="#94A3B8"/>
+        <text x="22" y "400" font-family="Inter" font-size="9" font-weight="800" fill="#0D2461">⚡ वीज खंडित · 30 मे संध्या 4-6</text>
+        <text x="22" y "412" font-family="Inter" font-size="7" fill="#475569">scheduled · MSEB · वाकड subdivision · 1 hr</text>
+        <text x="22" y "420" font-family="Inter" font-size="6.5" fill="#475569">MSEB source · 6 days ago</text>
+
+        <!-- IMD weather -->
+        <rect x="14" y="434" width="252" height="40" rx="10" fill="#fff" stroke="#E2E8F0"/>
+        <rect x="14" y="434" width="3" height="40" fill="#7C3AED"/>
+        <text x="22" y="448" font-family="Inter" font-size="9" font-weight="800" fill="#0D2461">🌧 जोरदार पाऊस · 29-30 मे</text>
+        <text x="22" y "460" font-family="Inter" font-size="7" fill="#475569">IMD ऑरेंज अलर्ट · Pune district</text>
+        <text x="22" y "468" font-family="Inter" font-size="6.5" fill="#7C3AED">IMD official · 1 hour ago</text>
+
+        <!-- Source key -->
+        <rect x="14" y="486" width="252" height="36" rx="8" fill="#fff" stroke="#E2E8F0"/>
+        <text x="22" y "500" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">SOURCES · transparent attribution</text>
+        <text x="22" y "512" font-family="Inter" font-size="7" fill="#0D2461">PMC · PCMC · MSEB · IMD · party-curated</text>
+        <text x="22" y "520" font-family="Inter" font-size="6.5" fill="#475569">no anonymous broadcasts · accountability built-in</text>
+
+        <text x="140" y="544" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#94A3B8">तुमच्या वार्डासाठी · §C0 ward binding driven</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§C5.3 · Local info · per-ward civic feed</span>
+      <h4>5 civic alerts · water shutdown urgent · garbage change · festival road · power cut · IMD weather · source attribution</h4>
+      <p class="body">The Local Info tab — civic alerts specific to Lakshmi's ward (Wakad 47). Sorted by urgency + recency: red water-shutdown for tomorrow with the actionable "fill tanks tonight" guidance · amber garbage-pickup time change · gold festival road closure with diversion route · grey scheduled power cut · purple IMD weather warning. Every item carries a SOURCE pill — PMC, PCMC, MSEB, IMD, or party-curated — so citizens know who said this. The source-key card at the bottom reinforces "transparent attribution · no anonymous broadcasts" — citizens trust the feed because every item is sourced. Filtering is per-ward via §C0 binding so an Aundh resident wouldn't see Wakad's water shutdown.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Tap urgent alert → detail with PMC/MSEB official reference + escalation contact</li>
+        <li>Tap source pill (PMC / IMD) → external link to official source page</li>
+        <li>Filter by category (water / garbage / power / weather / festival) via tab strip extension</li>
+        <li>Subscribe to push notifications for specific categories (water cuts always alert; weather only severe)</li>
+        <li>Report-discrepancy CTA on each alert → §C1 with civic-category pre-filled (e.g., "water didn't come back on time")</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>If source feed (PMC API) is down → graceful fallback to party-curated info with "official source temporarily unavailable" pill</li>
+        <li>Conflicting alerts (PMC says yes, party-curated says no) → both shown with timestamps, citizen can compare</li>
+        <li>Cross-ward alert (e.g., constituency-wide power cut) → tagged "your ward + 5 others" with explainer</li>
+        <li>Festival alerts auto-coordinate with §C5.1 events tab when party-organized celebration overlaps</li>
+        <li>Emergency alerts (severe weather, public-safety) override quiet hours per §9.3 user preferences</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C5 Citizen Events &amp; Updates</span><span>05 &middot; Mobile · part 2</span></div>
+</section>
+
+<!-- ================== SECTION 5 · CAPABILITY CATALOG ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 5</span><h2>Capability catalog</h2></div><div class="label">All 7 §C5 capabilities</div></div>
+  <div class="rule"></div>
+  <p class="lede">Every §C5 capability mapped to its screen. Seven capabilities unify party events + civic alerts in one filtered inbox with two-way RSVP and cell-aware ride routing.</p>
+
+  <h3 style="margin-top:8pt;">Feed + filter + detail · C5.1 – C5.4 · C5.7</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:5%;">#</th><th style="width:22%;">Capability</th><th>Detail</th><th style="width:22%;">Screen in this file</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">C5.1</td><td><strong>Announcements feed</strong></td><td>Rallies · health camps · festivals · alerts · sorted newest-first · rich cards with photo + venue + date + RSVP CTA.</td><td>S3 · Part 1a · feed view</td></tr>
+      <tr><td class="mono">C5.2</td><td><strong>Event detail + RSVP</strong></td><td>Navy hero card · agenda · dual CTAs (attend + ride) · secondary actions (calendar, share, map, complaint) · 1-tap commit.</td><td>S3 · Part 1b · event detail</td></tr>
+      <tr><td class="mono">C5.3</td><td><strong>Local info</strong></td><td>Civic alerts (water, garbage, power, festivals, weather) · per-ward · source attribution (PMC/PCMC/MSEB/IMD/party-curated).</td><td>S3 · Part 2 · local info tab</td></tr>
+      <tr><td class="mono">C5.4</td><td><strong>Filter by ward + wing + interests</strong></td><td>Main ward + opted-in wings + interest tags · reduces noise · 14 raw → 3 surfaced for Lakshmi.</td><td>S3 · Part 1a · filter chips + explainer</td></tr>
+      <tr><td class="mono">C5.7</td><td><strong>Event detail shows organizing unit + leadership</strong></td><td>Gold accountability panel · names organizing unit + team leads · trust signal when unit is familiar from §C3.</td><td>S3 · Part 1b · gold organizer panel</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">RSVP + ride routing · C5.5 – C5.6</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:5%;">#</th><th style="width:22%;">Capability</th><th>Detail</th><th style="width:22%;">Screen in this file</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">C5.5</td><td><strong>RSVP feeds event volunteer roster</strong></td><td>"I'll attend" writes into §8.21 hierarchy-based volunteer roster · event organizer sees expected attendance in pre-event dashboard · 2-way loop.</td><td>S3 · Part 1b · RSVP CTA + footer note</td></tr>
+      <tr><td class="mono">C5.6</td><td><strong>Ride request routing by cell</strong></td><td>"Need a ride" → Senior Welfare Cell (if registered senior), Mahila Aghadi (women), Booth Cmt otherwise · configurable per org · cell-aware.</td><td>S3 · Part 1b · ride CTA · S2 flow lane 4</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note" style="margin-top:14pt;"><strong>The §C5 design pattern.</strong> The 7 capabilities together create the two-way engagement loop that distinguishes structured event-management from broadcast-and-forget. Filter (§C5.4) keeps the inbox relevant. Detail (§C5.2) makes RSVP frictionless. Organizing unit transparency (§C5.7) makes accountability visible. RSVP feeding the roster (§C5.5) closes the loop — citizens commit, organizers plan, events run better. Cell-aware ride routing (§C5.6) removes transportation as a barrier for elderly and women voters. Local info (§C5.3) extends the feature beyond party events into civic alerts with source-attribution. Together: party communication becomes engaged, accountable, and structured.</div>
+
+  <div class="pagefoot"><span>§C5 Citizen Events &amp; Updates</span><span>06 &middot; Capability catalog</span></div>
+</section>
+
+<!-- ================== SECTION 6 · PERMISSION MATRIX ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 6</span><h2>Permission matrix</h2></div><div class="label">Persona × §C5 action</div></div>
+  <div class="rule"></div>
+  <p class="lede">Citizens own all §C5 read + RSVP + ride-request actions. Event organizers (leaders) compose events in Leader-app §8 + see roster in §8.21. Top Leader configures feed filters + ride-routing cell mapping via §9. Compliance reviews civic-source attribution accuracy.</p>
+
+  <h3 style="margin-top:8pt;">Citizen-side feed &amp; RSVP</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:30%;">Action</th><th class="center" style="width:13%;">Citizen</th><th class="center" style="width:13%;">Event organizer · Leader</th><th class="center" style="width:13%;">Ride handler · cell</th><th class="center" style="width:13%;">Top Leader</th><th class="center" style="width:14%;">Compliance</th></tr></thead>
+    <tbody>
+      <tr><td>View filtered feed (§C5.1 + §C5.4)</td><td class="center"><span class="pill ok">own filter</span></td><td class="center"><span class="pill ok">via §8 compose</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">org</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>View event detail (§C5.2)</td><td class="center"><span class="pill ok">if in feed</span></td><td class="center"><span class="pill ok">own event</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">org</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>RSVP "I'll attend" (§C5.5 → §8.21)</td><td class="center"><span class="pill ok">own</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Request a ride (§C5.6)</td><td class="center"><span class="pill ok">own</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">if routed</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>View local info (§C5.3)</td><td class="center"><span class="pill ok">own ward</span></td><td class="center"><span class="pill ok">sub-tree</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">org</span></td><td class="center"><span class="pill warn">attribution audit</span></td></tr>
+      <tr><td>Report incorrect alert (§C1 cross-link)</td><td class="center"><span class="pill ok">own</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Subscribe to category push (§C5.3)</td><td class="center"><span class="pill ok">own per cat</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">Receiving side &amp; configuration</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:30%;">Action</th><th class="center" style="width:13%;">Citizen</th><th class="center" style="width:13%;">Event organizer · Leader</th><th class="center" style="width:13%;">Ride handler · cell</th><th class="center" style="width:13%;">Top Leader</th><th class="center" style="width:14%;">Compliance</th></tr></thead>
+    <tbody>
+      <tr><td>Compose event broadcast (§6 + §8)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">sub-tree</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">org</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>See RSVP roster (§8.21 from §C5.5)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">own event</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">org</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Receive ride request (cell-routed)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">if cell match</span></td><td class="center"><span class="pill warn">escalation</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Configure ride-routing cell map (§C5.6 + §9)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill warn">advise</span></td></tr>
+      <tr><td>Configure civic-source feed (§C5.3 + §9)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill ok">accuracy audit</span></td></tr>
+      <tr><td>Audit source attribution + corrections</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">org</span></td><td class="center"><span class="pill ok">primary</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="pagefoot"><span>§C5 Citizen Events &amp; Updates</span><span>07 &middot; Permission matrix</span></div>
+</section>
+
+<!-- ================== SECTION 7 · HOW CONNECTS ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 7</span><h2>How §C5 connects to the rest of the platform</h2></div><div class="label">Reads · writes · worked examples</div></div>
+  <div class="rule"></div>
+  <p class="lede">§C5 reads §6 broadcasts + §8 events + §C0 ward binding + §C3 connections + external civic feeds. Writes RSVPs into §8.21 volunteer roster + ride requests into appropriate cell handler queue + CSAT into §4.11 post-event.</p>
+
+  <div class="grid-2" style="margin-top:6pt;">
+    <div class="card tinted" style="padding:14pt 16pt;">
+      <h3 style="color:var(--gold-2); font-size:11pt;">§C5 reads from…</h3>
+      <table style="margin-top:6pt;">
+        <thead><tr><th style="width:24%;">Source</th><th>What §C5 needs</th></tr></thead>
+        <tbody>
+          <tr><td><strong>§6 Announcements</strong></td><td>· Broadcasts targeting citizen's ward / wing / interests<br/>· Recall events flow through (recalled events disappear)</td></tr>
+          <tr><td><strong>§8 Event Management</strong></td><td>· Event entity (date, venue, organizing unit, team leads)<br/>· §8.21 volunteer roster state (current confirmed count)<br/>· §8.26 MCC restrictions (paused events)</td></tr>
+          <tr><td><strong>§C0 Get Started</strong></td><td>· Ward binding for §C5.4 main filter<br/>· Wing affinity opt-ins<br/>· Interest tags from profile</td></tr>
+          <tr><td><strong>§C3 Representatives</strong></td><td>· Direct connections to boost events organized by connected leaders<br/>· Trust signal: "your Block Lead is Crowd Lead for this rally"</td></tr>
+          <tr><td><strong>§2 Spine</strong></td><td>· §2.4 wings + §2.7 cells for ride-routing per §C5.6<br/>· §2.13 designations for civic-info source attribution</td></tr>
+          <tr><td><strong>External</strong></td><td>· PMC/PCMC APIs (water, garbage, power)<br/>· IMD weather alerts<br/>· State festival calendars</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card gold" style="padding:14pt 16pt;">
+      <h3 style="color:var(--navy); font-size:11pt;">§C5 writes to…</h3>
+      <table style="margin-top:6pt;">
+        <thead><tr><th style="width:24%;">Destination</th><th>What §C5 produces</th></tr></thead>
+        <tbody>
+          <tr><td><strong>§8 Event Management</strong></td><td>· §C5.5 RSVPs land in §8.21 volunteer roster<br/>· Organizer's pre-event dashboard reflects citizen commitments<br/>· Attendance log post-event for §8.16 ROI report</td></tr>
+          <tr><td><strong>Ride handler queues</strong></td><td>· §C5.6 ride requests route to Senior Welfare Cell / Mahila Aghadi / Booth Cmt per cell-routing rules<br/>· §10.6 ride-request infrastructure reused</td></tr>
+          <tr><td><strong>§4 Tasks</strong></td><td>· Post-event CSAT from citizens flows to organizer's §4.11 scorecard with assignment context per §C2.7 mirror</td></tr>
+          <tr><td><strong>§C1 Grievance</strong></td><td>· Event-related complaints (incorrect alert, poorly-run event) cross-link to §C1 with category pre-filled</td></tr>
+          <tr><td><strong>§9 Audit</strong></td><td>· §9.8 RSVP + ride-request rows · attendance log · CSAT submissions · civic-info source attribution</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h3 style="margin-top:14pt;">Two worked examples</h3>
+  <div class="rule"></div>
+  <div class="card" style="padding:12pt 14pt; margin-top:6pt;">
+    <h4>Example 1 — Aundh rally · Lakshmi RSVPs + ride → Anita (Mahila cell) picks her up → attends → CSAT to Sunita's Crowd Lead scorecard</h4>
+    <p class="micro" style="margin-top:4pt;">22 May: §6 announcement created by MLA Kiran Rao's OSD Sunita ("Aundh ground rally · 1 June 5 PM · 200 expected"). 22 May 6 PM: announcement lands in §C5.1 feed of citizens within Pune Cantonment VS who match the audience predicate (all Block Lead+ via §6.16). 22 May 7 PM: Lakshmi opens §C5 from home; §C5.4 filter surfaces it. She taps the card; §C5.2 detail screen shows agenda + organizing unit (Pune Rural District Cmt + Mahila Aghadi co-host per §C5.7) + team leads including Sunita (her own Block Lead — trust signal). Lakshmi taps "मी येणार" — §C5.5 writes her name to §8.21 roster · Sunita's pre-event dashboard increments to 87 of 200 confirmed. Lakshmi taps "राइड हवी" — §C5.6 evaluates her cell affinities (Mahila Aghadi opted-in) and routes to Mahila Aghadi cell coordinator. Sakhi Anita (Mahila Aghadi · Wakad Block) receives the ride request. 1 June 4:30 PM: Anita arrives in white Innova, picks Lakshmi up, drops her at Aundh Stadium. Lakshmi attends rally; §8.11 marks her attended. Post-event 2 June: Lakshmi rates the rally 5 stars; CSAT attributed to Sunita's Crowd Lead scorecard per §C2.7 pattern. <strong>Touch-points:</strong> §6 broadcast → §C5.4 filter → §C5.1 feed → §C5.2 detail → §C5.5 RSVP → §8.21 roster write → §C5.6 ride routing → Mahila cell handler → §8.11 attendance → §4.11 CSAT. <strong>Audit:</strong> 1 RSVP row + 1 ride-request row + 1 attendance row + 1 CSAT row.</p>
+  </div>
+  <div class="card" style="padding:12pt 14pt; margin-top:10pt;">
+    <h4>Example 2 — Water shutdown alert · PMC API source → ward-filtered feed → Lakshmi sees + fills tanks · later reports incorrect timing via §C1 cross-link</h4>
+    <p class="micro" style="margin-top:4pt;">27 May 9 PM: PMC publishes a maintenance notice — water shutdown in Wakad wards 47 + 48, 28 May 6 AM to 2 PM. §C5.3 ingests the PMC API feed, ward-filters by §C0 binding (Lakshmi's ward 47 matches), publishes as Local Info card with red URGENT badge + "PMC source" pill. Push notification fires to Lakshmi (per her §C5.3 subscription to water-cuts). She sees, fills her tanks that night. 28 May 6 AM: water shutdown begins on time as expected. 28 May 4 PM: water still not back, two hours past PMC's stated 2 PM return. Lakshmi reopens §C5 Local Info, taps the original alert, hits "Report incorrect" CTA — §C1 grievance flow opens pre-populated with civic-water category + reference to the original PMC notice + her ward. Submits. T-5301 created · routes to Sakhi Priya (her primary worker) per §3.5 · attached to original PMC alert for handler context. Sakhi visits 5 PM, confirms 8 households without water, escalates to Anil as Nagar Sevak via direct DM (§5.1) — Anil intervenes with PMC water dept supervisor. 6:30 PM water restored. Original Local Info alert auto-updates with the correction note: "delayed return 6 PM not 2 PM · PMC apology". <strong>Touch-points:</strong> external PMC API → §C5.3 ingest → §C5.4 ward filter → §C5 push notification → cross-link to §C1 → §3.5 routing → §C3 direct connection escalation → resolution → §C5.3 alert correction note. <strong>Critical property:</strong> §C5.3 isn't just one-way — citizens can report discrepancies that close the loop and improve civic-info reliability over time.</p>
+  </div>
+
+  <div class="note" style="margin-top:14pt;"><strong>The §C5 connective property.</strong> §C5 is the surface where party communication and civic information stop being firehoses and become <em>filtered, two-way, accountable streams</em>. The §C5.4 filter respects citizen attention. The §C5.5 RSVP loop turns broadcasts into commitments. The §C5.6 cell-aware ride routing removes transportation as a barrier. The §C5.7 organizer transparency makes accountability visible. The §C5.3 source attribution + report-discrepancy loop makes civic info self-correcting. Together: §C5 is the bridge between "the party communicates" and "the citizen engages" — and the structural integration with §6 + §8 + §C0 + §C3 means each engagement is more than a tap; it's a signal that flows into the platform's pre-event planning, organizer scorecards, and civic-info reliability.</div>
+
+  <div class="pagefoot"><span>§C5 Citizen Events &amp; Updates</span><span>08 &middot; How this connects</span></div>
+</section>
+
+<!-- ================== SECTION 8 · EDGE CASES &amp; SCENARIOS ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 8</span><h2>Edge cases &amp; scenarios</h2></div><div class="label">Audit against themes · Citizen-side</div></div>
+  <div class="rule"></div>
+  <p class="lede">Scenarios pulled from <code>NCPConnect_Hierarchy_Scenarios.html</code> plus operational edges raised during the §C5 spec pass. <span class="pill ok">✓ covered</span> · <span class="pill warn">◐ partial</span> · <span class="pill bad">✗ gap</span>.</p>
+
+  <h3 style="margin-top:12pt;">A · Event lifecycle &amp; RSVP</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §C5 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">A.6</td><td>Team Lead (e.g., Sunita Crowd Lead) goes on leave pre-event</td><td>§5.24 Acting substitution · §C5.7 organizer panel updates to "Acting [name] for Sunita on leave" · citizen sees transition.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">A.13</td><td>Event cancelled by organizer post-RSVPs</td><td>All RSVP'd citizens auto-notified · ride requests cancelled · calendar entries marked cancelled · audit preserved.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">A.18</td><td>Citizen RSVPs but can't attend last-minute</td><td>Withdraw RSVP within 24h of event · §8.21 roster decrements · auto-notify any dependent ride driver.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">A.21</td><td>Event reaches capacity mid-RSVP flow</td><td>RSVP CTA changes to "Join waitlist" mid-session · waitlist promotion if existing RSVPs withdraw.</td><td class="center"><span class="pill warn">◐ waitlist UX pending</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">B · Special events &amp; cells</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §C5 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">B.6</td><td>Election-day event (poll-day rally)</td><td>§C5 surfaces with MCC-aware visibility · ride-routing prioritises elderly + first-time voters · §10 EDT coordination.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">B.7</td><td>Cross-wing joint event (Mahila + Yuva)</td><td>§C5.7 organizer panel shows both wings · ride routing checks both Mahila and Yuva cell availability.</td><td class="center"><span class="pill warn">◐ cross-cell ride UX pending</span></td></tr>
+      <tr><td class="mono">B.11</td><td>Confidential event (e.g., Disciplinary cmt meeting)</td><td>§9.25 visibility tier hides from citizen feed entirely · not even in Local Info tab.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">C · MCC &amp; election cycle</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §C5 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">C.6</td><td>MCC mode pauses some event types</td><td>§9.14 + §8.26 · paused events show "available post-poll" countdown · existing RSVPs auto-cancelled with notification.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">C.8</td><td>Event during MCC quiet-period (48hr pre-poll)</td><td>Hidden from §C5 feed entirely · org policy + §9.14 enforce · only EDT-related civic info surfaces.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">F · Civic-info integrity</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §C5 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">F.1</td><td>PMC API outage during scheduled water shutdown</td><td>Fallback to party-curated civic-info source · degraded UX with "PMC official source unavailable" pill · auto-retry every 15 min.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">F.2</td><td>Misleading alert (someone publishes fake water shutdown)</td><td>All alerts must have source attribution · §C5.3 attribution audit · citizens can report incorrect via §C1 cross-link.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">F.3</td><td>Conflicting alerts (PMC says yes, party says no)</td><td>Both shown with timestamps · citizen can compare · attribution makes source visible · Compliance reviews repeated conflicts.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">F.4</td><td>Ride request abuse (citizen requests ride but doesn't attend)</td><td>§C5.5 attendance flag + §10.6 driver no-show feedback · pattern detection at 3+ no-shows → soft cool-off on ride requests.</td><td class="center"><span class="pill warn">◐ ride-abuse pattern UX pending</span></td></tr>
+      <tr><td class="mono">F.5</td><td>Sensitive ride request (woman to women-only event after dark)</td><td>§C5.6 routes to Mahila Aghadi only · female driver constraint enforced · pickup/drop-off logged for safety audit.</td><td class="center"><span class="pill warn">◐ female-driver-only enforcement pending</span></td></tr>
+      <tr><td class="mono">F.6</td><td>Privacy: rep can see who RSVP'd from feed analytics</td><td>RSVP per-citizen only visible to organizer + Compliance · aggregate counts visible to broader team · per-citizen list audit-bumped on read.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="grid-3" style="margin-top:14pt;">
+    <div class="card green">
+      <h4>Coverage summary</h4>
+      <p class="micro" style="margin-top:4pt;"><strong>9 covered</strong> · <strong>4 partial</strong> · <strong>0 policy gaps</strong>. The two-way RSVP loop and source attribution are the most validated design points.</p>
+    </div>
+    <div class="card amber">
+      <h4>Must-decide items</h4>
+      <p class="micro" style="margin-top:4pt;">1) Waitlist UX when event hits capacity (A.21). &nbsp; 2) Cross-wing ride routing (B.7). &nbsp; 3) Ride-abuse pattern detection (F.4). &nbsp; 4) Female-driver-only enforcement for sensitive rides (F.5).</p>
+    </div>
+    <div class="card red">
+      <h4>Cross-feature dependencies</h4>
+      <p class="micro" style="margin-top:4pt;">§C5 partials depend on: §8 waitlist infrastructure (A.21), §10.6 ride-pool female-tag (F.5), §1 anomaly detection for ride abuse (F.4), external PMC/PCMC/MSEB API reliability (F.1).</p>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C5 Citizen Events &amp; Updates</span><span>09 &middot; Edge cases &amp; scenarios</span></div>
+</section>
+
+<!-- ================== APPENDIX · END NOTE ================== -->
+<section class="page pad" style="background:#0D2461; color:#fff; min-height:265mm;">
+  <div style="padding:14mm 8mm 0;">
+  <span class="eyebrow" style="color:var(--gold-bg);">End of §C5</span>
+  <h2 style="color:#fff; font-size:24pt; margin-top:6pt; max-width:170mm;">4 taps from announcement to RSVP'd · with ride.</h2>
+  <h2 style="color:var(--gold-bg); font-size:18pt; margin-top:4pt; max-width:170mm; font-weight:600;">Party communication becomes engaged, accountable, structured.</h2>
+  <div class="rule" style="background:var(--gold); margin-top:10pt;"></div>
+  <p style="font-size:11pt; line-height:1.6; color:#E6ECFB; max-width:170mm; margin-top:14pt;">
+    7 capabilities turn the firehose into a relevant inbox. The §C5.4 filter respects citizen attention by surfacing only ward + opted-in wing + tagged interest events. The §C5.2 detail with §C5.7 organizer transparency makes accountability visible — citizens know who's responsible. The §C5.5 RSVP loop transforms broadcast into commitment — citizen taps "I'll attend"; organizer's §8.21 roster increments; pre-event planning improves. The §C5.6 cell-aware ride routing removes transportation as a barrier — senior to Senior Welfare Cell, women to Mahila, default to Booth Cmt. The §C5.3 Local Info tab unifies party communication with civic alerts (PMC water, MSEB power, IMD weather) under one filtered chrome with source attribution. Together: §C5 is the structured-engagement layer that turns the party's communications into something citizens act on.
+  </p>
+  <p style="font-size:11pt; line-height:1.6; color:#E6ECFB; max-width:170mm; margin-top:10pt;">
+    Next: <strong style="color:#FBE7B0;">§C6 Get Help</strong> — the SOS feature for citizen emergencies. 10 screens; mobile-only. One-tap SOS for senior welfare (medical / fall / panic) routes to Senior Welfare Cell with location + auto-call · find-nearest hospital / blood bank · panic-button with pre-set emergency contacts · women's safety alert with discreet flow. The killer feature for vulnerable citizens — elderly, women travelling alone, anyone facing immediate need.
+  </p>
+
+  <div style="margin-top:24pt; display:flex; gap:14pt; flex-wrap:wrap;">
+    <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); border-radius:10pt; padding:14pt; min-width:200pt;">
+      <div style="font-family:'Manrope'; font-size:8pt; color:var(--gold-bg); letter-spacing:0.14em; font-weight:700;">JUST BUILT</div>
+      <div style="font-family:'Manrope'; font-size:14pt; font-weight:700; color:#fff; margin-top:4pt;">citizen-c5-events.html</div>
+      <div style="font-size:9pt; color:#cdd6f4; margin-top:3pt;">10 screens · 7 capabilities · feed + RSVP + ride · v2 layout</div>
+    </div>
+    <div style="background:rgba(212,160,23,0.18); border:1px solid var(--gold); border-radius:10pt; padding:14pt; min-width:200pt;">
+      <div style="font-family:'Manrope'; font-size:8pt; color:var(--gold-bg); letter-spacing:0.14em; font-weight:700;">UP NEXT</div>
+      <div style="font-family:'Manrope'; font-size:14pt; font-weight:700; color:#fff; margin-top:4pt;">citizen-c6-help.html</div>
+      <div style="font-size:9pt; color:#cdd6f4; margin-top:3pt;">10 screens · SOS · senior welfare panic · women's safety · mobile-only</div>
+    </div>
+  </div>
+
+  <div style="margin-top:24pt; padding:14pt; background:rgba(14,116,144,0.18); border-radius:10pt; border:1px solid rgba(14,116,144,0.4);">
+    <div style="font-family:'Manrope'; font-size:8pt; color:var(--gold-bg); letter-spacing:0.14em; font-weight:700;">CITIZEN APP · 6 OF 8</div>
+    <div style="font-family:'Inter'; font-size:9.5pt; color:#E6ECFB; margin-top:6pt; line-height:1.5;">
+      ✓ §C0 Get Started · ✓ §C1 Grievance · ✓ §C2 My Grievances · ✓ §C3 Representatives · ✓ §C4 Schemes · ✓ §C5 Events · ○ §C6 SOS · ○ §C7 Profile
+      <br/><span style="color:#FBE7B0;">130 screens total · 6 features down, 2 to go.</span>
+    </div>
+  </div>
+
+  <p style="font-size:8.5pt; color:#94A3B8; margin-top:30pt; max-width:170mm;">NCPConnect &middot; §C5 Citizen Events &amp; Updates &middot; per-feature walkthrough &middot; v2 layout &middot; 2026-05-22 &middot; build queue 17 / 20.</p>
+  </div>
+</section>
+
+</body>
+</html>

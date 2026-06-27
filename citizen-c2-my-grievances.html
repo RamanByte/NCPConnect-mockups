@@ -1,0 +1,1146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NCPConnect — §C2 My Grievances · Citizen App · Feature Walkthrough</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+  :root{
+    --navy:#0D2461; --navy-2:#1C3FA3; --navy-3:#3358C9;
+    --gold:#D4A017; --gold-2:#B58610; --gold-bg:#FBE7B0; --gold-soft:#FFF5DC;
+    --green:#16A34A; --green-bg:#DCFCE7; --green-soft:#F0FDF4;
+    --amber:#D97706; --amber-bg:#FEF3C7; --amber-soft:#FFFBEB;
+    --red:#DC2626; --red-bg:#FEE2E2; --red-soft:#FEF2F2;
+    --teal:#0E7490; --teal-bg:#CFFAFE; --teal-soft:#ECFEFF;
+    --purple:#7C3AED; --purple-bg:#EDE9FE; --purple-soft:#F5F3FF;
+    --ink:#0B1220; --ink-2:#1F2937; --ink-3:#475569; --ink-4:#94A3B8;
+    --n0:#FFFFFF; --n50:#F8FAFC; --n100:#F1F5F9; --n200:#E2E8F0; --n300:#CBD5E1;
+  }
+  @page { size: A4; margin: 14mm 12mm; }
+  * { box-sizing: border-box; }
+  html,body{ margin:0; padding:0; color:var(--ink); font-family:'Inter',-apple-system,system-ui,sans-serif; font-size:10pt; line-height:1.5; }
+  h1,h2,h3,h4{ font-family:'Manrope',Inter,sans-serif; color:var(--navy); margin:0; letter-spacing:-0.01em; }
+  h1{ font-size:28pt; font-weight:800; line-height:1.1; }
+  h2{ font-size:18pt; font-weight:700; line-height:1.15; margin-bottom:5pt; }
+  h3{ font-size:12pt; font-weight:700; margin-bottom:4pt; }
+  h4{ font-size:11.5pt; font-weight:700; margin-bottom:3pt; color:var(--ink); }
+  p{ margin:0 0 7pt; }
+  strong{ font-weight:600; color:var(--ink); }
+  em{ color:var(--ink-2); font-style:normal; font-weight:500; }
+  code{ font-family:'JetBrains Mono',monospace; font-size:0.88em; background:var(--n100); padding:1px 5px; border-radius:4px; color:var(--navy); }
+  kbd{ font-family:'JetBrains Mono',monospace; font-size:0.85em; background:#fff; border:1px solid var(--n300); border-bottom-width:2px; padding:0px 5px; border-radius:4px; color:var(--ink-2); }
+  ul{ margin:4pt 0 6pt; padding-left:14pt; }
+  ul li{ margin:1pt 0; font-size:9pt; line-height:1.45; }
+  .page{ page-break-after:always; padding:0; min-height:265mm; }
+  .page:last-child{ page-break-after:auto; }
+  .pad{ padding:16mm 8mm 0; }
+  .eyebrow{ font-family:'Manrope',sans-serif; font-size:8.5pt; font-weight:700; text-transform:uppercase; letter-spacing:0.16em; color:var(--gold-2); }
+  .lede{ font-size:11.5pt; line-height:1.5; color:var(--ink-2); font-weight:500; margin:5pt 0 12pt; }
+  .micro{ font-size:8.5pt; color:var(--ink-3); line-height:1.5; }
+  .tiny{ font-size:7.5pt; color:var(--ink-3); }
+  .rule{ height:3px; width:48px; background:var(--gold); border-radius:2px; margin:5pt 0 12pt; }
+  .cover{ height:268mm; background:linear-gradient(160deg,#0D2461 0%,#1C3FA3 60%,#3358C9 100%); color:#fff; padding:30mm 22mm 22mm; position:relative; overflow:hidden; }
+  .cover h1{ color:#fff; font-size:46pt; line-height:1.0; max-width:175mm; }
+  .cover h2{ color:var(--gold-bg); font-size:20pt; font-weight:600; margin-top:6mm; max-width:170mm; line-height:1.2; }
+  .cover .sub{ font-size:12pt; color:#E6ECFB; margin-top:8mm; max-width:170mm; font-weight:500; line-height:1.55; }
+  .cover .badge{ display:inline-block; padding:5px 12px; background:rgba(212,160,23,0.18); border:1px solid var(--gold); color:var(--gold-bg); border-radius:999px; font-family:'Manrope',sans-serif; font-weight:700; font-size:9pt; text-transform:uppercase; letter-spacing:0.12em; }
+  .cover .meta{ position:absolute; left:22mm; right:22mm; bottom:18mm; display:flex; justify-content:space-between; align-items:flex-end; color:#cdd6f4; font-size:9.5pt; }
+  .cover .grid-bg{ position:absolute; inset:0; opacity:0.05; background-image: linear-gradient(white 1px, transparent 1px), linear-gradient(90deg, white 1px, transparent 1px); background-size:24px 24px; }
+  .cover .star{ position:absolute; right:-60mm; top:-40mm; width:200mm; height:200mm; border-radius:50%; background:radial-gradient(circle at 30% 30%, rgba(212,160,23,0.4), transparent 60%); }
+  .cover-stat{ display:flex; gap:22pt; margin-top:14mm; flex-wrap:wrap; }
+  .cover-stat .num{ font-family:'Manrope',sans-serif; font-weight:800; font-size:32pt; color:var(--gold); line-height:1; }
+  .cover-stat .lab{ font-size:8.5pt; color:#cdd6f4; margin-top:5pt; text-transform:uppercase; letter-spacing:0.12em; }
+  .cover-chips{ display:flex; gap:8pt; margin-top:18mm; flex-wrap:wrap; }
+  .cover-chips .chip{ background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18); color:#E6ECFB; padding:4pt 11pt; border-radius:999px; font-size:8.5pt; font-weight:600; font-family:'Manrope',sans-serif; letter-spacing:0.04em; }
+  .card{ background:#fff; border:1px solid var(--n200); border-radius:8pt; padding:9pt 11pt; }
+  .card.tinted{ background:var(--n50); }
+  .card.gold{ background:var(--gold-soft); border-color:var(--gold-bg); }
+  .card.green{ background:var(--green-soft); border-color:#BBF7D0; }
+  .card.amber{ background:var(--amber-soft); border-color:#FDE68A; }
+  .card.red{ background:var(--red-soft); border-color:#FECACA; }
+  .grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:10pt; }
+  .grid-3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:8pt; }
+  table{ width:100%; border-collapse:collapse; font-size:8.5pt; }
+  th,td{ text-align:left; padding:4pt 6pt; border-bottom:1px solid var(--n200); vertical-align:top; }
+  th{ font-family:'Manrope',sans-serif; font-weight:700; color:var(--navy); font-size:7.5pt; text-transform:uppercase; letter-spacing:0.08em; background:var(--n50); }
+  tr:last-child td{ border-bottom:none; }
+  td.center, th.center{ text-align:center; }
+  td.mono{ font-family:'JetBrains Mono',monospace; font-size:8pt; color:var(--navy); }
+  .pill{ display:inline-block; padding:1px 7px; border-radius:999px; font-size:7.5pt; font-weight:600; font-family:'Manrope',sans-serif; letter-spacing:0.02em; }
+  .pill.gold{ background:var(--gold-bg); color:var(--gold-2); }
+  .pill.navy{ background:#E6ECFB; color:var(--navy); }
+  .pill.ok{ background:var(--green-bg); color:var(--green); }
+  .pill.warn{ background:var(--amber-bg); color:var(--amber); }
+  .pill.bad{ background:var(--red-bg); color:var(--red); }
+  .pill.teal{ background:var(--teal-bg); color:var(--teal); }
+  .pill.purple{ background:var(--purple-bg); color:var(--purple); }
+  .pill.ghost{ background:var(--n100); color:var(--ink-3); }
+  .pill.dark{ background:var(--navy); color:#fff; }
+  .section-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:5pt; }
+  .section-head .label{ text-align:right; font-size:8.5pt; color:var(--ink-3); text-transform:uppercase; letter-spacing:0.12em; font-weight:700; }
+  .pagefoot{ display:flex; justify-content:space-between; color:var(--ink-4); font-size:8pt; padding-top:7pt; border-top:1px solid var(--n200); margin-top:14pt; font-family:'Manrope',sans-serif; letter-spacing:0.08em; text-transform:uppercase; }
+  .note{ background:var(--gold-soft); border-left:3px solid var(--gold); padding:8pt 11pt; border-radius:4pt; font-size:9.5pt; color:var(--ink-2); }
+  .note strong{ color:var(--navy); }
+  .screen-card{ display:grid; grid-template-columns:280pt 1fr; gap:16pt; border:1px solid var(--n200); border-radius:10pt; padding:14pt 14pt; background:#fff; margin-bottom:14pt; }
+  .screen-card:last-child{ margin-bottom:0; }
+  .screen-card .phone{ display:flex; align-items:flex-start; justify-content:center; }
+  .screen-card .desc{ min-width:0; }
+  .screen-card .desc .cap{ font-family:'JetBrains Mono',monospace; font-size:8pt; color:var(--gold-2); font-weight:600; background:var(--gold-soft); border:1px solid var(--gold-bg); border-radius:4pt; padding:2pt 7pt; display:inline-block; margin-bottom:6pt; }
+  .screen-card .desc h4{ font-size:11.5pt; margin-bottom:4pt; line-height:1.25; }
+  .screen-card .desc p.body{ font-size:9.5pt; color:var(--ink-2); line-height:1.55; margin:0 0 8pt; }
+  .screen-card .desc .label{ font-family:'Manrope',sans-serif; font-size:7.5pt; font-weight:700; color:var(--navy); text-transform:uppercase; letter-spacing:0.08em; margin-top:7pt; margin-bottom:2pt; }
+  .screen-card .desc ul{ margin:2pt 0 6pt; padding-left:14pt; }
+  .screen-card .desc ul li{ font-size:9pt; color:var(--ink-2); line-height:1.5; }
+  .screen-card .desc ul li::marker{ color:var(--gold); }
+  .screen-card.citizen{ border-color:#A5F3FC; background:linear-gradient(180deg, var(--teal-soft), #fff); }
+  .screen-card.citizen .desc .cap{ background:var(--teal-bg); color:var(--teal); border-color:#A5F3FC; }
+  .group-title{ font-family:'Manrope',sans-serif; font-size:10pt; font-weight:700; color:var(--navy); text-transform:uppercase; letter-spacing:0.1em; margin:10pt 0 8pt; padding-left:8pt; border-left:3px solid var(--gold); }
+  svg .lbl{ font-family:'Inter',sans-serif; font-size:8.5pt; fill:var(--ink-2); font-weight:500; }
+  svg .lbl-sm{ font-family:'Inter',sans-serif; font-size:7.5pt; fill:var(--ink-3); }
+  svg .lbl-strong{ font-family:'Manrope',sans-serif; font-size:9pt; fill:var(--navy); font-weight:700; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute;">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#94A3B8"/></marker>
+    <marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#D4A017"/></marker>
+    <linearGradient id="navyG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1C3FA3"/><stop offset="1" stop-color="#0D2461"/></linearGradient>
+    <linearGradient id="goldG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#FBE7B0"/><stop offset="1" stop-color="#F5D88A"/></linearGradient>
+    <linearGradient id="tealG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#0E7490"/><stop offset="1" stop-color="#0D2461"/></linearGradient>
+    <linearGradient id="greenG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#16A34A"/><stop offset="1" stop-color="#15803D"/></linearGradient>
+    <filter id="phoneShadow" x="-20%" y="-10%" width="140%" height="120%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-opacity="0.18"/>
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-opacity="0.10"/>
+    </filter>
+    <g id="statusbar">
+      <text x="22" y="36" font-family="Inter" font-size="8.5" font-weight="700" fill="#0B1220">9:41</text>
+      <g transform="translate(220,28)">
+        <rect x="0" y="4" width="2" height="4" rx="0.5" fill="#0B1220"/>
+        <rect x="3" y="2" width="2" height="6" rx="0.5" fill="#0B1220"/>
+        <rect x="6" y="0" width="2" height="8" rx="0.5" fill="#0B1220"/>
+        <path d="M14,6 Q18,2 22,6" stroke="#0B1220" stroke-width="1" fill="none"/>
+        <rect x="28" y="2" width="18" height="7" rx="1.5" stroke="#0B1220" stroke-width="0.8" fill="none"/>
+        <rect x="30" y="3.5" width="13" height="4" rx="0.5" fill="#0B1220"/>
+      </g>
+    </g>
+  </defs>
+</svg>
+
+<!-- ================== COVER ================== -->
+<section class="cover page">
+  <div class="grid-bg"></div>
+  <div class="star"></div>
+  <span class="badge">Feature Walkthrough &middot; Citizen App &middot; §C2 &middot; closes the §C1 loop</span>
+  <h1>My Grievances</h1>
+  <h2>The screen Lakshmi opens at 7:15 PM to see if T-5103 moved. The timeline turns "did anyone hear me?" into "yes, here's who, here's where, here's when."</h2>
+  <p class="sub">If §C1 is the act of speaking, §C2 is the act of being heard. Every ticket Lakshmi has raised lives in this list with a live status pill — Received · Routed · Acknowledged · In Progress · Resolved · Closed. Tapping a ticket reveals the full timeline (§C2.2) — each handler shown with their assignment context (§C2.6 — "Routed to Priya as Sakhi · Wakad Booth 47" not just "Priya"), each transition stamped with time + handler-context, each note + photo + status update preserved. She can add a comment or photo (§C2.3) while the ticket is open if she remembers something. She can rate the resolution (§C2.5) with a 1-tap star that feeds Sakhi's §4.11 scorecard — and the rating attaches to the specific assignment context (§C2.7), not the person broadly, so a worker handling under multiple roles has honest separate scorecard lines. If the resolution is unsatisfactory, she reopens within X days (§C2.4) — and §C2.8 preserves the original handler context while letting the reopened thread route to the same assignment OR re-route via current hierarchy. 13 screens; mobile-only; the feature that proves §C1 wasn't a one-shot bet.</p>
+
+  <div class="cover-stat">
+    <div class="stat"><div class="num">13</div><div class="lab">screens</div></div>
+    <div class="stat"><div class="num">8</div><div class="lab">capabilities</div></div>
+    <div class="stat"><div class="num">6</div><div class="lab">status states</div></div>
+    <div class="stat"><div class="num">§4.11</div><div class="lab">CSAT feeds scorecard</div></div>
+    <div class="stat"><div class="num">§3.24</div><div class="lab">as-of attribution preserved</div></div>
+  </div>
+
+  <div class="cover-chips">
+    <span class="chip">Citizen &middot; tickets list · timeline · comment · CSAT · reopen</span>
+    <span class="chip">Timeline shows assignment context &middot; "Priya as Sakhi" · §C2.6</span>
+    <span class="chip">CSAT per-assignment honest &middot; §C2.7 · feeds §4.11</span>
+    <span class="chip">Reopen preserves original context &middot; §C2.8 · route either way</span>
+    <span class="chip">Anonymous tickets keep identity hidden &middot; §C1.6 carries through</span>
+  </div>
+
+  <div class="meta">
+    <div>NCPConnect &middot; §C2 Citizen My Grievances</div>
+    <div>v2 layout &middot; 2026-05-22 &middot; internal</div>
+  </div>
+</section>
+
+<!-- ================== SECTION 1 · SUMMARY ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 1</span><h2>The tracking surface — transparent timelines, honest CSAT, agency to reopen</h2></div><div class="label">Cover &amp; summary</div></div>
+  <div class="rule"></div>
+
+  <p class="lede">Most citizen-grievance tracking surfaces fail in two specific ways. The first is opacity — a tracking ID and a status word ("In Progress") without any signal of <em>who</em> is working on it, <em>when</em> the next move is expected, <em>what</em> happened at each transition. The citizen ends up calling someone to find out where the ticket is, which defeats the whole point of having an app. The second failure is dishonest aggregation — rating "the platform" or "the response time" instead of the specific worker who handled the specific ticket under their specific role. Worker scorecards (§4.11) get noise; citizens lose confidence that their feedback affects anyone. §C2 fixes both. The timeline (§C2.2) shows every transition with the handler's <em>assignment context</em> (§C2.6) — Sunita appears as "Acting Block Lead Haveli" when she's covering for Anil, not just as "Sunita". The CSAT rating (§C2.5) attaches to the specific assignment (§C2.7) so a Sakhi who handled this ticket under her Booth Vol assignment doesn't get her Mahila Aghadi scorecard line padded by it. The reopen flow (§C2.4) preserves original assignment context (§C2.8) so when a ticket comes back 9 days after closure, the citizen sees who originally handled it under what hat — and can choose to route the reopened thread to the same assignment or re-route via the current hierarchy if the original holder is on leave.</p>
+
+  <div class="grid-2" style="margin-top:6pt;">
+    <div class="card tinted">
+      <h4>How §C2 reads the spine</h4>
+      <p class="micro" style="margin-top:4pt;">Timeline data comes from <strong>§3.7 status flow</strong> (Received → Routed → Acknowledged → In Progress → Resolved → Closed). Each transition row reads <strong>§3.22 multi-assignment handler context</strong> to render "Priya as Sakhi · Wakad Booth 47" instead of just "Priya". Reopens (§C2.4) honour <strong>§3.16 reopen window</strong> (X days configurable per category in §9). Reopen preservation (§C2.8) reads <strong>§3.24 as-of-date ticket replay</strong> — the original assignment-at-time-of-handling is fetched honestly, even if the worker has since changed roles or wings. CSAT (§C2.5 + §C2.7) writes to <strong>§4.11 worker recognition</strong> with assignment-specific attribution — a 5-star here on this ticket adds to Priya's Booth Vol scorecard, not her Mahila Aghadi (which she also holds). Anonymous tickets (§C1.6) carry the anonymity through §C2 — Lakshmi sees her own anonymous ticket, but if she's not the originator, anonymous tickets are excluded from any cross-citizen view.</p>
+    </div>
+    <div class="card gold">
+      <h4>What this enables for the citizen</h4>
+      <p class="micro" style="margin-top:4pt;"><strong>Visibility without phone calls.</strong> Lakshmi doesn't need to call Sakhi at 8 AM to ask if she got the ticket; the §C2 timeline already shows "Acknowledged at 7:42 AM · Sakhi noted: 'will visit tomorrow 11 AM'".</p>
+      <p class="micro"><strong>Chain-of-accountability transparency.</strong> When the ticket gets escalated (rare for water · common for pension), the citizen sees the escalation chain with each handler's assignment context — no mystery about who failed to act.</p>
+      <p class="micro"><strong>Honest feedback that actually counts.</strong> The 1-tap CSAT star on the resolution screen lands in the right scorecard line. A worker who handled exceptionally well sees the credit attributable to her actual role; a worker who underperformed sees the signal in the specific assignment that matters for promotion / role-change decisions.</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:14pt;">Capability index — 8 capabilities</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:12%;">#</th><th style="width:26%;">Capability</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">C2.1</td><td><strong>All my tickets</strong></td><td>Active + closed with status pills · sorted newest first · filter by status / category · search by ticket-ID, vendor, keyword.</td></tr>
+      <tr><td class="mono">C2.2</td><td><strong>Ticket detail · timeline</strong></td><td>Full lifecycle visible: raised → routed → acknowledged → in progress → resolved → closed. Each transition timestamped + handler-context-stamped.</td></tr>
+      <tr><td class="mono">C2.3</td><td><strong>Add comment / photo</strong></td><td>Update an open ticket with new info (e.g., "vendor came but didn't fix it · photo attached"). Photo + voice + text · auto-translate per §C1.3 pattern.</td></tr>
+      <tr><td class="mono">C2.4</td><td><strong>Reopen flow</strong></td><td>Within X days (per-category config in §9) if "not resolved" · §3.16 reopen pattern · citizen explains why · ticket returns to handler queue with reopen badge.</td></tr>
+      <tr><td class="mono">C2.5</td><td><strong>CSAT rating</strong></td><td>1-tap stars + optional feedback · 5-star scale · feeds worker's §4.11 scorecard within seconds of submission.</td></tr>
+      <tr><td class="mono">C2.6</td><td><strong>Timeline shows handler's assignment context</strong></td><td>The grievance timeline shows which assignment the handler was operating under at each step — e.g., "Routed to Priya as Sakhi · Wakad Booth 47", "Escalated to Sunita as Acting Block Lead". Citizens see chain of accountability transparently.</td></tr>
+      <tr><td class="mono">C2.7</td><td><strong>CSAT attributed to specific assignment</strong></td><td>Rating attaches to the assignment the handler was under — not to the person broadly. A worker handling under multiple roles has separate scorecard lines per role, preserving honest performance signals.</td></tr>
+      <tr><td class="mono">C2.8</td><td><strong>Reopen preserves original assignment context</strong></td><td>When a closed ticket is reopened within the allowed window, the original handler's assignment-at-time-of-handling is shown; the reopened thread can route to the same assignment OR be re-routed via current hierarchy if the original is no longer reachable.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note" style="margin-top:14pt;"><strong>The §C2 design bet.</strong> The whole point of §C2 is to make the §C1 promise <em>provable</em>. A platform that issues tracking IDs without showing the work is just a paper receipt; a platform that shows the work but blurs the worker identity is just an apologetic shrug. §C2 commits to both — every transition has a who, a when, a what-they-did, and an under-which-hat. The cost is that the platform must carry assignment-context through every audit row from §3, must wire the CSAT signal to the specific §4.11 scorecard line, must implement reopen with as-of-date preservation. The payoff is the citizen who, six months after her water tank was fixed, looks back at T-5103 in her wallet and remembers Sakhi Priya by name — not as a vague worker who maybe did something, but as a specific person who fulfilled a specific commitment under a specific role on a specific day.</div>
+
+  <div class="pagefoot"><span>§C2 Citizen My Grievances</span><span>01 &middot; Summary</span></div>
+</section>
+
+<!-- ================== SECTION 2 · FLOW ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 2</span><h2>The flow — list view to timeline to CSAT (or reopen) over 18 hours</h2></div><div class="label">6-step ticket lifecycle visible to citizen</div></div>
+  <div class="rule"></div>
+  <p class="lede">Lakshmi's T-5103 (the water tank from §C1) goes through six visible states over 18 hours. 7:13 PM: Received. 7:13 PM (+8s): Routed to Sakhi Priya. 7:42 AM next morning: Acknowledged ("will visit tomorrow 11 AM"). 11:14 AM: In Progress (Sakhi arrives, photos uploaded, vendor called). 1:08 PM: Resolved (new tank installed, proof photo). 1:15 PM: Lakshmi rates 5 stars; ticket Closes; Sakhi's §4.11 scorecard line for Booth Vol Wakad B-47 increments. Reopen branch shown separately — 9 days later, the tank breaks again, Lakshmi reopens within the window with original assignment context preserved.</p>
+
+  <svg viewBox="0 0 760 400" width="100%" style="margin-top:4pt;">
+    <!-- Lane 1 · Citizen view -->
+    <rect x="0" y="20" width="760" height="60" fill="#CFFAFE" rx="6"/>
+    <rect x="0" y="20" width="180" height="60" fill="#A5F3FC" opacity="0.5" rx="6"/>
+    <text x="14" y="42" font-family="Manrope" font-size="9" font-weight="700" fill="#0E7490" letter-spacing="0.06em">CITIZEN · LAKSHMI</text>
+    <text x="14" y="58" font-family="Inter" font-size="7.5" font-weight="600" fill="#0E7490">§C2.1 list · §C2.2 timeline</text>
+    <text x="14" y="70" font-family="Inter" font-size="7" fill="#0E7490">checks every few hours</text>
+
+    <!-- Lane 2 · Worker actions -->
+    <rect x="0" y="90" width="760" height="60" fill="#F0FDF4" rx="6"/>
+    <rect x="0" y="90" width="180" height="60" fill="#BBF7D0" opacity="0.45" rx="6"/>
+    <text x="14" y="112" font-family="Manrope" font-size="9" font-weight="700" fill="#15803D" letter-spacing="0.06em">SAKHI PRIYA · §3</text>
+    <text x="14" y="128" font-family="Inter" font-size="7.5" font-weight="600" fill="#15803D">Booth Vol · Wakad B-47</text>
+    <text x="14" y="140" font-family="Inter" font-size="7" fill="#15803D">handler-context preserved</text>
+
+    <!-- Lane 3 · Timeline shows context -->
+    <rect x="0" y="160" width="760" height="60" fill="#FFF5DC" rx="6"/>
+    <rect x="0" y="160" width="180" height="60" fill="#F5D88A" opacity="0.55" rx="6"/>
+    <text x="14" y="182" font-family="Manrope" font-size="9" font-weight="700" fill="#B58610" letter-spacing="0.06em">TIMELINE · §C2.6</text>
+    <text x="14" y="198" font-family="Inter" font-size="7.5" font-weight="600" fill="#8B5A09">each step · who · when · hat</text>
+    <text x="14" y="210" font-family="Inter" font-size="7" fill="#8B5A09">reads §3.22 multi-assignment</text>
+
+    <!-- Lane 4 · CSAT + reopen -->
+    <rect x="0" y="230" width="760" height="60" fill="#DCFCE7" rx="6"/>
+    <rect x="0" y="230" width="180" height="60" fill="#BBF7D0" opacity="0.55" rx="6"/>
+    <text x="14" y="252" font-family="Manrope" font-size="9" font-weight="700" fill="#15803D" letter-spacing="0.06em">CSAT · §C2.5 + §C2.7</text>
+    <text x="14" y="268" font-family="Inter" font-size="7.5" font-weight="600" fill="#15803D">5★ · attributed per assignment</text>
+    <text x="14" y="280" font-family="Inter" font-size="7" fill="#15803D">feeds §4.11 right line</text>
+
+    <!-- Lane 5 · Reopen branch -->
+    <rect x="0" y="300" width="760" height="60" fill="#FFFBEB" rx="6"/>
+    <rect x="0" y="300" width="180" height="60" fill="#FDE68A" opacity="0.55" rx="6"/>
+    <text x="14" y="322" font-family="Manrope" font-size="9" font-weight="700" fill="#D97706" letter-spacing="0.06em">REOPEN · §C2.4 + §C2.8</text>
+    <text x="14" y="338" font-family="Inter" font-size="7.5" font-weight="600" fill="#B45309">9d later · same context preserved</text>
+    <text x="14" y="350" font-family="Inter" font-size="7" fill="#B45309">choose: same handler OR re-route</text>
+
+    <line x1="180" y1="20" x2="180" y2="360" stroke="rgba(15,23,42,0.10)" stroke-width="1"/>
+
+    <!-- Step 1: Submitted from §C1 -->
+    <circle cx="220" cy="50" r="14" fill="#0E7490"/>
+    <text x="220" y="54" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">1</text>
+    <text x="242" y="46" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">T-5103 submitted from §C1 · 7:13 PM</text>
+    <text x="242" y="58" font-family="Inter" font-size="7" fill="#475569">→ instantly appears in §C2.1 list with "Received" pill</text>
+
+    <line x1="220" y1="64" x2="220" y2="104" stroke="#D4A017" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+
+    <!-- Step 2: Sakhi acknowledges -->
+    <circle cx="220" cy="120" r="14" fill="#16A34A"/>
+    <text x="220" y="124" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">2</text>
+    <text x="242" y="114" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">7:42 AM next morning · §3.7 acknowledge</text>
+    <text x="242" y="126" font-family="Inter" font-size="7" fill="#475569">Sakhi opens her §3.6 queue, taps acknowledge with internal note</text>
+    <text x="242" y="137" font-family="Inter" font-size="7" fill="#475569">"visiting at 11 AM with PCMC water vendor"</text>
+
+    <line x1="234" y1="120" x2="316" y2="120" stroke="#94A3B8" stroke-width="1.1" fill="none" marker-end="url(#ah)"/>
+
+    <!-- Step 3: timeline updates -->
+    <circle cx="330" cy="120" r="14" fill="#D4A017"/>
+    <text x="330" y="125" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#0D2461">3</text>
+    <text x="352" y="114" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">Lakshmi opens §C2.2 timeline at 8 AM</text>
+    <text x="352" y="126" font-family="Inter" font-size="7" fill="#475569">sees "Acknowledged · Priya as Sakhi · Wakad Booth 47" · §C2.6 context</text>
+    <text x="352" y="137" font-family="Inter" font-size="7" fill="#475569">citizen-facing note: "11 AM today · with PCMC vendor"</text>
+
+    <line x1="330" y1="134" x2="330" y2="174" stroke="#D4A017" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+
+    <!-- Step 4: in-progress + resolve -->
+    <circle cx="330" cy="190" r="14" fill="#16A34A"/>
+    <text x="330" y="194" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">4</text>
+    <text x="352" y="184" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">11:14 AM In Progress · 1:08 PM Resolved · §3.7 + §3.18</text>
+    <text x="352" y="196" font-family="Inter" font-size="7" fill="#475569">photo of new tank uploaded by Sakhi · §3.8 citizen-facing note</text>
+    <text x="352" y="207" font-family="Inter" font-size="7" fill="#475569">SMS to Lakshmi: "T-5103 resolved · please rate the work"</text>
+
+    <line x1="316" y1="190" x2="234" y2="190" stroke="#94A3B8" stroke-width="1.1" fill="none" marker-end="url(#ah)"/>
+
+    <!-- Step 5: citizen comments along the way -->
+    <circle cx="220" cy="190" r="14" fill="#0E7490"/>
+    <text x="220" y="194" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">+</text>
+    <text x="200" y="222" font-family="Inter" font-size="8" font-weight="700" fill="#0E7490">During: Lakshmi can add comment + photo · §C2.3</text>
+    <text x="200" y="234" font-family="Inter" font-size="7" fill="#475569">e.g., "PCMC vendor came at 11:15 · taking measurements"</text>
+
+    <line x1="330" y1="204" x2="330" y2="244" stroke="#D4A017" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+
+    <!-- Step 6: CSAT -->
+    <circle cx="330" cy="260" r="14" fill="#15803D"/>
+    <text x="330" y="264" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">5</text>
+    <text x="352" y="254" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">1:15 PM Lakshmi rates 5★ · §C2.5</text>
+    <text x="352" y="266" font-family="Inter" font-size="7" fill="#475569">rating attributed to Priya's Booth Vol scorecard · §C2.7 + §4.11</text>
+    <text x="352" y="277" font-family="Inter" font-size="7" fill="#475569">NOT to her Mahila Aghadi role (which she also holds)</text>
+
+    <line x1="330" y1="274" x2="330" y2="314" stroke="#D4A017" stroke-width="1.5" fill="none" stroke-dasharray="3 3" marker-end="url(#ahg)"/>
+
+    <!-- Step 7: Reopen branch (9 days later) -->
+    <circle cx="330" cy="330" r="14" fill="#D97706"/>
+    <text x="330" y="334" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="800" fill="#fff">↶</text>
+    <text x="352" y="324" font-family="Inter" font-size="8" font-weight="700" fill="#D97706">If reopened within X days · §C2.4 + §C2.8</text>
+    <text x="352" y="336" font-family="Inter" font-size="7" fill="#475569">original Priya-as-Sakhi context preserved · §3.24 as-of-date</text>
+    <text x="352" y="347" font-family="Inter" font-size="7" fill="#475569">Lakshmi chooses: same Sakhi OR re-route via current hierarchy</text>
+
+    <!-- Anonymous note -->
+    <line x1="586" y1="330" x2="600" y2="330" stroke="#7C3AED" stroke-width="1.4" stroke-dasharray="3 3" fill="none"/>
+    <circle cx="620" cy="330" r="14" fill="#7C3AED"/>
+    <text x="620" y="335" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#fff">🔒</text>
+    <text x="642" y="324" font-family="Inter" font-size="8" font-weight="700" fill="#7C3AED">Anonymous tickets · §C1.6 carries</text>
+    <text x="642" y="336" font-family="Inter" font-size="7" fill="#475569">Lakshmi sees her own anon ticket</text>
+    <text x="642" y="347" font-family="Inter" font-size="7" fill="#475569">Sakhi side still hides identity</text>
+  </svg>
+
+  <div class="pagefoot"><span>§C2 Citizen My Grievances</span><span>02 &middot; The flow</span></div>
+</section>
+
+<!-- ================== SECTION 3 · MOBILE · PART 1 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 1 of 3</span><h2>All my tickets &middot; active above the fold, closed collapsed below</h2></div><div class="label">§C2.1</div></div>
+  <div class="rule"></div>
+  <p class="lede">First screen Lakshmi reaches when she taps "My Grievances" from §C0.5 home or the bottom nav. Active tickets surface first with live status pills; closed tickets collapse below for historical reference. Each row shows the ticket-ID, category icon, one-line summary, current state, last update, and the handler's name with assignment context per §C2.6.</p>
+
+  <div class="group-title">A · Tickets list · timeline detail</div>
+
+  <!-- =============== SCREEN CARD 1 · §C2.1 All tickets =============== -->
+  <div class="screen-card citizen">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#F8FAFC"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#0E7490">‹  घर</text>
+        <text x="248" y="76" text-anchor="end" font-family="Manrope" font-size="9" font-weight="700" fill="#0E7490">मराठी ▾</text>
+
+        <!-- title + count -->
+        <text x="22" y="106" font-family="Manrope" font-size="16" font-weight="800" fill="#0D2461">माझ्या तक्रारी</text>
+        <text x="22" y="122" font-family="Inter" font-size="9" fill="#475569">1 सुरू · 8 बंद · CRN NCP-PUN-WAK-08421</text>
+
+        <!-- summary KPI strip -->
+        <g transform="translate(22,134)">
+          <rect x="0" y="0" width="74" height="40" rx="6" fill="#FEF3C7" stroke="#FDE68A"/>
+          <text x="37" y="18" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#B45309">1</text>
+          <text x="37" y="32" text-anchor="middle" font-family="Inter" font-size="7" fill="#B45309">सुरू</text>
+
+          <rect x="80" y="0" width="74" height="40" rx="6" fill="#DCFCE7" stroke="#BBF7D0"/>
+          <text x="117" y="18" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#15803D">8</text>
+          <text x="117" y="32" text-anchor="middle" font-family="Inter" font-size="7" fill="#15803D">बंद · 7 ★5</text>
+
+          <rect x="160" y="0" width="74" height="40" rx="6" fill="#fff" stroke="#E2E8F0"/>
+          <text x="197" y="18" text-anchor="middle" font-family="Manrope" font-size="14" font-weight="800" fill="#0D2461">4.8</text>
+          <text x="197" y="32" text-anchor="middle" font-family="Inter" font-size="7" fill="#475569">avg CSAT</text>
+        </g>
+
+        <!-- filter chips -->
+        <g transform="translate(22,184)">
+          <rect x="0" y="0" width="38" height="20" rx="10" fill="#0D2461"/>
+          <text x="19" y="13" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="700" fill="#fff">All</text>
+          <rect x="44" y="0" width="46" height="20" rx="10" fill="#fff" stroke="#CBD5E1"/>
+          <text x="67" y="13" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="600" fill="#475569">सुरू · 1</text>
+          <rect x="94" y="0" width="50" height="20" rx="10" fill="#fff" stroke="#CBD5E1"/>
+          <text x="119" y="13" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="600" fill="#475569">बंद · 8</text>
+          <rect x="148" y="0" width="74" height="20" rx="10" fill="#fff" stroke="#CBD5E1"/>
+          <text x="185" y="13" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="600" fill="#475569">श्रेणी ▾</text>
+        </g>
+
+        <!-- active ticket · big card -->
+        <text x="22" y="226" font-family="Manrope" font-size="6.5" font-weight="800" fill="#B45309" letter-spacing="0.5">सुरू · ACTIVE · 1</text>
+
+        <rect x="14" y="234" width="252" height="80" rx="10" fill="#fff" stroke="#FDE68A" stroke-width="1.5"/>
+        <rect x="14" y="234" width="3" height="80" fill="#D97706"/>
+        <rect x="22" y="240" width="36" height="36" rx="6" fill="#FEF3C7"/>
+        <text x="40" y="262" text-anchor="middle" font-family="Manrope" font-size="18">💧</text>
+
+        <text x="64" y="252" font-family="JetBrains Mono" font-size="7.5" font-weight="700" fill="#B45309">T-5103</text>
+        <rect x="100" y="244" width="76" height="14" rx="7" fill="#FEF3C7"/>
+        <text x="138" y="254" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#B45309">IN PROGRESS</text>
+        <text x="246" y="254" text-anchor="end" font-family="Inter" font-size="6.5" fill="#94A3B8">14h ago</text>
+
+        <text x="64" y="270" font-family="Inter" font-size="10" font-weight="800" fill="#0D2461">पाण्याची टाकी फुटली</text>
+        <text x="64" y="282" font-family="Inter" font-size="7.5" fill="#475569">वाकड लेन 7 · घर 47 जवळ</text>
+
+        <text x="22" y="302" font-family="Inter" font-size="7" fill="#0D2461">📋 सखी प्रिया · <tspan font-weight="700" fill="#15803D">Booth Vol Wakad B-47</tspan> · §C2.6</text>
+        <text x="22" y="310" font-family="Inter" font-size="6.5" fill="#475569">आज 11 वा भेट देणार · ETA उद्या 1 PM निकाल</text>
+
+        <!-- closed section header -->
+        <text x="22" y="338" font-family="Manrope" font-size="6.5" font-weight="800" fill="#15803D" letter-spacing="0.5">बंद · CLOSED · 8 · सर्वाधिक नवीन</text>
+
+        <!-- closed ticket 1 -->
+        <g transform="translate(14,346)">
+          <rect x="0" y="0" width="252" height="42" rx="8" fill="#fff" stroke="#E2E8F0"/>
+          <rect x="0" y="0" width="3" height="42" fill="#15803D"/>
+          <text x="10" y="14" font-family="JetBrains Mono" font-size="6.5" font-weight="700" fill="#15803D">T-4892</text>
+          <rect x="50" y="6" width="44" height="12" rx="6" fill="#DCFCE7"/>
+          <text x="72" y="14" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#15803D">RESOLVED</text>
+          <text x="98" y="14" font-family="Inter" font-size="6.5" fill="#FBE7B0" font-weight="700">★★★★★</text>
+          <text x="240" y="14" text-anchor="end" font-family="Inter" font-size="6.5" fill="#94A3B8">5d ago</text>
+          <text x="10" y="30" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">कचरा साफसफाई · वाकड लेन 7</text>
+          <text x="10" y="40" font-family="Inter" font-size="6.5" fill="#475569">सखी प्रिया · Booth Vol · 18h मध्ये निकाल</text>
+        </g>
+
+        <!-- closed ticket 2 -->
+        <g transform="translate(14,392)">
+          <rect x="0" y="0" width="252" height="42" rx="8" fill="#fff" stroke="#E2E8F0"/>
+          <rect x="0" y="0" width="3" height="42" fill="#15803D"/>
+          <text x="10" y="14" font-family="JetBrains Mono" font-size="6.5" font-weight="700" fill="#15803D">T-4621</text>
+          <rect x="50" y="6" width="44" height="12" rx="6" fill="#DCFCE7"/>
+          <text x="72" y="14" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#15803D">RESOLVED</text>
+          <text x="98" y="14" font-family="Inter" font-size="6.5" fill="#FBE7B0" font-weight="700">★★★★★</text>
+          <text x="240" y="14" text-anchor="end" font-family="Inter" font-size="6.5" fill="#94A3B8">2 mo ago</text>
+          <text x="10" y="30" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">पेन्शन अपडेट विलंब</text>
+          <text x="10" y="40" font-family="Inter" font-size="6.5" fill="#475569">अनिल पाटील · नगरसेवक भूमिकेत · §C2.6</text>
+        </g>
+
+        <!-- closed ticket 3 -->
+        <g transform="translate(14,438)">
+          <rect x="0" y="0" width="252" height="42" rx="8" fill="#fff" stroke="#E2E8F0"/>
+          <rect x="0" y="0" width="3" height="42" fill="#D97706"/>
+          <text x="10" y="14" font-family="JetBrains Mono" font-size="6.5" font-weight="700" fill="#B45309">T-4203</text>
+          <rect x="50" y="6" width="48" height="12" rx="6" fill="#FEF3C7"/>
+          <text x="74" y="14" text-anchor="middle" font-family="Manrope" font-size="6" font-weight="800" fill="#B45309">RE-OPENED</text>
+          <text x="102" y="14" font-family="Inter" font-size="6.5" fill="#94A3B8" font-weight="700">★★★☆☆</text>
+          <text x="240" y="14" text-anchor="end" font-family="Inter" font-size="6.5" fill="#94A3B8">4 mo ago</text>
+          <text x="10" y="30" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">रस्त्याची दुरुस्ती · §C2.4 reopen</text>
+          <text x="10" y="40" font-family="Inter" font-size="6.5" fill="#D97706">पहिल्यांदा बंद · 3★ · पुन्हा उघडले · आता बंद</text>
+        </g>
+
+        <!-- expand archive hint -->
+        <rect x="14" y="484" width="252" height="22" rx="6" fill="#F1F5F9" stroke="#E2E8F0"/>
+        <text x="140" y="498" text-anchor="middle" font-family="Inter" font-size="7.5" fill="#475569">+ 5 जुने पाहा · view 5 older</text>
+
+        <!-- new grievance FAB -->
+        <rect x="14" y="514" width="252" height="40" rx="20" fill="#D4A017"/>
+        <text x="140" y="538" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#0D2461">+ नवीन तक्रार · §C1</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§C2.1 · All my tickets · active above the fold, closed collapsed below</span>
+      <h4>1 active ticket prominent · 3 recent closed with star ratings · KPI strip · filter chips · new-grievance FAB</h4>
+      <p class="body">Lakshmi's grievance history at a glance. The 3-KPI strip surfaces what she cares about: 1 active, 8 closed, 4.8 average CSAT from her own ratings — the platform shows her own engagement honestly. The active T-5103 (the water tank) gets the prominent amber-bordered card with full context: category icon, state pill, handler with assignment context per §C2.6 ("Booth Vol Wakad B-47"), ETA. The 3 most recent closed tickets follow with smaller cards — each showing the star rating she gave, the handler attribution (note T-4621 shows Anil acting as Nagar Sevak, not District Lead, per §C2.6), and the resolution time. T-4203 shows the §C2.4 reopen pattern visible — "first closed · 3★ · reopened · now closed again". The collapsed archive at bottom keeps older tickets accessible without cluttering. New-grievance FAB at the bottom for re-entry into §C1.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Tap active ticket card → §C2.2 timeline (next screen)</li>
+        <li>Tap a closed ticket → read-only timeline + CSAT view + reopen option (if within window)</li>
+        <li>Filter chips: All / Active / Closed / Category ▾ (water, sanitation, etc.)</li>
+        <li>Search (pull-down) → search by ticket-ID, vendor, category, keyword in description</li>
+        <li><em>+ नवीन तक्रार</em> → §C1.1 category picker · fresh state</li>
+        <li>Long-press a ticket → share intra-family (send T-ID to husband / neighbour with same issue)</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>If 0 tickets (first-time user) → empty-state card with friendly Marathi prompt + §C1 CTA</li>
+        <li>Anonymous tickets (§C1.6) show in this list to the originator only; identity-revealed tickets show normal flow</li>
+        <li>Reopened ticket cycling (T-4203 example) shows the reopen badge clearly; latest CSAT supersedes prior</li>
+        <li>Long-handled tickets (&gt; 30 days active) get amber "still in progress" footer prompting escalation option</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C2 Citizen My Grievances</span><span>03 &middot; Mobile · part 1a</span></div>
+</section>
+
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 1 (cont.)</span><h2>Ticket detail timeline &middot; every handler shown with their assignment context</h2></div><div class="label">§C2.2 + §C2.6 · the transparency engine</div></div>
+  <div class="rule"></div>
+
+  <!-- =============== SCREEN CARD 2 · §C2.2 Timeline =============== -->
+  <div class="screen-card citizen">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#FFFFFF"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#0E7490">‹  माझ्या तक्रारी</text>
+        <text x="248" y="76" text-anchor="end" font-family="Inter" font-size="11" fill="#0E7490">⋯</text>
+
+        <!-- ticket header -->
+        <text x="22" y="100" font-family="JetBrains Mono" font-size="9" font-weight="800" fill="#B45309">T-5103</text>
+        <rect x="60" y="92" width="76" height="14" rx="7" fill="#FEF3C7"/>
+        <text x="98" y="102" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#B45309">IN PROGRESS</text>
+        <rect x="142" y="92" width="48" height="14" rx="7" fill="#CFFAFE"/>
+        <text x="166" y="102" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="800" fill="#0E7490">पाणी</text>
+
+        <text x="22" y="124" font-family="Manrope" font-size="13" font-weight="800" fill="#0D2461">पाण्याची टाकी फुटली</text>
+        <text x="22" y="138" font-family="Inter" font-size="8" fill="#475569">वाकड लेन 7 · घर 47 जवळ · 1 फोटो · ध्वनी</text>
+
+        <!-- timeline -->
+        <text x="22" y="160" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">STATUS TIMELINE · §C2.2</text>
+
+        <g transform="translate(22,170)">
+          <!-- raised -->
+          <circle cx="8" cy="8" r="6" fill="#16A34A"/>
+          <text x="8" y="11" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#fff">✓</text>
+          <line x1="8" y1="14" x2="8" y2="40" stroke="#16A34A" stroke-width="1.5"/>
+          <text x="22" y="9" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">तक्रार नोंदवली · 7:13 PM</text>
+          <text x="22" y="20" font-family="Inter" font-size="6.5" fill="#94A3B8">तुम्ही · CRN NCP-PUN-WAK-08421</text>
+          <text x="22" y="30" font-family="Inter" font-size="6.5" fill="#475569">श्रेणी पाणी · §C1.4 preview · 5 taps</text>
+
+          <!-- routed (with §C2.6 context) -->
+          <circle cx="8" cy="48" r="6" fill="#16A34A"/>
+          <text x="8" y="51" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#fff">✓</text>
+          <line x1="8" y1="54" x2="8" y2="92" stroke="#16A34A" stroke-width="1.5"/>
+          <text x="22" y="49" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">रूट केले · 7:13:08 PM · 8s मध्ये</text>
+          <text x="22" y="60" font-family="Inter" font-size="7" font-weight="700" fill="#0E7490">→ सखी प्रिया · <tspan font-weight="700" fill="#15803D">Booth Vol Wakad B-47</tspan></text>
+          <text x="22" y="70" font-family="Inter" font-size="6.5" fill="#7C3AED">§C2.6 · "as Booth Vol" (तिची दुसरी भूमिका Mahila Aghadi नाही)</text>
+          <text x="22" y="80" font-family="Inter" font-size="6.5" fill="#475569">§3.5 + §C1.9 routing decision · पाणी श्रेणी match</text>
+
+          <!-- acknowledged -->
+          <circle cx="8" cy="100" r="6" fill="#16A34A"/>
+          <text x="8" y="103" text-anchor="middle" font-family="Manrope" font-size="7" font-weight="800" fill="#fff">✓</text>
+          <line x1="8" y1="106" x2="8" y2="148" stroke="#16A34A" stroke-width="1.5"/>
+          <text x="22" y="101" font-family="Inter" font-size="8" font-weight="700" fill="#0D2461">स्वीकारले · 7:42 AM · आज सकाळी</text>
+          <text x="22" y="112" font-family="Inter" font-size="6.5" fill="#475569">सखी प्रिया तिच्या §3.6 queue मधून · §3.7 acknowledge</text>
+          <rect x="22" y="118" width="220" height="22" rx="6" fill="#F0FDF4" stroke="#BBF7D0"/>
+          <text x="30" y="132" font-family="Inter" font-size="7" fill="#15803D">"11 वा भेट देणार PCMC वेंडरसह"</text>
+
+          <!-- in progress (current) -->
+          <circle cx="8" cy="156" r="7" fill="#D97706"/>
+          <circle cx="8" cy="156" r="3" fill="#fff"/>
+          <line x1="8" y1="163" x2="8" y2="216" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="2 2"/>
+          <text x="22" y="158" font-family="Inter" font-size="8.5" font-weight="800" fill="#B45309">सुरू · आता · 11:14 AM</text>
+          <text x="22" y="170" font-family="Inter" font-size="6.5" fill="#475569">सखी सध्या तिथे आहे · §3.7 in progress</text>
+          <rect x="22" y="178" width="220" height="30" rx="6" fill="#F0FDF4" stroke="#BBF7D0"/>
+          <text x="30" y="190" font-family="Inter" font-size="7" fill="#15803D">"वेंडर आला · पाण्याचा पाइप तपासत आहे"</text>
+          <text x="30" y="200" font-family="Inter" font-size="6" fill="#15803D">— 6 मिनिटांपूर्वी · 1 फोटो जोडला</text>
+
+          <!-- pending: resolved + closed -->
+          <circle cx="8" cy="224" r="6" fill="#fff" stroke="#CBD5E1" stroke-width="1.5"/>
+          <text x="22" y="227" font-family="Inter" font-size="8" fill="#94A3B8">निकाल · Resolved</text>
+
+          <line x1="8" y1="230" x2="8" y2="252" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="2 2"/>
+          <circle cx="8" cy="260" r="6" fill="#fff" stroke="#CBD5E1" stroke-width="1.5"/>
+          <text x="22" y="263" font-family="Inter" font-size="8" fill="#94A3B8">बंद · Closed (after CSAT)</text>
+        </g>
+
+        <!-- handler card -->
+        <rect x="14" y="468" width="252" height="60" rx="10" fill="#fff" stroke="#E2E8F0"/>
+        <circle cx="38" cy="498" r="14" fill="#16A34A"/>
+        <text x="38" y="503" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#fff">P</text>
+        <text x="60" y="486" font-family="Inter" font-size="10" font-weight="800" fill="#0D2461">सखी प्रिया</text>
+        <text x="60" y="498" font-family="Inter" font-size="7" fill="#15803D">Booth Vol · वाकड वार्ड 47</text>
+        <text x="60" y="508" font-family="Inter" font-size="6.5" fill="#475569">📞 कॉल करा (NCP मास्क) · §1.21 connect option</text>
+        <text x="60" y="518" font-family="Inter" font-size="6.5" fill="#7C3AED">§C3 मधून तिचा प्रोफाइल पाहा</text>
+
+        <!-- add comment / photo -->
+        <rect x="14" y="540" width="252" height="18" rx="9" fill="#fff" stroke="#0E7490"/>
+        <text x="140" y="552" text-anchor="middle" font-family="Manrope" font-size="8" font-weight="800" fill="#0E7490">+ टिप्पणी / फोटो जोडा · §C2.3</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§C2.2 · Ticket timeline &nbsp;+&nbsp; §C2.6 · Handler assignment context</span>
+      <h4>Full lifecycle timeline · each step with handler-context · current state highlighted · handler card + add-comment CTA</h4>
+      <p class="body">The screen that proves the §C1 promise. The 6-state timeline shows every transition with timestamp and handler-context per §C2.6 — the "Routed" step doesn't just say "Priya"; it says "Priya as Booth Vol Wakad B-47" with the explicit clarification that this is her Booth Vol assignment (not her other Mahila Aghadi role) — important for §C2.7 CSAT attribution later. The acknowledged step includes Sakhi's citizen-facing note in green ("11 वा भेट देणार · with PCMC vendor"). The current state (In Progress) pulses amber; the most recent note shows Sakhi's update from 6 minutes ago with a photo attached. Below the timeline, the handler card surfaces Sakhi's contact (platform-masked call, link to her §C3 profile) and the §C2.3 add-comment CTA in teal.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Tap a timeline event → expand to full detail (who, when, internal notes if Sakhi-side, photos, audit row)</li>
+        <li>Tap a citizen-facing note → full text + photo gallery if attached</li>
+        <li>Tap Sakhi's name in timeline → §C3 profile view (read-only, includes scope + recent CSAT)</li>
+        <li>Tap 📞 → platform-masked call (citizen sees NCP-line, Sakhi sees NCP-line — no personal numbers exchanged)</li>
+        <li><em>+ टिप्पणी / फोटो जोडा</em> → §C2.3 add-comment flow (next screen)</li>
+        <li>Pull-to-refresh re-fetches timeline; new events animate in</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>Acting handler step (e.g., Sakhi on leave, Anita covers) → shows "Acting Anita for Priya on leave · §5.24" with both names in audit</li>
+        <li>Escalation step (if SLA breaches) → red transition with "Auto-escalated to Sunita as Block Lead · §3.10"</li>
+        <li>Reassignment by Lead (§3.11) → "Reassigned from Priya to Sandeep by Sunita Block Lead · reason: Priya overload"</li>
+        <li>Citizen-facing vs internal notes (§3.8): citizen sees only the citizen-facing stream here; internal notes hidden from §C2 by design</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C2 Citizen My Grievances</span><span>04 &middot; Mobile · part 1b</span></div>
+</section>
+
+<!-- ================== SECTION 3 · MOBILE · PART 2 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 2 of 3</span><h2>Add comment / photo to open ticket &middot; keep Sakhi in the loop</h2></div><div class="label">§C2.3</div></div>
+  <div class="rule"></div>
+  <p class="lede">Sometimes Lakshmi remembers a detail after submission — "the meter is on the left wall" or "the vendor came but didn't bring the right tool". Add-comment lets her append to the open ticket without raising a new one. Updates appear in Sakhi's §3.6 queue as new activity on T-5103 and in the §C2.2 timeline as additional citizen events.</p>
+
+  <div class="group-title">B · Add comment · CSAT rating</div>
+
+  <!-- =============== SCREEN CARD 3 · §C2.3 Add comment =============== -->
+  <div class="screen-card citizen">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#F8FAFC"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#0E7490">✕  रद्द</text>
+        <text x="248" y="76" text-anchor="end" font-family="Manrope" font-size="9" font-weight="700" fill="#0E7490">मराठी ▾</text>
+
+        <!-- ticket header recap -->
+        <rect x="14" y="92" width="252" height="42" rx="10" fill="#FEF3C7" stroke="#FDE68A"/>
+        <text x="22" y="106" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#B45309">T-5103 · IN PROGRESS</text>
+        <text x="22" y="120" font-family="Inter" font-size="9" font-weight="700" fill="#0D2461">पाण्याची टाकी फुटली</text>
+        <text x="22" y="130" font-family="Inter" font-size="6.5" fill="#475569">सखी प्रिया हाताळत आहे · 6 मि पूर्वी अपडेट</text>
+
+        <!-- title -->
+        <text x="22" y="156" font-family="Manrope" font-size="14" font-weight="800" fill="#0D2461">टिप्पणी जोडा</text>
+        <text x="22" y="170" font-family="Inter" font-size="9" fill="#475569">सखी प्रियाला नवीन माहिती द्या · §C2.3</text>
+
+        <!-- existing thread (compact) -->
+        <text x="22" y="190" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">मागील संवाद · CONVERSATION</text>
+
+        <g transform="translate(14,198)">
+          <!-- citizen message 1 (self) -->
+          <rect x="20" y="0" width="232" height="32" rx="8" fill="#CFFAFE"/>
+          <text x="28" y="14" font-family="Inter" font-size="7.5" fill="#0D2461">"पाण्याची टाकी 2 दिवसांपासून तुटली आहे.</text>
+          <text x="28" y="24" font-family="Inter" font-size="7.5" fill="#0D2461">8 घरांना पाणी नाही."</text>
+          <text x="244" y="14" text-anchor="end" font-family="Inter" font-size="6" fill="#0E7490">तुम्ही · 7:13 PM</text>
+
+          <!-- sakhi message 1 -->
+          <rect x="0" y="38" width="232" height="32" rx="8" fill="#fff" stroke="#E2E8F0"/>
+          <text x="8" y="52" font-family="Inter" font-size="7.5" fill="#0D2461">"11 वा भेट देणार PCMC वेंडरसह.</text>
+          <text x="8" y="62" font-family="Inter" font-size="7.5" fill="#0D2461">पाण्याच्या जुळवणीची व्यवस्था सुरू."</text>
+          <text x="8" y="34" font-family="Inter" font-size="6" fill="#15803D" font-weight="700">सखी प्रिया · 7:42 AM</text>
+
+          <!-- sakhi message 2 with photo -->
+          <rect x="0" y="76" width="232" height="46" rx="8" fill="#fff" stroke="#E2E8F0"/>
+          <text x="8" y="90" font-family="Inter" font-size="6" font-weight="700" fill="#15803D">सखी प्रिया · 11:14 AM · 1 फोटो</text>
+          <rect x="8" y="94" width="36" height="22" rx="4" fill="#94A3B8"/>
+          <text x="26" y="108" text-anchor="middle" font-family="Manrope" font-size="10" fill="#fff">📷</text>
+          <text x="52" y="105" font-family="Inter" font-size="7.5" fill="#0D2461">"वेंडर आला · पाइप तपासत आहे"</text>
+          <text x="52" y="116" font-family="Inter" font-size="6" fill="#475569">— 6 मिनिटांपूर्वी</text>
+        </g>
+
+        <!-- new comment composer -->
+        <text x="22" y="346" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">नवीन टिप्पणी · NEW COMMENT</text>
+
+        <rect x="14" y="354" width="252" height="68" rx="10" fill="#fff" stroke="#0E7490" stroke-width="1.5"/>
+        <text x="22" y="370" font-family="Inter" font-size="9" fill="#1F2937">"मीटर डाव्या भिंतीवर आहे ·</text>
+        <text x="22" y="382" font-family="Inter" font-size="9" fill="#1F2937">वेंडरला सांगा. कुटुंब घरी आहे."</text>
+        <text x="22" y="392" font-family="Inter" font-size="6.5" font-style="italic" fill="#B58610">→ "Meter is on left wall · tell vendor. Family at home."</text>
+
+        <!-- attach row -->
+        <g transform="translate(14,432)">
+          <rect x="0" y="0" width="60" height="36" rx="6" fill="#fff" stroke="#CBD5E1"/>
+          <text x="30" y="18" text-anchor="middle" font-family="Manrope" font-size="13" fill="#0E7490">📷</text>
+          <text x="30" y="30" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="700" fill="#475569">फोटो</text>
+
+          <rect x="64" y="0" width="60" height="36" rx="6" fill="#fff" stroke="#CBD5E1"/>
+          <text x="94" y="18" text-anchor="middle" font-family="Manrope" font-size="13" fill="#0E7490">🎙</text>
+          <text x="94" y="30" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="700" fill="#475569">ध्वनी</text>
+
+          <rect x="128" y="0" width="60" height="36" rx="6" fill="#fff" stroke="#CBD5E1"/>
+          <text x="158" y="18" text-anchor="middle" font-family="Manrope" font-size="13" fill="#0E7490">📍</text>
+          <text x="158" y="30" text-anchor="middle" font-family="Manrope" font-size="6.5" font-weight="700" fill="#475569">स्थान</text>
+        </g>
+
+        <!-- auto-translate note -->
+        <rect x="14" y="478" width="252" height="34" rx="8" fill="#FFF5DC" stroke="#FBE7B0"/>
+        <text x="22" y="492" font-family="Manrope" font-size="6.5" font-weight="800" fill="#B58610" letter-spacing="0.5">🌐 स्वयंभाषांतर</text>
+        <text x="22" y="504" font-family="Inter" font-size="7" fill="#0D2461">सखी मराठीत वाचेल · ब्लॉक लीड इंग्रजीत · §C1.3 pattern</text>
+
+        <!-- send CTA -->
+        <rect x="14" y="520" width="120" height="34" rx="17" fill="#fff" stroke="#CBD5E1"/>
+        <text x="74" y="540" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="700" fill="#475569">रद्द · Cancel</text>
+
+        <rect x="140" y="520" width="126" height="34" rx="17" fill="#0E7490"/>
+        <text x="203" y="540" text-anchor="middle" font-family="Manrope" font-size="9.5" font-weight="800" fill="#fff">पाठवा · Send ↑</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§C2.3 · Add comment / photo · keep the conversation going</span>
+      <h4>Previous conversation visible · new comment composer with photo / voice / location attach · auto-translate inline</h4>
+      <p class="body">A familiar chat-style composer that surfaces both Sakhi's recent activity (so Lakshmi doesn't repeat what Sakhi already noted) and a 3-attach row for new photo / voice / location. The auto-translate footer reminds Lakshmi her Marathi will reach Sakhi in Marathi but Block Lead Sunita (who reviews in English) will see the EN translation per §C1.3 pattern. Comments append to the §3.8 citizen-facing note stream on Sakhi's side; Sakhi gets a push notification within seconds; the §C2.2 timeline updates with the new event.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Tap a previous message → expand if truncated; show full photo if attached</li>
+        <li>Photo / voice / location attach → standard capture flow (same as §C1.2)</li>
+        <li>Text field type → auto-translate preview updates live below in italic</li>
+        <li><em>Send</em> → comment lands in Sakhi's queue + §C2.2 timeline · push to Sakhi · success toast</li>
+        <li>Long-press own comment within 5 min → edit / delete (audit-trail preserved per §3.8)</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>If ticket is closed → composer disabled with explainer "टिप्पणी बंद · पुन्हा उघडा" linking to §C2.4 reopen</li>
+        <li>If Sakhi is on leave (Acting handler) → composer warns "Acting Anita will see this · Sakhi back Tuesday"</li>
+        <li>Offline composer → comment queues locally; syncs on reconnect; "pending sync" pill on timeline event</li>
+        <li>Rate-limit (max 5 comments / hour per ticket) → soft cool-off prevents spam-loops</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C2 Citizen My Grievances</span><span>05 &middot; Mobile · part 2a</span></div>
+</section>
+
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 2 (cont.)</span><h2>CSAT rating &middot; attributed to the specific assignment, not the person broadly</h2></div><div class="label">§C2.5 + §C2.7</div></div>
+  <div class="rule"></div>
+
+  <!-- =============== SCREEN CARD 4 · §C2.5 + §C2.7 CSAT =============== -->
+  <div class="screen-card citizen">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="url(#greenG)"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#FBE7B0">‹  T-5103</text>
+
+        <!-- celebratory check -->
+        <circle cx="140" cy="120" r="32" fill="rgba(212,160,23,0.18)" stroke="#FBE7B0" stroke-width="2"/>
+        <text x="140" y="134" text-anchor="middle" font-family="Manrope" font-size="28" font-weight="800" fill="#FBE7B0">✓</text>
+
+        <text x="140" y="174" text-anchor="middle" font-family="Manrope" font-size="16" font-weight="800" fill="#fff">तक्रार निकाली निघाली</text>
+        <text x="140" y="188" text-anchor="middle" font-family="Manrope" font-size="10" font-weight="600" fill="#FBE7B0">Resolved · 1:08 PM · 18h मध्ये</text>
+
+        <!-- proof photo from Sakhi -->
+        <rect x="14" y="204" width="252" height="60" rx="10" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.3)"/>
+        <rect x="22" y="212" width="44" height="44" rx="6" fill="#94A3B8"/>
+        <text x="44" y="240" text-anchor="middle" font-family="Manrope" font-size="14" fill="#fff">📷</text>
+        <text x="72" y="224" font-family="Inter" font-size="8" font-weight="800" fill="#fff">सखी प्रियाचा पुरावा फोटो</text>
+        <text x="72" y="236" font-family="Inter" font-size="7" fill="#FBE7B0">नवीन टाकी बसवली · 1:05 PM</text>
+        <text x="72" y="248" font-family="Inter" font-size="6.5" fill="#cdd6f4">"तपासा आणि CSAT द्या · 8 घरांचे पाणी सुरू"</text>
+
+        <!-- CSAT rating · the hero -->
+        <text x="140" y="288" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#fff">सखीच्या कामाला रेटिंग द्या</text>
+        <text x="140" y="302" text-anchor="middle" font-family="Inter" font-size="8" fill="#FBE7B0">तुमचे रेटिंग सखीच्या स्कोरकार्डात जाईल</text>
+
+        <!-- big stars row -->
+        <g transform="translate(40,318)">
+          <text x="0" y="32" font-family="Manrope" font-size="36" fill="#FBE7B0">★</text>
+          <text x="42" y="32" font-family="Manrope" font-size="36" fill="#FBE7B0">★</text>
+          <text x="84" y="32" font-family="Manrope" font-size="36" fill="#FBE7B0">★</text>
+          <text x="126" y="32" font-family="Manrope" font-size="36" fill="#FBE7B0">★</text>
+          <text x="168" y="32" font-family="Manrope" font-size="36" fill="#FBE7B0">★</text>
+        </g>
+        <text x="140" y="378" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#fff">5 / 5 · उत्तम</text>
+
+        <!-- §C2.7 attribution note · the differentiator -->
+        <rect x="14" y="394" width="252" height="58" rx="10" fill="rgba(255,255,255,0.12)" stroke="#FBE7B0"/>
+        <text x="22" y="408" font-family="Manrope" font-size="6.5" font-weight="800" fill="#FBE7B0" letter-spacing="0.5">📋 §C2.7 · ATTRIBUTION HONEST</text>
+        <text x="22" y="422" font-family="Inter" font-size="8" font-weight="700" fill="#fff">हे रेटिंग सखीच्या <span style="font-weight:800;">Booth Vol Wakad B-47</span> भूमिकेला जाईल</text>
+        <text x="22" y="432" font-family="Inter" font-size="7" fill="#FBE7B0">— तिच्या Mahila Aghadi भूमिकेला नाही</text>
+        <text x="22" y="444" font-family="Inter" font-size="6.5" fill="#cdd6f4">तिच्या प्रामाणिक performance review साठी · §4.11 scorecard</text>
+
+        <!-- optional feedback -->
+        <text x="22" y="468" font-family="Manrope" font-size="6.5" font-weight="800" fill="#FBE7B0" letter-spacing="0.5">अधिक प्रतिसाद · OPTIONAL FEEDBACK</text>
+        <rect x="14" y="476" width="252" height="32" rx="8" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.2)"/>
+        <text x="22" y="490" font-family="Inter" font-size="8" fill="#fff">"वेगवान आणि नम्र · आभार सखी प्रिया"</text>
+        <text x="22" y="500" font-family="Inter" font-size="6.5" fill="#cdd6f4">25 चे 200 अक्षर · §4.11 मध्ये दिसेल (तुमचे नाव नाही)</text>
+
+        <!-- submit CSAT -->
+        <rect x="14" y="516" width="252" height="40" rx="20" fill="#D4A017"/>
+        <text x="140" y="540" text-anchor="middle" font-family="Manrope" font-size="11" font-weight="800" fill="#0D2461">5★ पाठवा · Submit rating</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§C2.5 · CSAT rating &nbsp;+&nbsp; §C2.7 · Per-assignment attribution honesty</span>
+      <h4>Celebratory resolution screen · big star rating · explicit attribution note showing which scorecard line</h4>
+      <p class="body">The screen Lakshmi reaches at 1:15 PM after the SMS arrives. The hero green band creates emotional confirmation. Sakhi's proof photo card surfaces the evidence Sakhi uploaded. The 5-star rating row is the primary action — large stars, one-tap selection, immediate visual feedback. Below: the §C2.7 attribution honesty note explicitly tells Lakshmi <em>which scorecard line</em> the rating will affect ("Booth Vol Wakad B-47, not her Mahila Aghadi role"). This is the differentiator from generic CSAT systems — citizens see how their feedback maps to the right line in the worker's performance record. Optional feedback text below for nuance; visible to Sakhi's manager in §4.11 but citizen name hidden by default. Submit fires the rating to §4.11 in real time.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Tap stars (1-5) → big stars fill gold; subtitle updates ("Good · 4★" / "Excellent · 5★")</li>
+        <li>Optional feedback expands the textarea on focus; 200-char limit; auto-translate to EN for Lead-side review</li>
+        <li>Tap attribution note → expand for full explainer of §C2.7 honest attribution + link to §4.11</li>
+        <li><em>Submit rating</em> → optimistic UI; success toast; ticket closes; appears in §C2.1 closed list with star count</li>
+        <li>Skip rating option (small text link at bottom) → ticket still closes; "rate later" prompt available from §C2.2 timeline</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>Low rating (1-2★) → soft modal "anything we can fix?" with reopen suggestion (§C2.4) before final submit</li>
+        <li>If handler changed mid-ticket (e.g., reassignment) → CSAT splits across both handlers' relevant assignments proportionally</li>
+        <li>Acting handler (e.g., Anita covered Priya's leave for half the ticket) → both get partial CSAT attribution with audit explanation</li>
+        <li>Anonymous ticket CSAT (§C1.6) → rating still attributes correctly but citizen name remains hidden in §4.11</li>
+        <li>Withdraw rating within 24h → allowed once; audit-logged; doesn't subtract from worker scorecard (preserves trust)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C2 Citizen My Grievances</span><span>06 &middot; Mobile · part 2b</span></div>
+</section>
+
+<!-- ================== SECTION 3 · MOBILE · PART 3 ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 3 · Mobile · part 3 of 3</span><h2>Reopen flow &middot; preserves original assignment context, lets citizen pick route</h2></div><div class="label">§C2.4 + §C2.8</div></div>
+  <div class="rule"></div>
+  <p class="lede">Nine days after T-5103 was closed with a 5-star rating, the new water tank is leaking again. Lakshmi opens her §C2.1 list, taps the (still-recent) T-5103 card, sees a yellow "पुन्हा उघडा · Reopen" CTA because she's still within the configurable reopen window (30 days for water category). Tapping it: reason picker, original-assignment-context preserved, choice of route — same Sakhi Priya (still active as Booth Vol) OR re-route via current hierarchy if she's on leave.</p>
+
+  <div class="group-title">C · Reopen with context preservation</div>
+
+  <!-- =============== SCREEN CARD 5 · §C2.4 + §C2.8 Reopen =============== -->
+  <div class="screen-card citizen">
+    <div class="phone">
+      <svg viewBox="0 0 280 580" width="100%" preserveAspectRatio="xMidYMid meet" style="filter:url(#phoneShadow);">
+        <rect x="0" y="0" width="280" height="580" rx="36" fill="#0B1220"/>
+        <rect x="8" y="8" width="264" height="564" rx="30" fill="#F8FAFC"/>
+        <rect x="90" y="18" width="100" height="24" rx="12" fill="#0B1220"/>
+        <use href="#statusbar"/>
+
+        <text x="22" y="76" font-family="Manrope" font-size="11" font-weight="700" fill="#0E7490">‹  T-5103</text>
+
+        <!-- closed ticket recap -->
+        <rect x="14" y="92" width="252" height="56" rx="10" fill="#fff" stroke="#BBF7D0"/>
+        <rect x="14" y="92" width="3" height="56" fill="#15803D"/>
+        <text x="22" y="106" font-family="JetBrains Mono" font-size="7" font-weight="700" fill="#15803D">T-5103 · CLOSED 9d ago</text>
+        <text x="22" y="120" font-family="Inter" font-size="9.5" font-weight="800" fill="#0D2461">पाण्याची टाकी फुटली · पुन्हा</text>
+        <text x="22" y="132" font-family="Inter" font-size="6.5" fill="#475569">मूळ निकाल: नवीन टाकी · सखी प्रिया · 5★</text>
+        <text x="22" y="142" font-family="Inter" font-size="6.5" fill="#94A3B8">पुन्हा उघडण्याची मुदत: 21 दिवस उरले · §3.16</text>
+
+        <!-- title -->
+        <text x="22" y="170" font-family="Manrope" font-size="14" font-weight="800" fill="#0D2461">तक्रार पुन्हा उघडा</text>
+        <text x="22" y="184" font-family="Inter" font-size="9" fill="#475569">मूळ context जतन केला जाईल · §C2.8</text>
+
+        <!-- reason -->
+        <text x="22" y="206" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">कारण · REASON</text>
+
+        <g transform="translate(14,214)">
+          <rect x="0" y="0" width="252" height="22" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5"/>
+          <circle cx="14" cy="11" r="6" fill="#DC2626"/>
+          <circle cx="14" cy="11" r="2.5" fill="#fff"/>
+          <text x="28" y="14" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">नवीन टाकी पुन्हा गळते</text>
+
+          <rect x="0" y="26" width="252" height="22" rx="6" fill="#fff" stroke="#E2E8F0"/>
+          <circle cx="14" cy="37" r="6" fill="#fff" stroke="#CBD5E1"/>
+          <text x="28" y="40" font-family="Inter" font-size="8.5" fill="#475569">वेगळी समस्या आली</text>
+
+          <rect x="0" y="52" width="252" height="22" rx="6" fill="#fff" stroke="#E2E8F0"/>
+          <circle cx="14" cy="63" r="6" fill="#fff" stroke="#CBD5E1"/>
+          <text x="28" y="66" font-family="Inter" font-size="8.5" fill="#475569">पूर्ण निकाल मिळाला नव्हता</text>
+
+          <rect x="0" y="78" width="252" height="22" rx="6" fill="#fff" stroke="#E2E8F0"/>
+          <circle cx="14" cy="89" r="6" fill="#fff" stroke="#CBD5E1"/>
+          <text x="28" y="92" font-family="Inter" font-size="8.5" fill="#475569">इतर (तपशील)</text>
+        </g>
+
+        <!-- §C2.8 original context preserved -->
+        <text x="22" y="334" font-family="Manrope" font-size="6.5" font-weight="800" fill="#7C3AED" letter-spacing="0.5">📋 मूळ HANDLER CONTEXT · §C2.8</text>
+
+        <rect x="14" y="342" width="252" height="44" rx="10" fill="#EDE9FE" stroke="#DDD6FE"/>
+        <text x="22" y="356" font-family="Inter" font-size="7.5" font-weight="700" fill="#7C3AED">मूळ हाताळणी: सखी प्रिया</text>
+        <text x="22" y="368" font-family="Inter" font-size="7" fill="#0D2461">Booth Vol · Wakad B-47 · 22 May 7:13 PM ते 23 May 1:08 PM</text>
+        <text x="22" y="378" font-family="Inter" font-size="6.5" fill="#7C3AED">§3.24 as-of-date · ती सध्या त्याच भूमिकेत आहे</text>
+
+        <!-- route choice (§C2.8) -->
+        <text x="22" y="402" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">कुठे पाठवायचे · ROUTE TO</text>
+
+        <g transform="translate(14,410)">
+          <rect x="0" y="0" width="252" height="32" rx="8" fill="#CFFAFE" stroke="#0E7490" stroke-width="1.5"/>
+          <circle cx="14" cy="16" r="6" fill="#0E7490"/>
+          <circle cx="14" cy="16" r="2.5" fill="#fff"/>
+          <text x="28" y="14" font-family="Inter" font-size="8.5" font-weight="800" fill="#0D2461">त्याच सखी प्रियाला · same handler</text>
+          <text x="28" y="24" font-family="Inter" font-size="6.5" fill="#0E7490">तीच Booth Vol भूमिका · सक्रिय · context match</text>
+
+          <rect x="0" y="36" width="252" height="32" rx="8" fill="#fff" stroke="#E2E8F0"/>
+          <circle cx="14" cy="52" r="6" fill="#fff" stroke="#CBD5E1"/>
+          <text x="28" y="50" font-family="Inter" font-size="8.5" font-weight="700" fill="#0D2461">सध्याच्या वार्ड सखीला नवीन</text>
+          <text x="28" y="60" font-family="Inter" font-size="6.5" fill="#475569">re-route via §2.17 current routing rules</text>
+        </g>
+
+        <!-- new note for reopen -->
+        <text x="22" y="492" font-family="Manrope" font-size="6.5" font-weight="800" fill="#475569" letter-spacing="0.5">अधिक तपशील · DETAILS</text>
+        <rect x="14" y="500" width="252" height="14" rx="7" fill="#fff" stroke="#CBD5E1"/>
+        <text x="22" y="510" font-family="Inter" font-size="7" fill="#475569">नवीन टाकी हलणारी · पाणी पुन्हा कमी</text>
+
+        <!-- submit -->
+        <rect x="14" y="520" width="120" height="36" rx="18" fill="#fff" stroke="#CBD5E1"/>
+        <text x="74" y="542" text-anchor="middle" font-family="Manrope" font-size="9" font-weight="700" fill="#475569">रद्द · Cancel</text>
+
+        <rect x="140" y="520" width="126" height="36" rx="18" fill="#D97706"/>
+        <text x="203" y="542" text-anchor="middle" font-family="Manrope" font-size="9.5" font-weight="800" fill="#fff">पुन्हा उघडा · Reopen ↶</text>
+
+        <rect x="90" y="563" width="100" height="3" rx="1.5" fill="#94A3B8" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="desc">
+      <span class="cap">§C2.4 · Reopen flow &nbsp;+&nbsp; §C2.8 · Preserves original assignment context</span>
+      <h4>Reason picker · original context preserved in purple · choose same handler OR re-route · audit-stamped</h4>
+      <p class="body">The §C2.4 + §C2.8 combo screen. The top recap card confirms T-5103's prior resolution (Sakhi · 5★ · 9 days ago) and the remaining reopen window (21 days). Reason picker forces explicit categorisation — "new tank leaks again" pre-selected because the system inferred from category history. The purple §C2.8 panel surfaces the preserved original-handler context — Sakhi as Booth Vol on the original dates per §3.24 as-of-date replay. The route choice gives Lakshmi agency: same Sakhi (recommended, default-selected) OR re-route via current §2.17 hierarchy rules (useful if Sakhi is on leave or has moved units). Either way, the reopened thread carries the audit trail back to the original handling — Sakhi can review her own past notes; the §4.11 scorecard reflects the reopen without erasing the original 5★ rating.</p>
+      <div class="label">Interactions</div>
+      <ul>
+        <li>Reason picker reveals reopen-specific guidance per category (e.g., water: "describe what's leaking again")</li>
+        <li>Tap original-context card → opens the original §C2.2 timeline read-only for reference</li>
+        <li>Same-handler vs re-route toggle → updates downstream § routing predicate; explainer shows which Sakhi each path picks</li>
+        <li>Details field → Marathi text/voice; auto-translate to EN (same as §C1.3 / §C2.3)</li>
+        <li><em>Reopen</em> → opens ticket; lands in chosen handler's queue with "REOPENED · was T-5103" badge; audit-row preserves both phases</li>
+      </ul>
+      <div class="label">Edge cases</div>
+      <ul>
+        <li>If reopen window expired → CTA disabled with explainer "मुदत संपली · नवीन तक्रार नोंदवा" linking to §C1</li>
+        <li>If original Sakhi no longer in role (moved units, on long leave, deactivated) → same-handler option greyed; re-route only with explainer</li>
+        <li>Reopen counts cap: max 2 reopens per ticket; 3rd reopen forces new ticket with cross-reference</li>
+        <li>If reopen reason is "wrong resolution" → flagged for Compliance review of original Sakhi's resolution (rare; §9.8 audit)</li>
+        <li>CSAT impact: 5★ on original phase preserved; reopen gets its own CSAT loop on subsequent resolution per §C2.7</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C2 Citizen My Grievances</span><span>07 &middot; Mobile · part 3</span></div>
+</section>
+
+<!-- ================== SECTION 5 · CAPABILITY CATALOG ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 5</span><h2>Capability catalog</h2></div><div class="label">All 8 §C2 capabilities</div></div>
+  <div class="rule"></div>
+  <p class="lede">Every §C2 capability mapped to its screen. Eight capabilities cover the tracking surface — list, timeline, comment, reopen, CSAT — with three differentiating spine-aware capabilities (handler-context, per-assignment CSAT attribution, reopen context preservation) that distinguish §C2 from a generic tracking tool.</p>
+
+  <h3 style="margin-top:8pt;">Core tracking · C2.1 – C2.5</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:5%;">#</th><th style="width:22%;">Capability</th><th>Detail</th><th style="width:22%;">Screen in this file</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">C2.1</td><td><strong>All my tickets</strong></td><td>Active above the fold + closed collapsed below · status pills · KPI strip · filter chips · search · new-grievance FAB.</td><td>S3 · Part 1a · tickets list</td></tr>
+      <tr><td class="mono">C2.2</td><td><strong>Ticket detail · timeline</strong></td><td>Full 6-state lifecycle: Received → Routed → Acknowledged → In Progress → Resolved → Closed. Each transition timestamped + handler-stamped.</td><td>S3 · Part 1b · timeline screen</td></tr>
+      <tr><td class="mono">C2.3</td><td><strong>Add comment / photo</strong></td><td>Update open ticket with new info · photo + voice + location attach · auto-translate per §C1.3 · conversation thread visible.</td><td>S3 · Part 2a · comment composer</td></tr>
+      <tr><td class="mono">C2.4</td><td><strong>Reopen flow</strong></td><td>Within X days (per-category config in §9 · default 30 for water) · reason picker · §3.16 reopen pattern · audit-preserved.</td><td>S3 · Part 3 · reopen flow</td></tr>
+      <tr><td class="mono">C2.5</td><td><strong>CSAT rating</strong></td><td>1-tap 5-star + optional feedback · feeds §4.11 worker scorecard within seconds · skip option preserves ticket.</td><td>S3 · Part 2b · CSAT screen</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">Spine-aware differentiators · C2.6 – C2.8</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:5%;">#</th><th style="width:22%;">Capability</th><th>Detail</th><th style="width:22%;">Screen in this file</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">C2.6</td><td><strong>Timeline shows handler's assignment context</strong></td><td>Every timeline event renders the handler with assignment context — "Priya as Sakhi · Wakad B-47", "Sunita as Acting Block Lead". Reads §3.22 multi-assignment handler context.</td><td>S3 · Part 1b · timeline events with context</td></tr>
+      <tr><td class="mono">C2.7</td><td><strong>CSAT attributed to specific assignment</strong></td><td>Rating attaches to the assignment under which the handler operated · honest performance signal · separate scorecard lines per role.</td><td>S3 · Part 2b · §C2.7 attribution note panel</td></tr>
+      <tr><td class="mono">C2.8</td><td><strong>Reopen preserves original assignment context</strong></td><td>Reopened ticket carries original handler context per §3.24 as-of-date · citizen can route to same assignment OR re-route via current hierarchy.</td><td>S3 · Part 3 · purple context-preserved panel</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note" style="margin-top:14pt;"><strong>The §C2.6/§C2.7/§C2.8 trio is the spine-aware backbone.</strong> Without these three capabilities, §C2 would be a generic ticket-tracker — useful but undifferentiated. With them, §C2 becomes the surface that proves the platform's structural integrity to the citizen: the timeline shows <em>who</em> with their assignment context (not just a name); the CSAT lands in the <em>right scorecard line</em> (not a generic worker bucket); reopens <em>preserve history</em> while giving citizen agency over re-routing. Together they turn a tracking surface into a transparency engine that makes the spine legible to people who have never heard the word "assignment".</div>
+
+  <div class="pagefoot"><span>§C2 Citizen My Grievances</span><span>08 &middot; Capability catalog</span></div>
+</section>
+
+<!-- ================== SECTION 6 · PERMISSION MATRIX ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 6</span><h2>Permission matrix</h2></div><div class="label">Persona × §C2 action</div></div>
+  <div class="rule"></div>
+  <p class="lede">Citizens own all §C2 actions on their own tickets. Workers see the same tickets from §3 side (separate Leader-app surfaces, same data). Lead supervises sub-tree §3.12 escalation views. Top Leader configures reopen windows + CSAT policy via §9. Compliance reviews CSAT anomalies.</p>
+
+  <h3 style="margin-top:8pt;">Citizen-side tracking actions</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:30%;">Action</th><th class="center" style="width:13%;">Citizen</th><th class="center" style="width:13%;">Sakhi (handler)</th><th class="center" style="width:13%;">Lead</th><th class="center" style="width:13%;">Top Leader</th><th class="center" style="width:14%;">Compliance</th></tr></thead>
+    <tbody>
+      <tr><td>View own tickets list (§C2.1)</td><td class="center"><span class="pill ok">✓ own only</span></td><td class="center"><span class="pill warn">via §3.6 queue</span></td><td class="center"><span class="pill warn">sub-tree only</span></td><td class="center"><span class="pill warn">org via §3.13</span></td><td class="center"><span class="pill warn">forensic only</span></td></tr>
+      <tr><td>View own timeline (§C2.2 + §C2.6)</td><td class="center"><span class="pill ok">✓ citizen-facing only</span></td><td class="center"><span class="pill ok">+ internal notes</span></td><td class="center"><span class="pill ok">sub-tree</span></td><td class="center"><span class="pill ok">if escalated</span></td><td class="center"><span class="pill ok">forensic</span></td></tr>
+      <tr><td>Add comment / photo (§C2.3)</td><td class="center"><span class="pill ok">own open tickets</span></td><td class="center"><span class="pill warn">via §3.8 stream</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Reopen ticket (§C2.4 + §C2.8)</td><td class="center"><span class="pill ok">own · in window</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill warn">sub-tree · admin</span></td><td class="center"><span class="pill warn">org · admin</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Submit CSAT (§C2.5 + §C2.7)</td><td class="center"><span class="pill ok">own resolution</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Withdraw / edit CSAT (within 24h)</td><td class="center"><span class="pill ok">own only</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill warn">if disputed</span></td></tr>
+      <tr><td>Reveal identity on anonymous ticket</td><td class="center"><span class="pill ok">own only</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">Receiving side (mirror of §3)</h3>
+  <div class="rule"></div>
+  <table style="margin-top:4pt;">
+    <thead><tr><th style="width:30%;">Action</th><th class="center" style="width:13%;">Citizen</th><th class="center" style="width:13%;">Sakhi (handler)</th><th class="center" style="width:13%;">Lead</th><th class="center" style="width:13%;">Top Leader</th><th class="center" style="width:14%;">Compliance</th></tr></thead>
+    <tbody>
+      <tr><td>See citizen's CSAT for own work (§4.11)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">own scorecard</span></td><td class="center"><span class="pill ok">sub-tree workers</span></td><td class="center"><span class="pill ok">org</span></td><td class="center"><span class="pill ok">forensic</span></td></tr>
+      <tr><td>See citizen's CSAT attributed per-assignment</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">own roles separately</span></td><td class="center"><span class="pill ok">sub-tree</span></td><td class="center"><span class="pill ok">org</span></td><td class="center"><span class="pill ok">forensic</span></td></tr>
+      <tr><td>Receive reopen as new queue item</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">if routed back</span></td><td class="center"><span class="pill ok">sub-tree</span></td><td class="center"><span class="pill warn">if escalated</span></td><td class="center"><span class="pill bad">—</span></td></tr>
+      <tr><td>Configure reopen window per category (§9)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">✓</span></td><td class="center"><span class="pill warn">advise</span></td></tr>
+      <tr><td>Audit CSAT anomalies (fake ratings, coercion)</td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill bad">—</span></td><td class="center"><span class="pill ok">org</span></td><td class="center"><span class="pill ok">primary</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="pagefoot"><span>§C2 Citizen My Grievances</span><span>09 &middot; Permission matrix</span></div>
+</section>
+
+<!-- ================== SECTION 7 · HOW CONNECTS ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 7</span><h2>How §C2 connects to the rest of the platform</h2></div><div class="label">Reads · writes · worked examples</div></div>
+  <div class="rule"></div>
+  <p class="lede">§C2 is the citizen-side mirror of §3 grievance handling. It reads everything §3 writes (status transitions, handler context, notes, photos) and writes back to §3 (citizen comments, reopen requests, CSAT). The §4.11 scorecard line is updated directly from §C2.5 + §C2.7 ratings.</p>
+
+  <div class="grid-2" style="margin-top:6pt;">
+    <div class="card tinted" style="padding:14pt 16pt;">
+      <h3 style="color:var(--gold-2); font-size:11pt;">§C2 reads from…</h3>
+      <table style="margin-top:6pt;">
+        <thead><tr><th style="width:24%;">Source</th><th>What §C2 needs</th></tr></thead>
+        <tbody>
+          <tr><td><strong>§C1 Grievance</strong></td><td>· New ticket appears in §C2.1 list within seconds of §C1.5 submit<br/>· Anonymous flag carries through (§C1.6 → §C2 own view only)</td></tr>
+          <tr><td><strong>§3 Grievance handling</strong></td><td>· §3.7 status flow → §C2.2 timeline events<br/>· §3.8 citizen-facing note stream (internal notes hidden)<br/>· §3.22 multi-assignment handler context for §C2.6 rendering<br/>· §3.16 reopen window config for §C2.4 gating</td></tr>
+          <tr><td><strong>§2 Spine</strong></td><td>· §2.5 multi-assignment data for §C2.6 + §C2.7 attribution<br/>· §3.24 as-of-date assignment context for §C2.8 reopen preservation<br/>· §2.6 acting status for "Acting [name] for [substantive]" labels</td></tr>
+          <tr><td><strong>§1 Members</strong></td><td>· Sakhi profile (photo, role, recent SLA) for timeline + handler card<br/>· §1.21 direct connections for "call handler" + §C3 deep-link options</td></tr>
+          <tr><td><strong>§9 Settings</strong></td><td>· §9.15 retention policy (closed tickets accessible for DPDP minimums)<br/>· Per-category reopen-window config (set in §9 · default 30d for water)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card gold" style="padding:14pt 16pt;">
+      <h3 style="color:var(--navy); font-size:11pt;">§C2 writes to…</h3>
+      <table style="margin-top:6pt;">
+        <thead><tr><th style="width:24%;">Destination</th><th>What §C2 produces</th></tr></thead>
+        <tbody>
+          <tr><td><strong>§3 Grievance handling</strong></td><td>· Citizen comments (§C2.3) → §3.8 citizen-facing note stream<br/>· Reopen requests (§C2.4) → §3.16 reopen flow with §3.24 context<br/>· CSAT (§C2.5) closes the ticket per §3.7 lifecycle</td></tr>
+          <tr><td><strong>§4 Tasks (recognition)</strong></td><td>· §C2.5 CSAT rating writes to §4.11 worker recognition<br/>· §C2.7 attribution ensures correct scorecard line per assignment</td></tr>
+          <tr><td><strong>§1 Members</strong></td><td>· Aggregated citizen CSAT trend shows in §1.12 member scorecard<br/>· Per-assignment scorecard lines stay honest per §C2.7</td></tr>
+          <tr><td><strong>§5 Chat</strong></td><td>· Citizen comments + Sakhi responses can spawn §5 DM if §1.24 connection exists<br/>· Optional thread escalation to §5.1 line-of-sight DM</td></tr>
+          <tr><td><strong>§9 Audit</strong></td><td>· §9.8 append-only audit row per timeline event<br/>· Reopen + CSAT events preserved for years-later forensic queries<br/>· Anonymous-mode tickets stored in separate audit class</td></tr>
+          <tr><td><strong>§C3 Representatives</strong></td><td>· Handler card in §C2.2 deep-links to §C3 profile<br/>· Citizen's CSAT history per-rep visible in §C3 (own-only view)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h3 style="margin-top:14pt;">Two worked examples</h3>
+  <div class="rule"></div>
+  <div class="card" style="padding:12pt 14pt; margin-top:6pt;">
+    <h4>Example 1 — Lakshmi's T-5103 happy-path lifecycle through §C2 · 18 hours · 5★ CSAT to Sakhi's Booth Vol scorecard · not her Mahila Aghadi</h4>
+    <p class="micro" style="margin-top:4pt;">7:13 PM Day 1: §C1.5 success screen. Within seconds, ticket appears in §C2.1 with "Received" pill. 7:13:08 PM: "Routed to Priya as Sakhi · Wakad B-47" event lands in §C2.2 timeline (Priya's Booth Vol assignment per §3.22 surfaced via §C2.6). 7:42 AM Day 2: Sakhi acknowledges; citizen-facing note "11 वा भेट देणार" lands in timeline. Lakshmi opens §C2 at 8 AM, sees acknowledgment, feels heard, doesn't call. 11:14 AM Sakhi In Progress with photo of vendor. 11:45 AM Lakshmi adds §C2.3 comment "मीटर डाव्या भिंतीवर आहे" — Sakhi sees within seconds. 1:08 PM Resolved with proof photo. 1:15 PM Lakshmi opens §C2, hits the resolution screen, taps 5 stars. §C2.7 attribution note explicitly tells her the rating goes to "Booth Vol Wakad B-47" line — NOT her Mahila Aghadi role (which Priya also holds). Submit fires the CSAT to §4.11 in real time; Priya's Booth Vol scorecard increments; her Mahila Aghadi scorecard untouched. Ticket closes; appears in §C2.1 closed list with 5★. <strong>Touch-points:</strong> §C1.5 → §3 routing → §C2.1 → §C2.2 + §C2.6 → §3.7 status → §3.8 notes → §C2.3 comment → §3.18 attachments → §C2.5 + §C2.7 → §4.11 scorecard write. <strong>Audit:</strong> 1 ticket open + 6 status transition rows + 2 citizen comments + 1 CSAT row · all in §9.8 with handler-context preserved per row.</p>
+  </div>
+  <div class="card" style="padding:12pt 14pt; margin-top:10pt;">
+    <h4>Example 2 — T-5103 reopen 9 days later · original context preserved · Lakshmi picks same Sakhi · second resolution + second CSAT</h4>
+    <p class="micro" style="margin-top:4pt;">1 June 8:30 AM: the new water tank installed 9 days ago starts leaking. Lakshmi opens §C2.1, taps T-5103 (still in recent closed list). Read-only timeline shows the original 6-state arc + 5★ CSAT. Yellow "पुन्हा उघडा · Reopen" CTA visible because she's at day 9 of the 30-day water-category reopen window. Taps it: §C2.4 reason picker auto-selects "नवीन टाकी पुन्हा गळते" based on category history. §C2.8 purple panel displays original handler context — "Sakhi Priya as Booth Vol Wakad B-47" per §3.24 as-of-date. Route choice defaults to same-handler (Priya still active in same role) but offers re-route via current §2.17 hierarchy as alternative. Lakshmi picks same-handler. Submits reopen. New ticket T-5103-R1 created (reopen variant ID), lands in Priya's queue with "REOPENED · was T-5103" badge, audit row preserves both phases. Priya recognises her own past notes; visits same afternoon, diagnoses installation defect, escalates to PCMC vendor for warranty replacement. 2 days later resolved. Lakshmi rates 4★ (one star less due to inconvenience but still positive). §C2.7 attribution: the new 4★ adds to Priya's Booth Vol scorecard alongside the original 5★; her per-assignment CSAT trend now shows 2 ratings for this property (original 5★ + reopen 4★ · honest performance signal). The original 5★ is preserved — it reflects accurate satisfaction at original closure. <strong>Touch-points:</strong> §C2.1 → §C2.4 reopen entry → §C2.8 + §3.24 as-of-date → §3.16 reopen flow → §3 status restart → §C2.5 + §C2.7 second CSAT → §4.11 scorecard updates honestly. <strong>Critical property:</strong> Lakshmi keeps her trust in Sakhi (she chose same-handler over re-route) because §C2 made the original context legible and the choice meaningful.</p>
+  </div>
+
+  <div class="note" style="margin-top:14pt;"><strong>The §C2 connective property.</strong> §C2 is the surface where the citizen experiences the platform's <em>follow-through</em>. §C1 promises action; §C2 proves it. Without §C2, every other Citizen feature loses meaning — what's the point of raising grievances in §C1 if there's no way to see them progress? What's the point of representative bindings in §C3 if there's no way to evaluate the quality of their work? The 8 §C2 capabilities — especially the §C2.6 + §C2.7 + §C2.8 trio — translate the spine's structural complexity into citizen-comprehensible language: "Priya as Sakhi" not just "Priya", "rating to her Booth Vol role" not just "to Priya broadly", "original handler context preserved" not just "ticket reopened". This is what makes the platform feel like one coherent system rather than a stack of decoupled features.</div>
+
+  <div class="pagefoot"><span>§C2 Citizen My Grievances</span><span>10 &middot; How this connects</span></div>
+</section>
+
+<!-- ================== SECTION 8 · EDGE CASES &amp; SCENARIOS ================== -->
+<section class="page pad">
+  <div class="section-head"><div><span class="eyebrow">Section 8</span><h2>Edge cases &amp; scenarios</h2></div><div class="label">Audit against themes · Citizen-side</div></div>
+  <div class="rule"></div>
+  <p class="lede">Scenarios pulled from <code>NCPConnect_Hierarchy_Scenarios.html</code> plus operational edges raised during the §C2 spec pass. <span class="pill ok">✓ covered</span> · <span class="pill warn">◐ partial</span> · <span class="pill bad">✗ gap</span>.</p>
+
+  <h3 style="margin-top:12pt;">A · Handler lifecycle</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §C2 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">A.6</td><td>Sakhi goes on leave mid-ticket · Acting takes over</td><td>§C2.2 timeline shows transition "Reassigned to Acting Anita for Sakhi Priya on leave · §5.24"; both handlers visible in subsequent events; CSAT splits per-handler portion per §C2.7.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">A.13</td><td>Ticket escalates due to SLA breach (§3.10)</td><td>§C2.2 shows red transition "Auto-escalated to Sunita as Block Lead"; citizen sees the chain transparently per §C2.6.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">A.17</td><td>Handler switches primary assignment mid-ticket (rare)</td><td>§C2.6 preserves the assignment context at-time-of-handling per §3.22; CSAT goes to the assignment she had when she handled it, not her current one.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">A.19</td><td>Handler defects / hard-deactivates with open ticket</td><td>Ticket auto-reassigns per §1.13 bulk-reassign; §C2.2 shows transition "Reassigned to [new handler] · original handler deactivated"; citizen notified.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">B · Special tickets &amp; anonymous</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §C2 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">B.4</td><td>Anonymous ticket (§C1.6) tracked in §C2.1</td><td>Visible in own §C2.1 list with anonymous-mode purple pill; timeline shows handler but NOT the citizen identity to Sakhi side; CSAT attributable with citizen anonymity preserved.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">B.7</td><td>Anonymous → identified reveal mid-ticket (Priya FIR scenario from §C1)</td><td>§C2.2 timeline shows "identity revealed at [timestamp]" event; subsequent events show citizen name openly; §9.8 audit preserves both phases.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">B.10</td><td>Disciplinary complaint (§3.25 confidential category)</td><td>Citizen sees own ticket; timeline visible to citizen + Disciplinary Committee only; standard sub-tree visibility suppressed.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">C + E · Time, history, operational</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §C2 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">C.4</td><td>Year-old ticket access for historical reference</td><td>§9.15 retention preserves closed tickets indefinitely (per DPDP minimums); §C2.1 archive collapse shows them; timeline + CSAT preserved per §9.8 audit.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">E.4</td><td>Multiple citizens raised same issue · tickets get merged (§3.17)</td><td>§C2.2 shows "Merged with T-5XXX as duplicate" event with explainer; CSAT applies to merged primary; original ticket-IDs preserved in timeline.</td><td class="center"><span class="pill warn">◐ merge UX clarity pending</span></td></tr>
+      <tr><td class="mono">E.5</td><td>Citizen wants to cancel ticket pre-acknowledgment</td><td>§C2.4 cancellation flow within first 30 min; after acknowledgment requires Sakhi confirmation; rare path; audit-trailed.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:14pt;">F · Privacy &amp; integrity</h3>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:6%;">#</th><th style="width:24%;">Scenario</th><th>How §C2 handles it</th><th class="center" style="width:11%;">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">F.1</td><td>Compromised phone → fake comments / CSAT</td><td>Per-ticket rate-limit (max 5 comments / hour · 1 CSAT per ticket); withdraw window 24h; suspicious patterns → Compliance review.</td><td class="center"><span class="pill warn">◐ anomaly v2 pending</span></td></tr>
+      <tr><td class="mono">F.2</td><td>Coercion: relative forces citizen to rate 1★ on legitimate work</td><td>1-2★ ratings trigger soft modal "anything we can fix?" before final submit; withdraw within 24h; pattern detection across citizens for coordinated suppression.</td><td class="center"><span class="pill warn">◐ coercion-detect pending</span></td></tr>
+      <tr><td class="mono">F.3</td><td>CSAT review for promotion / role change · scorecard integrity</td><td>§C2.7 attribution audit-bumped during internal-election cycles; per-assignment CSAT lines exported with §9.17 time-travel for integrity verification.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">F.4</td><td>Reopen used as harassment (vexatious citizen reopens repeatedly)</td><td>Reopen cap (2 per ticket); 3rd reopen forces new ticket with cross-reference; if pattern across citizens, Compliance review for vexatious-citizen flag.</td><td class="center"><span class="pill warn">◐ vexatious-detect pending</span></td></tr>
+      <tr><td class="mono">F.5</td><td>Citizen complaint about CSAT going to wrong scorecard</td><td>§C2.7 attribution dispute path · Compliance reviews · scorecard adjustment available; rare since attribution is rendered explicitly at rating time.</td><td class="center"><span class="pill ok">✓ covered</span></td></tr>
+      <tr><td class="mono">F.6</td><td>Citizen wants to delete an old ticket from history</td><td>§9.9 DPDP-mandated partial-deletion flow · structural records retained per §9.15 · per-feature data scrubbed on request.</td><td class="center"><span class="pill warn">◐ partial-deletion UX pending</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="grid-3" style="margin-top:14pt;">
+    <div class="card green">
+      <h4>Coverage summary</h4>
+      <p class="micro" style="margin-top:4pt;"><strong>9 covered</strong> · <strong>5 partial</strong> · <strong>0 policy gaps</strong>. The §C2.6/§C2.7/§C2.8 spine-aware trio is the most validated design point; reopen + anonymous + escalation paths all carry handler-context correctly.</p>
+    </div>
+    <div class="card amber">
+      <h4>Must-decide items</h4>
+      <p class="micro" style="margin-top:4pt;">1) Merge UX clarity when tickets dedupe (E.4). &nbsp; 2) Coercion-detection for low-rating patterns (F.2). &nbsp; 3) Vexatious-reopen detection (F.4). &nbsp; 4) Partial-deletion DPDP UX (F.6). &nbsp; 5) Per-ticket rate-limit defaults for comments + CSAT (F.1).</p>
+    </div>
+    <div class="card red">
+      <h4>Cross-feature dependencies</h4>
+      <p class="micro" style="margin-top:4pt;">§C2 partials depend on: §1 device-attestation v2 (F.1 fake actions), §3 merge UX (E.4), §9 ML moderation v2 (F.2 + F.4 anomaly detection), §C7 profile-side DPDP partial-deletion (F.6).</p>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>§C2 Citizen My Grievances</span><span>11 &middot; Edge cases &amp; scenarios</span></div>
+</section>
+
+<!-- ================== APPENDIX · END NOTE ================== -->
+<section class="page pad" style="background:#0D2461; color:#fff; min-height:265mm;">
+  <div style="padding:14mm 8mm 0;">
+  <span class="eyebrow" style="color:var(--gold-bg);">End of §C2</span>
+  <h2 style="color:#fff; font-size:24pt; margin-top:6pt; max-width:170mm;">"Priya as Sakhi". Not "Priya".</h2>
+  <h2 style="color:var(--gold-bg); font-size:18pt; margin-top:4pt; max-width:170mm; font-weight:600;">§C2 makes the spine legible to citizens — and proves §C1 wasn't a one-shot bet.</h2>
+  <div class="rule" style="background:var(--gold); margin-top:10pt;"></div>
+  <p style="font-size:11pt; line-height:1.6; color:#E6ECFB; max-width:170mm; margin-top:14pt;">
+    §C0 created the CRN. §C1 turned the CRN into action. §C2 turns that action into a proven follow-through. The 8 capabilities close the loop: every ticket in a list with status pill (§C2.1), every timeline event with handler-context (§C2.6) that translates the spine's structural complexity into legible human-name-with-role-and-scope, every comment threadable (§C2.3), every reopen preserving original context (§C2.8) while giving the citizen agency to re-route, every CSAT landing in the right scorecard line (§C2.7) so worker performance signals stay honest. The 18-hour arc from "tank broken" to "5★ submitted" is the demonstration of one platform working as one platform — the same data that fills Sakhi's §3.6 queue fills Lakshmi's §C2.2 timeline, the same handler-context tagged in §3.22 routes through §C2.6 to her screen, the same audit row in §9.8 preserves both phases of a reopen.
+  </p>
+  <p style="font-size:11pt; line-height:1.6; color:#E6ECFB; max-width:170mm; margin-top:10pt;">
+    Next: <strong style="color:#FBE7B0;">§C3 My Representatives</strong> — the most ambitious Citizen feature at 35 screens (more than C0 + C1 + C2 combined). The full org tree explorer beyond just Lakshmi's chain; every leader's party role + external designations (Nagar Sevak, Zilla Parishad member, co-op board roles) visible per §2.13; rebind her primary worker if trust is broken; request direct connections to any leader at any level — the leader decides whether to accept, delegate to a sub-tree worker, or decline. All history preserved across every change. The feature where the citizen's relationship with the party becomes <em>structural</em> rather than situational. Mobile + desktop (the only Citizen feature with desktop).
+  </p>
+
+  <div style="margin-top:24pt; display:flex; gap:14pt; flex-wrap:wrap;">
+    <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); border-radius:10pt; padding:14pt; min-width:200pt;">
+      <div style="font-family:'Manrope'; font-size:8pt; color:var(--gold-bg); letter-spacing:0.14em; font-weight:700;">JUST BUILT</div>
+      <div style="font-family:'Manrope'; font-size:14pt; font-weight:700; color:#fff; margin-top:4pt;">citizen-c2-my-grievances.html</div>
+      <div style="font-size:9pt; color:#cdd6f4; margin-top:3pt;">13 screens · 8 capabilities · timeline + CSAT + reopen · v2 layout</div>
+    </div>
+    <div style="background:rgba(212,160,23,0.18); border:1px solid var(--gold); border-radius:10pt; padding:14pt; min-width:200pt;">
+      <div style="font-family:'Manrope'; font-size:8pt; color:var(--gold-bg); letter-spacing:0.14em; font-weight:700;">UP NEXT</div>
+      <div style="font-family:'Manrope'; font-size:14pt; font-weight:700; color:#fff; margin-top:4pt;">citizen-c3-reps.html</div>
+      <div style="font-size:9pt; color:#cdd6f4; margin-top:3pt;">35 screens · full org tree · designations · rebind · direct connections · M + D</div>
+    </div>
+  </div>
+
+  <div style="margin-top:24pt; padding:14pt; background:rgba(14,116,144,0.18); border-radius:10pt; border:1px solid rgba(14,116,144,0.4);">
+    <div style="font-family:'Manrope'; font-size:8pt; color:var(--gold-bg); letter-spacing:0.14em; font-weight:700;">CITIZEN APP · 3 OF 8</div>
+    <div style="font-family:'Inter'; font-size:9.5pt; color:#E6ECFB; margin-top:6pt; line-height:1.5;">
+      ✓ §C0 Get Started · ✓ §C1 Grievance · ✓ §C2 My Grievances · ○ §C3 Representatives · ○ §C4 Schemes · ○ §C5 Events · ○ §C6 SOS · ○ §C7 Profile
+      <br/><span style="color:#FBE7B0;">130 screens total · 3 features down, 5 to go · next is the biggest (35-screen C3).</span>
+    </div>
+  </div>
+
+  <p style="font-size:8.5pt; color:#94A3B8; margin-top:30pt; max-width:170mm;">NCPConnect &middot; §C2 Citizen My Grievances &middot; per-feature walkthrough &middot; v2 layout &middot; 2026-05-22 &middot; build queue 14 / 20.</p>
+  </div>
+</section>
+
+</body>
+</html>

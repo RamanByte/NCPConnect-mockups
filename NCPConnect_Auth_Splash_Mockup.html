@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NCPConnect — Splash · Launch · Sign-in (mockups)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* Watchtower tokens (from app/lib/core/design_system) */
+    --navy:#0D2461; --navy2:#1C3FA3; --navy3:#3358C9;
+    --gold:#D4A017; --goldBg:#FBE7B0; --goldSoft:#FFF5DC;
+    --green:#16A34A; --amber:#D97706; --red:#DC2626; --teal:#0E7490;
+    --bg:#F8FAFC; --card:#FFFFFF; --divider:#E7ECF4;
+    --ink:#0F172A; --ink3:#475569; --ink4:#94A3B8;
+    --n100:#EEF2F8; --n200:#E2E8F0;
+    /* dark */
+    --d-surface:#0B1220; --d-card:#151C2E; --d-border:#273249; --d-ink:#F1F5F9; --d-inkmuted:#94A3B8;
+    --display:'Manrope',sans-serif; --body:'Inter',sans-serif; --dev:'Noto Sans Devanagari',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--body);background:#0a0f1c;color:#cdd6e6;-webkit-font-smoothing:antialiased;padding:40px 24px 80px}
+  .wrap{max-width:1240px;margin:0 auto}
+  h1.page{font-family:var(--display);font-weight:800;font-size:30px;color:#fff;letter-spacing:-.02em}
+  .sub{color:#8a97ad;margin-top:6px;font-size:15px;max-width:760px;line-height:1.5}
+
+  /* analysis panel */
+  .why{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:28px 0 8px}
+  .why .item{background:#10182a;border:1px solid #1d2740;border-radius:14px;padding:16px 18px}
+  .why .item h3{font-family:var(--display);font-weight:700;color:#fff;font-size:14px;display:flex;align-items:center;gap:9px}
+  .why .item h3 .n{width:22px;height:22px;border-radius:7px;background:rgba(212,160,23,.16);color:var(--gold);font-size:12px;display:grid;place-items:center;font-weight:800}
+  .why .item p{color:#93a0b6;font-size:13px;margin-top:8px;line-height:1.55}
+  .why code{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#c0cce0;background:#0b1322;padding:1px 6px;border-radius:5px;border:1px solid #1d2740}
+
+  .sectlabel{font-family:var(--display);font-weight:700;color:#fff;font-size:18px;margin:46px 0 6px;display:flex;align-items:center;gap:10px}
+  .sectlabel .dot{width:8px;height:8px;border-radius:50%;background:var(--gold)}
+  .secthint{color:#8a97ad;font-size:13.5px;margin-bottom:20px;max-width:820px;line-height:1.5}
+
+  .row{display:flex;gap:34px;flex-wrap:wrap;align-items:flex-start}
+  .stage{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .caption{font-size:12.5px;color:#8a97ad;text-align:center;max-width:300px;line-height:1.45}
+  .caption b{color:#cdd6e6;font-weight:600}
+
+  /* phone frame */
+  .phone{width:300px;height:640px;border-radius:42px;background:#000;padding:11px;box-shadow:0 30px 70px -20px rgba(0,0,0,.7),0 0 0 1px #222 inset;position:relative}
+  .screen{width:100%;height:100%;border-radius:32px;overflow:hidden;position:relative;background:var(--bg)}
+  .notch{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:120px;height:26px;background:#000;border-radius:0 0 16px 16px;z-index:40}
+  .statusbar{position:absolute;top:0;left:0;right:0;height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:12px;font-weight:600;z-index:30}
+  .statusbar.onlight{color:var(--ink)} .statusbar.ondark{color:#fff}
+
+  /* ===== the gold tower/beacon brand mark ===== */
+  .mark svg{display:block}
+
+  /* ===== Screen: native launch (static, OS boot) ===== */
+  .launch{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 18%,#16307a 0%,var(--navy) 55%,#081944 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}
+  .launch::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:26px 26px;mask-image:radial-gradient(70% 60% at 50% 40%,#000 0%,transparent 75%)}
+  .wordmark{font-family:var(--display);font-weight:800;color:#fff;font-size:26px;letter-spacing:-.01em;position:relative}
+  .wordmark .ncp{color:var(--gold)}
+  .goldbar{width:54px;height:3px;border-radius:99px;background:var(--gold);position:relative}
+  .launch .foot{position:absolute;bottom:46px;text-align:center;color:rgba(255,255,255,.6);font-size:11.5px;letter-spacing:.04em}
+  .launch .foot .dev{font-family:var(--dev);color:rgba(255,255,255,.78);font-size:13px;display:block;margin-bottom:5px}
+
+  /* animated splash variant */
+  .anim .mark{animation:pop .6s cubic-bezier(.34,1.56,.64,1) both}
+  .anim .wordmark{animation:rise .6s ease both .22s}
+  .anim .goldbar{animation:rise .5s ease both .4s,pulse 1.6s ease-in-out .9s infinite alternate}
+  @keyframes pop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes pulse{from{transform:scaleX(.5);opacity:.7}to{transform:scaleX(1);opacity:1}}
+  .replay{margin-top:2px;font-size:12px;color:var(--gold);background:none;border:1px solid #2a3552;border-radius:8px;padding:6px 12px;cursor:pointer;font-family:var(--body)}
+
+  /* ===== Screen: sign-in (mobile, light) ===== */
+  .signin{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg)}
+  .brandband{padding:54px 26px 26px;background:radial-gradient(120% 120% at 18% 0%,#1a368c 0%,var(--navy) 60%,#0a1c4d 100%);color:#fff;position:relative;overflow:hidden}
+  .brandband::before{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(212,160,23,.22),transparent 70%)}
+  .brandband .mk{display:flex;align-items:center;gap:11px}
+  .brandband .mk .nm{font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.01em}
+  .brandband .mk .nm span{color:var(--gold)}
+  .brandband .hello{margin-top:20px;font-family:var(--dev);font-weight:700;font-size:23px;line-height:1.25}
+  .brandband .hello small{display:block;font-family:var(--body);font-weight:500;font-size:13.5px;color:rgba(255,255,255,.72);margin-top:4px}
+  .formwrap{flex:1;padding:24px 26px;display:flex;flex-direction:column}
+  .seg{display:flex;background:var(--n100);border-radius:11px;padding:4px;margin-bottom:22px}
+  .seg button{flex:1;border:none;background:none;font-family:var(--body);font-weight:600;font-size:13.5px;color:var(--ink3);padding:9px;border-radius:8px;cursor:pointer}
+  .seg button.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(13,36,97,.12)}
+  .fieldlabel{font-size:12.5px;font-weight:600;color:var(--ink3);margin-bottom:7px;display:block}
+  .phoneinput{display:flex;align-items:stretch;border:1.5px solid var(--n200);border-radius:11px;background:#fff;overflow:hidden;transition:border-color .15s}
+  .phoneinput:focus-within{border-color:var(--navy2);box-shadow:0 0 0 3px rgba(28,63,163,.12)}
+  .phoneinput .cc{display:flex;align-items:center;gap:6px;padding:0 13px;background:var(--bg);border-right:1px solid var(--n200);font-weight:600;font-size:14px;color:var(--ink)}
+  .phoneinput .cc .flag{width:18px;height:13px;border-radius:2px;overflow:hidden;display:block}
+  .phoneinput input{flex:1;border:none;outline:none;padding:14px;font-family:var(--body);font-size:15.5px;color:var(--ink);letter-spacing:.04em}
+  .hintrow{display:flex;align-items:center;gap:7px;margin-top:10px;color:var(--ink4);font-size:12px}
+  .btn{margin-top:22px;width:100%;border:none;border-radius:12px;padding:16px;font-family:var(--display);font-weight:700;font-size:15.5px;color:#fff;background:linear-gradient(180deg,var(--navy2),var(--navy));cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 8px 20px -8px rgba(13,36,97,.6);position:relative}
+  .btn::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--gold);border-radius:0 0 12px 12px;opacity:.9}
+  .trust{margin-top:auto;padding-top:22px}
+  .trustline{display:flex;align-items:center;gap:9px;color:var(--ink3);font-size:12px;padding:7px 0}
+  .trustline svg{flex:none}
+  .langrow{display:flex;justify-content:center;gap:8px;margin-top:14px}
+  .langrow button{border:1px solid var(--n200);background:#fff;border-radius:99px;padding:5px 13px;font-size:12px;color:var(--ink3);cursor:pointer;font-family:var(--body)}
+  .langrow button.on{border-color:var(--navy2);color:var(--navy);background:var(--goldSoft);font-weight:600}
+  .langrow button.dev{font-family:var(--dev)}
+
+  /* ===== Screen: OTP (mobile) ===== */
+  .otpwrap{flex:1;padding:24px 26px;display:flex;flex-direction:column}
+  .otpcells{display:flex;gap:9px;justify-content:space-between;margin-top:6px}
+  .otpcells .c{flex:1;aspect-ratio:1/1.15;border:1.5px solid var(--n200);border-radius:11px;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:24px;color:var(--ink);background:#fff}
+  .otpcells .c.fill{border-color:var(--navy2);background:var(--goldSoft)}
+  .otpcells .c.cur{border-color:var(--navy2);box-shadow:0 0 0 3px rgba(28,63,163,.12)}
+  .resend{text-align:center;margin-top:18px;font-size:13px;color:var(--ink3)}
+  .resend b{color:var(--navy2)}
+  .backlink{display:flex;align-items:center;gap:7px;color:var(--ink3);font-size:13px;margin-top:auto;justify-content:center;padding-top:18px}
+
+  /* ===== desktop split ===== */
+  .desktop{width:980px;max-width:100%;border-radius:18px;overflow:hidden;box-shadow:0 40px 90px -30px rgba(0,0,0,.8),0 0 0 1px #1d2740;display:flex;background:#fff}
+  .winbar{position:absolute;top:0;left:0;right:0;height:34px;background:#0e1626;display:flex;align-items:center;gap:8px;padding:0 14px;z-index:5}
+  .winbar i{width:11px;height:11px;border-radius:50%;display:block}
+  .desk-shell{position:relative;width:980px;max-width:100%}
+  .desk-shell .desktop{margin-top:0}
+  .desk-hero{flex:1.05;background:radial-gradient(120% 100% at 20% 0%,#1a368c 0%,var(--navy) 58%,#081944 100%);color:#fff;padding:64px 52px;position:relative;overflow:hidden;min-height:560px;display:flex;flex-direction:column}
+  .desk-hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:30px 30px;mask-image:radial-gradient(80% 70% at 30% 30%,#000,transparent 78%)}
+  .desk-hero::after{content:"";position:absolute;right:-80px;bottom:-80px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(212,160,23,.18),transparent 70%)}
+  .desk-hero .mk{display:flex;align-items:center;gap:13px;position:relative}
+  .desk-hero .mk .nm{font-family:var(--display);font-weight:800;font-size:24px}
+  .desk-hero .mk .nm span{color:var(--gold)}
+  .desk-hero .headline{margin-top:auto;position:relative}
+  .desk-hero .headline .dev{font-family:var(--dev);font-weight:700;font-size:34px;line-height:1.3}
+  .desk-hero .headline .en{font-size:17px;color:rgba(255,255,255,.74);margin-top:12px;max-width:380px;line-height:1.5}
+  .desk-hero .pills{display:flex;gap:10px;margin-top:30px;position:relative;flex-wrap:wrap}
+  .desk-hero .pill{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:99px;padding:8px 14px;font-size:12.5px;color:rgba(255,255,255,.88)}
+  .desk-form{flex:.95;padding:64px 56px;display:flex;flex-direction:column;justify-content:center;background:#fff}
+  .desk-form h2{font-family:var(--display);font-weight:800;font-size:25px;color:var(--ink);letter-spacing:-.01em}
+  .desk-form .lede{color:var(--ink3);font-size:14.5px;margin-top:7px;margin-bottom:26px}
+
+  .note{background:#10182a;border:1px solid #1d2740;border-left:3px solid var(--gold);border-radius:10px;padding:13px 16px;color:#9fb0c9;font-size:13px;max-width:560px;line-height:1.55;margin-top:6px}
+  .note b{color:#e7eefb}
+  @media(max-width:980px){.why{grid-template-columns:1fr}.desk-hero{display:none}.desktop{width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1 class="page">NCPConnect — Splash, Launch &amp; Sign-in</h1>
+  <p class="sub">Redesign mockups (HTML only — nothing wired into the app yet). Built on the real Watchtower tokens (navy #0D2461 · gold #D4A017 · Manrope/Inter, Marathi-first). Below: why today's screens look bare, then the proposed launch screen, animated brand splash, and a premium bilingual sign-in for phone &amp; desktop.</p>
+
+  <!-- WHY -->
+  <div class="why">
+    <div class="item">
+      <h3><span class="n">1</span> No OS launch screen exists</h3>
+      <p>No <code>flutter_native_splash</code> is configured — so before Flutter paints, the OS shows a blank window (very visible on macOS/desktop). The only splash is an in-app widget that boots <i>after</i> the engine.</p>
+    </div>
+    <div class="item">
+      <h3><span class="n">2</span> The splash is skipped when signed out</h3>
+      <p><code>_SplashScreen</code> shows only while <code>restoring==true</code>. But <code>restore()</code> does <code>if(token==null) return;</code> <b>before</b> setting that flag — so with no saved token it jumps straight to login. No splash.</p>
+    </div>
+    <div class="item">
+      <h3><span class="n">3</span> Wordmark invisible in dark mode</h3>
+      <p>The title is <code>Text('NCPConnect', color: navy)</code> — hardcoded navy. On the dark background navy-on-dark nearly disappears (the dim title in your screenshot). It never adapts to the theme.</p>
+    </div>
+    <div class="item">
+      <h3><span class="n">4</span> Raw Material + no large-screen layout</h3>
+      <p>Auth still uses stock <code>TextField</code>/<code>SwitchListTile</code> (not <code>WtTextField</code>/<code>WtSwitch</code>), in a top-left full-width column with no max-width — so a wide window jams content top-left and leaves the empty void.</p>
+    </div>
+  </div>
+
+  <!-- LAUNCH + SPLASH -->
+  <div class="sectlabel"><span class="dot"></span>1 · Launch screen &amp; animated brand splash</div>
+  <p class="secthint">The launch screen is a static, branded boot image (native, shown instantly by the OS). The animated splash plays the same mark once the engine is up — and it must show for <b>everyone</b> (fix root cause #2 so signed-out users see it too), gated to ~1.2s max, static under reduce-motion.</p>
+  <div class="row">
+
+    <!-- native launch -->
+    <div class="stage">
+      <div class="phone"><div class="notch"></div>
+        <div class="screen">
+          <div class="statusbar ondark"><span>9:41</span><span>NCP</span></div>
+          <div class="launch">
+            <div class="mark">__MARK_88__</div>
+            <div class="wordmark"><span class="ncp">NCP</span>Connect</div>
+            <div class="goldbar"></div>
+            <div class="foot"><span class="dev">राष्ट्रवादी काँग्रेस</span>Secure party platform</div>
+          </div>
+        </div>
+      </div>
+      <div class="caption"><b>Native launch screen</b> — instant, static, branded. No more blank boot window.</div>
+    </div>
+
+    <!-- animated splash -->
+    <div class="stage">
+      <div class="phone"><div class="notch"></div>
+        <div class="screen">
+          <div class="statusbar ondark"><span>9:41</span><span>NCP</span></div>
+          <div class="launch anim" id="animScreen">
+            <div class="mark">__MARK_88__</div>
+            <div class="wordmark"><span class="ncp">NCP</span>Connect</div>
+            <div class="goldbar"></div>
+            <div class="foot"><span class="dev">जनतेशी जोडलेले</span>Connected to the people</div>
+          </div>
+        </div>
+      </div>
+      <button class="replay" onclick="replay()">▶ Replay animation</button>
+      <div class="caption"><b>Animated brand reveal</b> — mark pops in, wordmark rises, gold bar pulses. Shown for all users at launch.</div>
+    </div>
+
+  </div>
+
+  <!-- SIGN IN MOBILE -->
+  <div class="sectlabel"><span class="dot"></span>2 · Sign-in — phone</div>
+  <p class="secthint">A navy brand band carries a Marathi-first welcome and a readable gold-on-navy wordmark (fixes #3). The form uses Watchtower inputs: a <b>+91</b> country prefix, a clean segmented Sign-in / Create-account control (replacing the awkward toggle), a gold-accented primary button, trust microcopy, and a language switch.</p>
+  <div class="row">
+
+    <!-- phone screen -->
+    <div class="stage">
+      <div class="phone"><div class="notch"></div>
+        <div class="screen">
+          <div class="statusbar ondark"><span>9:41</span><span>NCP</span></div>
+          <div class="signin">
+            <div class="brandband">
+              <div class="mk">__MARK_34__<div class="nm"><span>NCP</span>Connect</div></div>
+              <div class="hello">नमस्कार<small>Sign in to your party workspace</small></div>
+            </div>
+            <div class="formwrap">
+              <div class="seg"><button class="on">Sign in</button><button>Create account</button></div>
+              <label class="fieldlabel">Phone number</label>
+              <div class="phoneinput">
+                <span class="cc"><span class="flag">__FLAG__</span>+91</span>
+                <input value="98220 04432" inputmode="tel" />
+              </div>
+              <div class="hintrow">__INFO__ We'll text you a 6-digit code. Standard rates may apply.</div>
+              <button class="btn">Send code __ARROW__</button>
+              <div class="trust">
+                <div class="trustline">__LOCK__ OTP-verified · your number is never shared</div>
+                <div class="langrow">
+                  <button class="on">English</button>
+                  <button class="dev">मराठी</button>
+                  <button class="dev">हिंदी</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="caption"><b>Sign-in (light)</b> — brand band + DS inputs + trust + bilingual.</div>
+    </div>
+
+    <!-- OTP screen -->
+    <div class="stage">
+      <div class="phone"><div class="notch"></div>
+        <div class="screen">
+          <div class="statusbar onlight"><span>9:41</span><span>NCP</span></div>
+          <div class="signin">
+            <div class="brandband" style="padding-bottom:22px">
+              <div class="mk">__MARK_34__<div class="nm"><span>NCP</span>Connect</div></div>
+              <div class="hello" style="font-family:var(--body);font-weight:700;font-size:20px">Enter the code<small>Sent to +91 98220 04432 · valid 5 min</small></div>
+            </div>
+            <div class="otpwrap">
+              <label class="fieldlabel">6-digit verification code</label>
+              <div class="otpcells">
+                <div class="c fill">4</div><div class="c fill">1</div><div class="c fill">9</div>
+                <div class="c cur">|</div><div class="c"></div><div class="c"></div>
+              </div>
+              <button class="btn" style="margin-top:24px">Verify &amp; continue __ARROW__</button>
+              <div class="resend">Didn't get it? <b>Resend in 0:24</b></div>
+              <div class="backlink">__BACK__ Use a different number</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="caption"><b>Code entry</b> — segmented OTP cells, resend timer, consistent brand.</div>
+    </div>
+
+  </div>
+
+  <!-- DESKTOP -->
+  <div class="sectlabel"><span class="dot"></span>3 · Sign-in — desktop / tablet (fixes the empty void)</div>
+  <p class="secthint">On wide screens the layout becomes a two-panel split: a navy brand hero (left) carries identity, a bilingual headline and trust pills; the form sits in a centered, max-width column (right) — so the page is never an empty void again.</p>
+
+  <div class="desk-shell">
+    <div class="winbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+    <div class="desktop" style="margin-top:34px">
+      <div class="desk-hero">
+        <div class="mk">__MARK_40__<div class="nm"><span>NCP</span>Connect</div></div>
+        <div class="headline">
+          <div class="dev">संघटना. एका ठिकाणी.</div>
+          <div class="en">One workspace for the whole organization — hierarchy, members, grievances and the work of the party, on every device.</div>
+        </div>
+        <div class="pills">
+          <div class="pill">__LOCKW__ OTP-secured sign-in</div>
+          <div class="pill">__SHIELDW__ DPDP-compliant</div>
+          <div class="pill">__GLOBEW__ मराठी · हिंदी · English</div>
+        </div>
+      </div>
+      <div class="desk-form">
+        <h2>Sign in</h2>
+        <div class="lede">Enter your phone number — we'll text you a code.</div>
+        <div class="seg" style="max-width:340px"><button class="on">Sign in</button><button>Create account</button></div>
+        <div style="max-width:340px">
+          <label class="fieldlabel">Phone number</label>
+          <div class="phoneinput">
+            <span class="cc"><span class="flag">__FLAG__</span>+91</span>
+            <input value="98220 04432" inputmode="tel" />
+          </div>
+          <div class="hintrow">__INFO__ A 6-digit code keeps your account secure.</div>
+          <button class="btn">Send code __ARROW__</button>
+          <div class="trustline" style="margin-top:18px">__LOCK__ OTP-verified · your number is never shared</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note" style="margin-top:24px"><b>To ship this</b> I'd: (a) add <code>flutter_native_splash</code> (navy bg + gold mark) for a real boot screen; (b) make the in-app splash show for everyone (set the flag before the token check) with a ~1.2s min, reduce-motion aware; (c) rebuild <code>auth_screens.dart</code> with <code>WtTextField</code>/<code>WtButton</code>, a theme-aware white/gold wordmark, the brand band, segmented control, +91 prefix, OTP cells, trust line and language switch — plus a centered max-width / two-pane responsive layout. No backend changes. Want me to proceed?</div>
+
+</div>
+
+<!-- ============ inline SVGs (defined once, injected by id) ============ -->
+<script>
+  const TOWER = (s,glow)=>`<svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+    ${glow?`<circle cx="32" cy="32" r="30" fill="#D4A017" opacity=".10"/>`:''}
+    <rect x="14" y="11" width="36" height="36" rx="9" stroke="#D4A017" stroke-width="2.4"/>
+    <path d="M32 17v23" stroke="#D4A017" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M22 29h20" stroke="#D4A017" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="32" cy="29" r="4.4" fill="#D4A017"/>
+    <path d="M24 47l8 6 8-6" stroke="#D4A017" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`;
+  const FLAG = `<svg viewBox="0 0 18 13" width="18" height="13"><rect width="18" height="4.33" y="0" fill="#FF9933"/><rect width="18" height="4.33" y="4.33" fill="#fff"/><rect width="18" height="4.34" y="8.66" fill="#138808"/><circle cx="9" cy="6.5" r="1.5" fill="none" stroke="#0D2461" stroke-width=".5"/></svg>`;
+  const ARROW = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const LOCK = (c)=>`<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="2" stroke="${c}" stroke-width="1.8"/><path d="M8 11V8a4 4 0 018 0v3" stroke="${c}" stroke-width="1.8"/></svg>`;
+  const SHIELD=(c)=>`<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 4.4-3 8-7 10-4-2-7-5.6-7-10V6l7-3z" stroke="${c}" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const GLOBE=(c)=>`<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="${c}" stroke-width="1.8"/><path d="M3.5 12h17M12 3.5c2.5 2.4 2.5 14.6 0 17M12 3.5c-2.5 2.4-2.5 14.6 0 17" stroke="${c}" stroke-width="1.5"/></svg>`;
+  const INFO=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#94A3B8" stroke-width="1.7"/><path d="M12 11v5M12 8h.01" stroke="#94A3B8" stroke-width="1.9" stroke-linecap="round"/></svg>`;
+  const BACK=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+  let html = document.body.innerHTML;
+  html = html.replaceAll('__MARK_88__', TOWER(84,true))
+             .replaceAll('__MARK_40__', TOWER(40,false))
+             .replaceAll('__MARK_34__', TOWER(34,false))
+             .replaceAll('__FLAG__', FLAG)
+             .replaceAll('__ARROW__', ARROW)
+             .replaceAll('__LOCKW__', LOCK('#D4A017'))
+             .replaceAll('__SHIELDW__', SHIELD('#D4A017'))
+             .replaceAll('__GLOBEW__', GLOBE('#D4A017'))
+             .replaceAll('__LOCK__', LOCK('#16A34A'))
+             .replaceAll('__INFO__', INFO)
+             .replaceAll('__BACK__', BACK);
+  document.body.innerHTML = html;
+
+  function replay(){
+    const s = document.getElementById('animScreen');
+    s.classList.remove('anim'); void s.offsetWidth; s.classList.add('anim');
+  }
+</script>
+</body>
+</html>
